@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>CDP ו-LLDP: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="cdp-lldp">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>CDP ו-LLDP</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: אין לך תרשים של הרשת</h2>
+<p class="lead">קיבלת רשת שאף אחד לא תיעד. CDP ו-LLDP נותנים לכל התקן לספר לשכניו מי הוא, וכך אפשר לשרטט את הרשת משורת הפקודה.</p>
+<p>שניהם עובדים ב<strong>שכבה 2</strong>, ולכן הם פועלים גם כשאין כתובות IP או כשהכתובות שגויות. הם מדברים עם <strong>השכן הישיר בלבד</strong>: ההתקן שמקבל הודעה לא מעביר אותה הלאה.</p>
+<table><thead><tr><th></th><th>CDP</th><th>LLDP</th></tr></thead><tbody><tr><td>מי</td><td>קנייני של Cisco</td><td>תקן פתוח, <strong>802.1AB</strong></td></tr><tr><td>ברירת מחדל ב-Cisco</td><td><strong>פעיל</strong></td><td><strong>כבוי</strong></td></tr><tr><td>קצב שליחה</td><td>60 שניות</td><td>30 שניות</td></tr><tr><td>Holdtime</td><td>180 שניות</td><td>120 שניות</td></tr><tr><td>Reinit delay</td><td></td><td>2 שניות</td></tr><tr><td>כתובת יעד</td><td><code>0100.0CCC.CCCC</code></td><td><code>0180.C200.000E</code></td></tr><tr><td>כיוון</td><td>הפעלה אחת</td><td>שליחה וקבלה <strong>בנפרד</strong></td></tr></tbody></table>
+<p><strong>Holdtime</strong>: כמה זמן לזכור שכן שהפסיק לשלוח.</p>
+<h2>CDP</h2>
+<pre class="cli">R1# <b>show cdp neighbors</b>
+Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge
+                  S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone
+Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID
+<mark>SW1              Gig 0/0           155             S I   WS-C2960  Gig 0/1</mark>
+R2               Gig 0/1           132             R B   CISCO2911 Gig 0/1</pre>
+<div class="note exam"><strong>לבחינה</strong><p><strong>Local Intrfce</strong> הוא הממשק <strong>שלי</strong>. <strong>Port ID</strong> הוא הממשק של <strong>השכן</strong>. כאן: G0/0 של R1 מחובר ל-G0/1 של SW1. זו שאלה נפוצה מאוד.</p></div>
+<p>הפלט הקצר לא מציג כתובת IP. בשביל זה:</p>
+<pre class="cli">R1# <b>show cdp neighbors detail</b>
+Device ID: SW1
+Entry address(es):
+<mark>  IP address: 192.168.1.253</mark>
+Platform: cisco WS-C2960-24TT-L,  Capabilities: Switch IGMP
+Interface: GigabitEthernet0/0,  Port ID (outgoing port): GigabitEthernet0/1
+Holdtime : 143 sec
+Version :
+<mark>Cisco IOS Software, C2960 Software, Version 15.0(2)SE4</mark>
+Native VLAN: 1
+Duplex: full
+R1# <b>show cdp entry SW1</b></pre>
+<p>בזכות השדות <strong>Native VLAN</strong> ו-<strong>Duplex</strong>, ‏CDP יודע להתריע על אי התאמה בין השכנים.</p>
+<table><thead><tr><th>פקודה</th><th>מה מקבלים</th></tr></thead><tbody><tr><td><code>show cdp</code></td><td>טיימרים וגרסה</td></tr><tr><td><code>show cdp interface</code></td><td>באילו ממשקים פעיל</td></tr><tr><td><code>show cdp traffic</code></td><td>כמה הודעות נשלחו והתקבלו</td></tr></tbody></table>
+<pre class="cli">R1(config)# <b>no cdp run</b>
+R1(config)# <b>cdp run</b>
+R1(config-if)# <b>no cdp enable</b>
+R1(config)# <b>cdp timer 30</b>
+R1(config)# <b>cdp holdtime 90</b></pre>
+<p><code>run</code> היא גלובלית, <code>enable</code> היא לממשק.</p>
+<h2>LLDP</h2>
+<pre class="cli">SW1(config)# <b>lldp run</b>
+SW1(config)# <b>interface g0/1</b>
+SW1(config-if)# <b>no lldp transmit</b>
+SW1(config-if)# <b>lldp receive</b>
+SW1(config)# <b>lldp timer 30</b>
+SW1(config)# <b>lldp holdtime 120</b>
+SW1(config)# <b>lldp reinit 2</b></pre>
+<pre class="cli">SW1# <b>show lldp neighbors</b>
+Capability codes:
+    (R) Router, (B) Bridge, (T) Telephone, (C) DOCSIS Cable Device
+    (W) WLAN Access Point, (P) Repeater, (S) Station, (O) Other
+Device ID           Local Intf     Hold-time  Capability      Port ID
+R1                  Gi0/1          120        R               Gi0/0
+SW2                 Gi0/2          120        B               Gi0/2</pre>
+<p>ב-LLDP מתג מופיע כ-<strong>B</strong>, ‏Bridge. מתג שכבה 3 מופיע כ-<code>B,R</code>. ב-CDP מתג מופיע כ-S.</p>
+<p>‏<strong>LLDP-MED</strong> הוא הרחבה לטלפונים ולהתקני קצה, למשל כדי להודיע על voice VLAN לטלפון שאינו של Cisco.</p>
+<h2>אבטחה</h2>
+<p>ההודעות חושפות דגם, גרסה וכתובת לכל מי שמחובר. לכן <strong>מכבים בפורטים של משתמשים ושל ספק האינטרנט</strong>, ומשאירים בין מתגים ונתבים. בפורט עם טלפון IP משאירים, כי הטלפון לומד משם את ה-voice VLAN.</p>
+<h2>לשרטט רשת מהפלט</h2>
+<ol><li>מתחילים מהתקן אחד, <code>show cdp neighbors detail</code>.</li><li>רושמים: שכן, הממשק שלי, הממשק שלו, הכתובת שלו.</li><li>מתחברים לשכן ב-SSH לכתובת, וחוזרים על זה.</li></ol>
+<h2>תקלות</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה</th></tr></thead><tbody><tr><td>השכן לא מופיע ב-CDP</td><td>הוא לא של Cisco, או ש-CDP כבוי בגלובלי או בממשק</td></tr><tr><td>שכן מופיע ב-CDP ולא ב-LLDP</td><td>LLDP לא הופעל, <code>lldp run</code></td></tr><tr><td>שכן מופיע אבל אין ping</td><td>שכבה 2 תקינה, הבעיה בכתובות</td></tr></tbody></table>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>שלושה התקנים מחוברים. בלי להסתכל על התרשים, שרטט אותו לפי CDP בלבד. אחר כך כבה CDP בממשק אחד והפעל LLDP בכולם.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">show cdp neighbors
+show cdp neighbors detail
+configure terminal
+interface g0/1
+no cdp enable
+exit
+lldp run
+end
+show lldp neighbors</pre>
+<p>אחרי <code>no cdp enable</code>, השכן ייעלם מהצד השני רק כשה-holdtime יסתיים, עד 180 שניות.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>CDP: ‏60 ו-180, פעיל. ‏LLDP: ‏30 ו-120, כבוי.</li><li>Local interface שלי, Port ID של השכן.</li><li><code>cdp run</code> מול <code>cdp enable</code>. ‏<code>lldp transmit</code> ו-<code>lldp receive</code>.</li><li>כתובת IP רק ב-<code>detail</code>.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/cdp-lldp.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

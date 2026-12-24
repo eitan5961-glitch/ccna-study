@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Trunk, ‏802.1Q ו-Native VLAN: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="trunk">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>Trunk, ‏802.1Q ו-Native VLAN</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: כבל לכל VLAN</h2>
+<p class="lead">יש לך שני מתגים וחמישה VLANs. בלי trunk צריך חמישה כבלים ביניהם. trunk מעביר את כולם בכבל אחד, ומסמן כל frame במספר ה-VLAN שלו.</p>
+<figure><svg viewBox="0 0 480 270" role="img" aria-label="שני מתגים מחוברים ב-trunk. לכל מתג מחשב ב-VLAN 10 ומחשב ב-VLAN 30. ל-SW1 מחובר גם VLAN 20."><defs><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol></defs><path class="wire hot" d="M130 120L350 120"/><path class="wire" d="M130 120L62 230"/><path class="wire" d="M130 120L190 230"/><path class="wire" d="M350 120L400 230"/><use href="#sw" x="100" y="99" width="60" height="42"/><text x="130" y="93" text-anchor="middle" class="b">SW1</text><use href="#sw" x="320" y="99" width="60" height="42"/><text x="350" y="93" text-anchor="middle" class="b">SW2</text><rect class="net" x="2" y="204" width="120" height="52" rx="5"/><text x="62" y="226" text-anchor="middle" class="b">VLAN 10</text><text x="62" y="246" text-anchor="middle" class="if">access</text><rect class="net" x="130" y="204" width="120" height="52" rx="5"/><text x="190" y="226" text-anchor="middle" class="b">VLAN 20</text><text x="190" y="246" text-anchor="middle" class="if">access</text><rect class="net" x="340" y="204" width="120" height="52" rx="5"/><text x="400" y="226" text-anchor="middle" class="b">VLAN 10, 30</text><text x="400" y="246" text-anchor="middle" class="if">access</text><text x="178" y="112" text-anchor="middle" class="if">g0/0</text><text x="302" y="112" text-anchor="middle" class="if">g0/0</text><text x="240" y="140" text-anchor="middle" class="mid">trunk</text><rect x="206" y="47" width="68" height="26" rx="4" class="tg"/><text x="240" y="65" text-anchor="middle" class="tgt">802.1Q</text></svg></figure>
+<h2>התג: ‏802.1Q</h2>
+<p>תקן פתוח של IEEE. נכנסים <strong>4 בתים</strong> בין כתובת המקור לשדה ה-Type:</p>
+<figure class="bits" role="group" aria-label="frame עם תג 802.1Q"><div><div class="r"><div style="flex:1.2 1 0"><b>Destination</b><span>6 bytes</span></div><div style="flex:1.1 1 0"><b>Source</b><span>6</span></div><div style="flex:1.2 1 0" class=hot><b>802.1Q tag</b><span>4 bytes</span></div><div style="flex:.7 1 0"><b>Type</b><span>2</span></div><div style="flex:1.6 1 0"><b>Payload</b><span></span></div><div style="flex:.7 1 0"><b>FCS</b><span>4</span></div></div><div class="r"><div style="flex:4 1 0" class=hot><b>TPID</b><span>16 bits, 0x8100</span></div><div style="flex:1.4 1 0" class=hot><b>PCP</b><span>3 bits</span></div><div style="flex:1 1 0" class=hot><b>DEI</b><span>1</span></div><div style="flex:3 1 0" class=hot><b>VLAN ID</b><span>12 bits</span></div></div></div></figure>
+<table><thead><tr><th>שדה</th><th>תפקיד</th></tr></thead><tbody><tr><td>TPID</td><td>תמיד <code>0x8100</code>. כך המתג מזהה שזה frame מתויג</td></tr><tr><td>PCP</td><td>עדיפות, <strong>CoS</strong>, ערכים 0 עד 7. משמש ל-<a href="qos.html">פרק 44, QoS</a></td></tr><tr><td>DEI</td><td>מותר לזרוק בעומס</td></tr><tr><td><strong>VLAN ID</strong></td><td>‏12 סיביות, 1 עד 4094</td></tr></tbody></table>
+<p>‏<strong>ISL</strong> הוא פרוטוקול ישן וקנייני של Cisco, שעטף את כל ה-frame. מתגים חדשים לא תומכים בו.</p>
+<h3>מסלול של frame</h3>
+<ol><li>מחשב ב-VLAN 10 שולח frame <strong>רגיל</strong> ל-SW1.</li><li>SW1 שולח ב-trunk <strong>עם תג 10</strong>.</li><li>SW2 קורא את התג, מסיר אותו, ומעביר רק לפורטים ב-VLAN 10.</li></ol>
+<h2>Native VLAN</h2>
+<p>ב-trunk, VLAN אחד עובר <strong>בלי תג</strong>. זה ה-<strong>native VLAN</strong>, וברירת המחדל היא <strong>1</strong>. מתג שמקבל frame לא מתויג ב-trunk משייך אותו ל-native VLAN שלו.</p>
+<div class="note trap"><strong>מלכודת</strong><p>ה-native VLAN חייב להיות <strong>זהה בשני הצדדים</strong>. אם SW1 מוגדר 10 ו-SW2 מוגדר 30, תעבורה של VLAN 10 תצא בלי תג ותיכנס ל-VLAN 30. ‏CDP ידווח: <code>%CDP-4-NATIVE_VLAN_MISMATCH</code>, ו-STP עלול לחסום את ה-VLAN.</p></div>
+<p>מבחינת אבטחה, מעבירים את ה-native ל-VLAN <strong>שלא בשימוש</strong>. כך נמנעת התקפת <strong>VLAN hopping</strong> עם תג כפול.</p>
+<h2>הגדרה</h2>
+<pre class="cli">SW1(config)# <b>interface g0/0</b>
+SW1(config-if)# <b>switchport trunk encapsulation dot1q</b>
+SW1(config-if)# <b>switchport mode trunk</b>
+SW1(config-if)# <b>switchport trunk allowed vlan 10,30</b>
+SW1(config-if)# <b>switchport trunk native vlan 1001</b></pre>
+<p><code>switchport trunk encapsulation dot1q</code> נחוצה רק במתג שתומך גם ב-ISL. במתג כזה, <code>switchport mode trunk</code> בלעדיה תיכשל: <code>Command rejected: An interface whose trunk encapsulation is "Auto" can not be configured to "trunk" mode.</code></p>
+<h3>רשימת ה-VLANs המותרים</h3>
+<p>ברירת המחדל: כל ה-VLANs, ‏1 עד 4094. מגבילים לצורך אבטחה וביצועים.</p>
+<table><thead><tr><th>פקודה</th><th>פעולה</th></tr></thead><tbody><tr><td><code>switchport trunk allowed vlan 10,30</code></td><td><strong>מחליף</strong> את הרשימה</td></tr><tr><td><code>... allowed vlan add 20</code></td><td>מוסיף לרשימה הקיימת</td></tr><tr><td><code>... allowed vlan remove 20</code></td><td>מוריד</td></tr><tr><td><code>... allowed vlan all</code></td><td>חוזר לברירת המחדל</td></tr><tr><td><code>... allowed vlan except 1-10</code></td><td>הכול חוץ מאלה</td></tr><tr><td><code>... allowed vlan none</code></td><td>כלום</td></tr></tbody></table>
+<div class="note trap"><strong>מלכודת</strong><p>רצית להוסיף VLAN 40 והקלדת <code>switchport trunk allowed vlan 40</code>. מחקת את כל השאר, וניתקת את כל המשתמשים. צריך <strong>add</strong>.</p></div>
+<h2>אימות</h2>
+<pre class="cli">SW1# <b>show interfaces trunk</b>
+Port        Mode             Encapsulation  Status        Native vlan
+<mark>Gi0/0       on               802.1q         trunking      1001</mark>
+
+Port        Vlans allowed on trunk
+Gi0/0       10,30
+
+Port        Vlans allowed and active in management domain
+Gi0/0       10,30
+
+Port        Vlans in spanning tree forwarding state and not pruned
+Gi0/0       10,30</pre>
+<p>שלוש הרשימות הן סדר בדיקה: 1. <strong>allowed</strong>: מה הגדרת. 2. <strong>allowed and active</strong>: ה-VLAN גם <strong>קיים</strong> במתג. חסר כאן? צור אותו ב-<code>vlan 10</code>. 3. <strong>forwarding</strong>: ‏STP לא חוסם. חסר כאן? בדוק <code>show spanning-tree vlan 10</code>.</p>
+<p>העמודה Mode: ‏<code>on</code> הוגדר ידנית, <code>auto</code> או <code>desirable</code> נוצר ב-DTP.</p>
+<h2>תקלות</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה</th></tr></thead><tbody><tr><td>VLAN אחד לא עובר בין מתגים</td><td>לא ברשימת allowed, או לא נוצר באחד המתגים</td></tr><tr><td>אף VLAN לא עובר</td><td>צד אחד access, או encapsulation שונה</td></tr><tr><td>מחשבים ב-VLANs שונים רואים זה את זה</td><td>native VLAN mismatch</td></tr></tbody></table>
+<p>VLAN צריך להיות מוגדר <strong>בכל מתג בדרך</strong>, גם אם אין למתג הזה פורטים באותו VLAN.</p>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>שני מתגים, VLAN 10 ו-30 בשניהם. הגדר trunk עם native 1001 שמעביר רק את 10 ו-30. בדוק ping בתוך כל VLAN בין המתגים. אחר כך שנה native באחד המתגים וראה את ההודעה.</p>
+<details class="sol"><summary>פתרון, זהה בשני המתגים</summary><pre class="copy">vlan 10
+vlan 30
+vlan 1001
+exit
+interface g0/1
+switchport mode trunk
+switchport trunk allowed vlan 10,30
+switchport trunk native vlan 1001
+end
+show interfaces trunk</pre>
+<p>במתג 2960 של Packet Tracer אין פקודת encapsulation, כי הוא תומך רק ב-802.1Q. ב-3560 היא חובה.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>תג: 4 בתים, אחרי ה-source MAC, ‏TPID הוא 0x8100.</li><li>native לא מתויג, ברירת מחדל 1, זהה בשני הצדדים.</li><li><code>add</code> כדי להוסיף VLAN.</li><li><code>show interfaces trunk</code>: שלוש רשימות, שלוש סיבות אפשריות.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/trunk.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

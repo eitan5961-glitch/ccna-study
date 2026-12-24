@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>OSPF 2: עלות ושכנות: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="ospf-neighbors">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>OSPF 2: עלות ושכנות</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: איזו דרך "קצרה"?</h2>
+<p class="lead">OSPF בוחר בדרך עם העלות הנמוכה. בלי להבין איך העלות מחושבת, OSPF יבחר קישור של 100 Mbps במקום 10 Gbps, ויחשוב שהם שווים.</p>
+<h2>Cost</h2>
+<p><strong>עלות = reference bandwidth חלקי interface bandwidth.</strong> ברירת המחדל של ה-reference היא <strong>100 Mbps</strong>. תוצאה קטנה מ-1 נהפכת ל-<strong>1</strong>.</p>
+<table><thead><tr><th>ממשק</th><th>חישוב</th><th>עלות ברירת מחדל</th><th>עם reference 100000</th></tr></thead><tbody><tr><td>Ethernet 10 Mbps</td><td>100/10</td><td>10</td><td>10000</td></tr><tr><td>FastEthernet</td><td>100/100</td><td>1</td><td>1000</td></tr><tr><td>GigabitEthernet</td><td>100/1000</td><td><strong>1</strong></td><td>100</td></tr><tr><td>10 GigabitEthernet</td><td>100/10000</td><td><strong>1</strong></td><td>10</td></tr><tr><td>Serial 1.544 Mbps</td><td>100/1.544</td><td>64</td><td>64766</td></tr><tr><td>Loopback</td><td></td><td>1</td><td>1</td></tr></tbody></table>
+<div class="note exam"><strong>לבחינה</strong><p>בברירת המחדל, FastEthernet, ‏Gigabit ו-10Gig הם <strong>כולם 1</strong>. לכן משנים את ה-reference, ובכל הנתבים אותו ערך.</p></div>
+<h3>שלוש דרכים לשנות עלות</h3>
+<pre class="cli">R1(config-router)# <b>auto-cost reference-bandwidth 100000</b>
+R1(config-if)# <b>ip ospf cost 50</b>
+R1(config-if)# <b>bandwidth 50000</b></pre>
+<ol><li><strong><code>auto-cost reference-bandwidth</code></strong>, ביחידות <strong>Mbps</strong>. לכל הנתב. הדרך המומלצת, עם אותו ערך בכל הרשת.</li><li><strong><code>ip ospf cost</code></strong> בממשק. גובר על החישוב.</li><li><strong><code>bandwidth</code></strong> בממשק, ביחידות <strong>kbps</strong>. לא משנה מהירות אמיתית, אבל משפיע גם על EIGRP ועל QoS. לא מומלץ.</li></ol>
+<h3>העלות הכוללת</h3>
+<p>סוכמים את העלות של כל הממשקים ה<strong>יוצאים</strong> בדרך ליעד, כולל הממשק האחרון שבו נמצאת הרשת.</p>
+<figure><svg viewBox="0 0 480 260" role="img" aria-label="מ-R1 ל-192.168.4.0/24 שני מסלולים. דרך R2: עלות 100, 100, 100. דרך R3: עלות 1000, 100, 100."><defs><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol></defs><path class="wire" d="M50 130L180 45"/><path class="wire" d="M180 45L290 130"/><path class="wire" d="M50 130L180 215"/><path class="wire" d="M180 215L290 130"/><path class="wire" d="M290 130L415 130"/><use href="#rt" x="20" y="109" width="60" height="42"/><text x="50" y="167" text-anchor="middle" class="b">R1</text><use href="#rt" x="150" y="24" width="60" height="42"/><text x="180" y="18" text-anchor="middle" class="b">R2</text><use href="#rt" x="150" y="194" width="60" height="42"/><text x="180" y="252" text-anchor="middle" class="b">R3</text><use href="#rt" x="260" y="109" width="60" height="42"/><text x="290" y="167" text-anchor="middle" class="b">R4</text><rect class="net" x="343" y="104" width="144" height="52" rx="5"/><text x="415" y="135" text-anchor="middle" class="b">192.168.4.0/24</text><text x="115" y="108" text-anchor="middle" class="mid">100</text><text x="235" y="108" text-anchor="middle" class="mid">100</text><text x="115" y="192" text-anchor="middle" class="mid">1000</text><text x="235" y="192" text-anchor="middle" class="mid">100</text><text x="328" y="112" text-anchor="middle" class="mid">100</text></svg><figcaption>reference bandwidth הוא 100000. ‏Gigabit הוא 100, FastEthernet הוא 1000.</figcaption></figure>
+<p>דרך R2: ‏100 + 100 + 100 = <strong>300</strong>. דרך R3: ‏1000 + 100 + 100 = 1200. בטבלה יופיע <code>[110/300]</code>.</p>
+<h2>איך נוצרת שכנות</h2>
+<p>הודעת <strong>Hello</strong> נשלחת ל-<code>224.0.0.5</code>, ועוברת דרך <strong>שבעה מצבים</strong>:</p>
+<figure><svg viewBox="0 0 480 568" role="img" aria-label="שלבי השכנות בין R1 ל-R2, מ-Down ועד Full."><path class="life" d="M70 40V560"/><rect class="net" x="4" y="8" width="132" height="32" rx="5"/><text x="70" y="29" text-anchor="middle" class="b">R1</text><path class="life" d="M410 40V560"/><rect class="net" x="344" y="8" width="132" height="32" rx="5"/><text x="410" y="29" text-anchor="middle" class="b">R2</text><text x="240" y="62" text-anchor="middle" class="if">Hello, RID 1.1.1.1</text><path class="wire arr" d="M70 71H410m-9 -5l9 5l-9 5"/><text x="240.0" y="110" text-anchor="middle" class="mid">Init: R2 heard R1</text><text x="240" y="138" text-anchor="middle" class="if">Hello, neighbor 1.1.1.1</text><path class="wire arr" d="M410 147H70m9 -5l-9 5l9 5"/><text x="240" y="182" text-anchor="middle" class="if">Hello, neighbor 2.2.2.2</text><path class="wire arr" d="M70 191H410m-9 -5l9 5l-9 5"/><text x="240.0" y="230" text-anchor="middle" class="mid">2-Way: both see themselves</text><text x="240.0" y="262" text-anchor="middle" class="mid">ExStart: elect master / slave</text><text x="240" y="290" text-anchor="middle" class="if">DBD (summary of LSDB)</text><path class="wire arr" d="M70 299H410m-9 -5l9 5l-9 5"/><text x="240" y="334" text-anchor="middle" class="if">DBD (summary of LSDB)</text><path class="wire arr" d="M410 343H70m9 -5l-9 5l9 5"/><text x="240.0" y="382" text-anchor="middle" class="mid">Exchange</text><text x="240" y="410" text-anchor="middle" class="if">LSR (send me these)</text><path class="wire arr" d="M70 419H410m-9 -5l9 5l-9 5"/><text x="240" y="454" text-anchor="middle" class="if">LSU (here are the LSAs)</text><path class="wire arr" d="M410 463H70m9 -5l-9 5l9 5"/><text x="240" y="498" text-anchor="middle" class="if">LSAck</text><path class="wire arr" d="M70 507H410m-9 -5l9 5l-9 5"/><text x="240.0" y="546" text-anchor="middle" class="mid">Loading, then Full</text></svg></figure>
+<table><thead><tr><th>מצב</th><th>מה קורה</th></tr></thead><tbody><tr><td><strong>Down</strong></td><td>לא התקבל Hello</td></tr><tr><td><strong>Init</strong></td><td>התקבל Hello, אבל ה-Router ID <strong>שלי</strong> לא מופיע בו</td></tr><tr><td><strong>2-Way</strong></td><td>כל צד רואה את עצמו ב-Hello של השני. כאן נבחרים DR ו-BDR</td></tr><tr><td><strong>ExStart</strong></td><td>בוחרים master ו-slave. ה-Router ID הגבוה הוא master</td></tr><tr><td><strong>Exchange</strong></td><td>מחליפים <strong>DBD</strong>, תקציר של ה-LSDB</td></tr><tr><td><strong>Loading</strong></td><td>מבקשים את החסר ב-<strong>LSR</strong>, מקבלים ב-<strong>LSU</strong></td></tr><tr><td><strong>Full</strong></td><td>ה-LSDB זהה. שכנות מלאה (<strong>adjacency</strong>)</td></tr></tbody></table>
+<h3>חמשת סוגי ההודעות</h3>
+<table><thead><tr><th>סוג</th><th>שם</th><th>תפקיד</th></tr></thead><tbody><tr><td>1</td><td><strong>Hello</strong></td><td>לגלות ולשמור שכנים</td></tr><tr><td>2</td><td><strong>DBD</strong></td><td>תקציר ה-LSDB</td></tr><tr><td>3</td><td><strong>LSR</strong></td><td>בקשה ל-LSAs מסוימים</td></tr><tr><td>4</td><td><strong>LSU</strong></td><td>ה-LSAs עצמם</td></tr><tr><td>5</td><td><strong>LSAck</strong></td><td>אישור קבלה</td></tr></tbody></table>
+<h2>טיימרים</h2>
+<table><thead><tr><th>סוג רשת</th><th>Hello</th><th>Dead</th></tr></thead><tbody><tr><td>Broadcast, ‏Point-to-point</td><td><strong>10</strong></td><td><strong>40</strong></td></tr><tr><td>Non-broadcast</td><td>30</td><td>120</td></tr></tbody></table>
+<p>כל Hello מאפס את ה-Dead. כשה-Dead נגמר, השכן נמחק, ונשלח LSA מעודכן לכולם.</p>
+<h2>אימות</h2>
+<pre class="cli">R1# <b>show ip ospf neighbor</b>
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+<mark>2.2.2.2           1   FULL/DR         00:00:35    10.0.12.2       GigabitEthernet0/0</mark>
+3.3.3.3           0   FULL/  -        00:00:31    10.0.13.2       Serial0/0/0</pre>
+<ul><li><strong>Neighbor ID</strong> הוא ה-Router ID, לא כתובת הממשק. הכתובת בעמודה Address.</li><li><strong>State</strong> הוא מצב השכנות, ואחריו התפקיד <strong>של השכן</strong>. ‏<code>-</code> הוא point-to-point, בלי DR.</li></ul>
+<pre class="cli">R1# <b>show ip ospf interface g0/0</b>
+GigabitEthernet0/0 is up, line protocol is up
+  Internet Address 10.0.12.1/30, Area 0
+<mark>  Process ID 1, Router ID 1.1.1.1, Network Type BROADCAST, Cost: 1</mark>
+  Transmit Delay is 1 sec, State BDR, Priority 1
+  Designated Router (ID) 2.2.2.2, Interface address 10.0.12.2
+<mark>  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5</mark>
+  Neighbor Count is 1, Adjacent neighbor count is 1</pre>
+<p>אם הממשק passive, תופיע השורה <code>No Hellos (Passive interface)</code>.</p>
+<pre class="cli">R1# <b>show ip ospf interface brief</b>
+Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C
+Gi0/0        1     0               10.0.12.1/30       1     BDR   1/1
+Gi0/2        1     0               192.168.1.1/24     1     DR    0/0</pre>
+<h2>איפה נופלים</h2>
+<ul><li><strong><code>auto-cost</code> ב-Mbps, ‏<code>bandwidth</code> ב-kbps.</strong></li><li><strong>לסכם ממשקים נכנסים.</strong> רק יוצאים.</li><li><strong>להחליף בין Init ל-2-Way.</strong> ב-Init רק צד אחד שומע.</li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>ברשת מהפרק הקודם, שנה את ה-reference ל-<code>100000</code> בכל הנתבים. חשב על דף את העלות מ-R1 לרשת שמאחורי R3, ואז השווה לטבלה. אחר כך העלה את עלות הקישור הישיר ל-500 וראה את המסלול משתנה.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">router ospf 1
+auto-cost reference-bandwidth 100000
+interface g0/1
+ip ospf cost 500
+end
+show ip route ospf
+show ip ospf interface brief</pre>
+<p>כשכל הקישורים Gigabit, כל אחד 100. ישיר: ‏100 + 100 = 200. אחרי השינוי הישיר הוא 600, והעוקף דרך R2 הוא 300, ולכן נבחר.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>cost = 100 חלקי Mbps, מינימום 1.</li><li>Down, Init, 2-Way, ExStart, Exchange, Loading, Full.</li><li>Hello 10, Dead 40. ‏<code>224.0.0.5</code>.</li><li>Hello, DBD, LSR, LSU, LSAck.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/ospf-neighbors.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

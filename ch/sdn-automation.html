@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>אוטומציה, SDN ובקרים: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="sdn-automation">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>אוטומציה, SDN ובקרים</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: אותו שינוי, 200 פעמים</h2>
+<p class="lead">להוסיף שרת NTP ל-200 מתגים ביד לוקח יום, ובמתג ה-143 תהיה טעות הקלדה. אוטומציה עושה את זה בדקה, אותו דבר בכולם.</p>
+<h3>מה אוטומציה משנה בניהול הרשת</h3>
+<ul><li><strong>פחות טעויות אנוש</strong>, ופחות שעות עבודה לכל התקן (<strong>OPEX</strong> נמוך יותר).</li><li><strong>עקביות</strong>: אותה תבנית לכולם. סטייה מהתבנית (<strong>configuration drift</strong>) מתגלה.</li><li><strong>מהירות וגודל</strong>: רשת חדשה, שדרוג או תיקון בכל הארגון בבת אחת.</li><li><strong>פחות תקלות משינויים</strong>, כי השינוי נבדק פעם אחת ורץ זהה.</li></ul>
+<p>המחיר: טעות בסקריפט מתפשטת לכולם באותה מהירות. לכן בודקים קודם.</p>
+<h2>שלושת המישורים</h2>
+<table><thead><tr><th>מישור</th><th>תפקיד</th><th>דוגמאות</th></tr></thead><tbody><tr><td><strong>Data plane</strong> (forwarding)</td><td>להעביר את התעבורה עצמה</td><td>חיפוש בטבלה, NAT, ‏ACL, הוספת תג</td></tr><tr><td><strong>Control plane</strong></td><td>לבנות את הטבלאות</td><td><strong>OSPF, ‏STP, ‏ARP</strong>, ‏MAC learning</td></tr><tr><td><strong>Management plane</strong></td><td>לנהל את ההתקן</td><td><strong>SSH, ‏SNMP, ‏Syslog, ‏NTP</strong></td></tr></tbody></table>
+<p>ה-data plane רץ בחומרה ייעודית, <strong>ASIC</strong>, עם זיכרון מהיר, <strong>TCAM</strong>. ה-control plane וה-management plane רצים ב-<strong>CPU</strong>.</p>
+<div class="note exam"><strong>לבחינה</strong><p>שאלת מיון קלאסית: ‏OSPF Hello הוא control. ‏SSH הוא management. העברת חבילה של משתמש היא data.</p></div>
+<h2>SDN: להוציא את המוח</h2>
+<p>ברשת רגילה לכל התקן יש control plane משלו (<strong>distributed</strong>). ב-<strong>SDN</strong> (Software-Defined Networking) בקר אחד, <strong>SDN controller</strong>, מרכז את ה-control plane או חלק ממנו. ההתקנים בעיקר מעבירים.</p>
+<figure><svg viewBox="0 0 480 330" role="img" aria-label="שלוש שכבות: יישומים למעלה, בקר באמצע, התקני רשת למטה. בין היישומים לבקר Northbound API, ובין הבקר להתקנים Southbound API."><defs><symbol id="srv" viewBox="0 0 64 44"><rect x="18" y="1" width="28" height="42" rx="3" fill="#0a3a45"/><path d="M23 9h18M23 16h18M23 23h18" stroke="#94d3ec" stroke-width="3"/><circle cx="40" cy="35" r="2.5" fill="#35d782"/></symbol><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol></defs><path class="wire hot" d="M240 45L240 160"/><path class="wire" d="M240 160L110 285"/><path class="wire" d="M240 160L240 285"/><path class="wire" d="M240 160L370 285"/><rect class="net" x="154" y="19" width="171" height="52" rx="5"/><text x="240" y="41" text-anchor="middle" class="b">Apps and scripts</text><text x="240" y="61" text-anchor="middle" class="if">application layer</text><use href="#srv" x="210" y="139" width="60" height="42"/><text x="205" y="157" text-anchor="end" class="b">SDN controller</text><text x="205" y="174" text-anchor="end" class="if">control layer</text><use href="#rt" x="80" y="264" width="60" height="42"/><text x="110" y="322" text-anchor="middle" class="b">R1</text><use href="#sw" x="210" y="264" width="60" height="42"/><text x="240" y="322" text-anchor="middle" class="b">SW1</text><use href="#sw" x="340" y="264" width="60" height="42"/><text x="370" y="322" text-anchor="middle" class="b">SW2</text><text x="345" y="100" text-anchor="middle" class="mid">Northbound API: REST</text><text x="370" y="215" text-anchor="middle" class="mid">Southbound API</text></svg></figure>
+<table><thead><tr><th>ממשק</th><th>בין</th><th>דוגמאות</th></tr></thead><tbody><tr><td><strong>Northbound (NBI)</strong></td><td>בקר ל<strong>יישומים</strong></td><td><strong>REST API</strong>, ‏JSON</td></tr><tr><td><strong>Southbound (SBI)</strong></td><td>בקר ל<strong>התקנים</strong></td><td><strong>NETCONF, ‏RESTCONF, ‏OpenFlow, ‏OpFlex</strong>, ‏CLI ב-SSH, ‏SNMP</td></tr></tbody></table>
+<h2>רשת מסורתית מול רשת עם בקר</h2>
+<table><thead><tr><th></th><th>מסורתית</th><th>עם בקר</th></tr></thead><tbody><tr><td>הגדרה</td><td>התקן אחר התקן, CLI</td><td>מדיניות אחת במקום מרכזי</td></tr><tr><td>Control plane</td><td>בכל התקן</td><td>מרוכז, או חלקו</td></tr><tr><td>התקן חדש</td><td>ידני</td><td>אוטומטי (<strong>zero-touch</strong>)</td></tr><tr><td>תמונת מצב</td><td>לכל התקן בנפרד</td><td>כל הרשת במסך אחד</td></tr><tr><td>שדרוג גרסאות</td><td>אחד אחד</td><td>מהבקר</td></tr><tr><td>שילוב עם תוכנה</td><td>סקריפטים על CLI</td><td>‏API</td></tr></tbody></table>
+<h2>Underlay, ‏Overlay, ‏Fabric</h2>
+<table><thead><tr><th>מונח</th><th>משמעות</th></tr></thead><tbody><tr><td><strong>Underlay</strong></td><td>הרשת ה<strong>פיזית</strong>: מתגים, כבלים, וניתוב שנותן קישוריות IP</td></tr><tr><td><strong>Overlay</strong></td><td>רשת <strong>וירטואלית</strong> של מנהרות מעל ה-underlay</td></tr><tr><td><strong>Fabric</strong></td><td><strong>שניהם יחד</strong></td></tr></tbody></table>
+<h3>SD-Access</h3>
+<p>הפתרון של Cisco לרשת <strong>קמפוס</strong>. הבקר: ‏<strong>Cisco Catalyst Center</strong> (לשעבר DNA Center).</p>
+<ul><li>Underlay: כל הקישורים בין המתגים בשכבה 3, עם IS-IS. ולכן אין צורך ב-STP.</li><li>Overlay: מנהרות <strong>VXLAN</strong> לנתונים, ‏<strong>LISP</strong> ל-control plane, ‏<strong>TrustSec</strong> למדיניות.</li><li>תפקידי מתגים: ‏<strong>edge node</strong> (מחשבים), ‏<strong>border node</strong> (החוצה), ‏<strong>control node</strong> (LISP).</li></ul>
+<h3>פתרונות נוספים של Cisco</h3>
+<table><thead><tr><th>מוצר</th><th>תחום</th></tr></thead><tbody><tr><td><strong>SD-Access</strong></td><td>קמפוס</td></tr><tr><td><strong>ACI</strong></td><td>מרכז נתונים, ‏spine-leaf, בקר <strong>APIC</strong></td></tr><tr><td><strong>SD-WAN</strong></td><td>חיבור סניפים</td></tr><tr><td><strong>Meraki</strong></td><td>ניהול מהענן</td></tr></tbody></table>
+<h3>Catalyst Center</h3>
+<p>מנהל את ההתקנים, מגדיר, משדרג ומנטר. ‏<strong>Intent-based networking</strong>: אומרים מה רוצים ("אורחים לא יגיעו לשרתים"), והבקר מתרגם להגדרות. מתאים גם לרשת בלי SD-Access. חושף REST API כלפי צפון.</p>
+<h2>איפה נופלים</h2>
+<ul><li><strong>צפון הוא לאפליקציות, דרום הוא להתקנים.</strong></li><li><strong>NETCONF הוא southbound.</strong> ‏REST הוא בדרך כלל northbound.</li><li><strong>Fabric הוא לא רק ה-overlay.</strong></li><li><strong>ACI הוא מרכז נתונים</strong>, ‏SD-Access קמפוס.</li></ul>
+<h2>תרגיל</h2>
+<p>מיין ל-data, control או management: (א) הנתב מוריד TTL. (ב) מתג שולח BPDU. (ג) מנהל מתחבר ב-SSH. (ד) נתב שולח LSA. (ה) הנתב שולח הודעת Syslog. (ו) ACL חוסמת חבילה.</p>
+<details class="sol"><summary>פתרון</summary><p>(א) data. (ב) control. (ג) management. (ד) control. (ה) management. (ו) data.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>data מעביר, control מחשב, management מנהל.</li><li>northbound: ‏REST לאפליקציות. ‏southbound: ‏NETCONF, ‏RESTCONF, ‏OpenFlow להתקנים.</li><li>underlay פיזי, overlay וירטואלי (VXLAN), ‏fabric שניהם.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/sdn-automation.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

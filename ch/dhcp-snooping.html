@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>DHCP Snooping: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="dhcp-snooping">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>DHCP Snooping</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: שרת DHCP מתחזה</h2>
+<p class="lead">מחשב מבקש כתובת ב-broadcast, ומקבל את ההצעה הראשונה שמגיעה. תוקף שמריץ שרת DHCP יכול לענות ראשון, ולתת את <strong>הכתובת של עצמו כ-gateway</strong>. מאותו רגע כל התעבורה של המחשב עוברת דרכו.</p>
+<p>זה <strong>rogue DHCP server</strong>, והוא יוצר man-in-the-middle. לפעמים אין כוונה רעה: מישהו חיבר נתב ביתי לשקע.</p>
+<p>התקפה שנייה, <strong>DHCP starvation</strong>: מאות בקשות עם כתובות MAC מזויפות מרוקנות את ה-pool.</p>
+<h2>הרעיון: פורטים אמינים ולא אמינים</h2>
+<figure><svg viewBox="0 0 480 300" role="img" aria-label="SW1 מחובר לשרת DHCP דרך פורט trusted. המחשב והתוקף מחוברים בפורטים untrusted."><defs><symbol id="srv" viewBox="0 0 64 44"><rect x="18" y="1" width="28" height="42" rx="3" fill="#0a3a45"/><path d="M23 9h18M23 16h18M23 23h18" stroke="#94d3ec" stroke-width="3"/><circle cx="40" cy="35" r="2.5" fill="#35d782"/></symbol><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol></defs><path class="wire hot" d="M240 40L240 150"/><path class="wire" d="M240 150L90 250"/><path class="wire off" d="M240 150L390 250"/><use href="#srv" x="210" y="19" width="60" height="42"/><text x="275" y="45" class="b">DHCP server</text><use href="#sw" x="210" y="129" width="60" height="42"/><text x="275" y="155" class="b">SW1</text><use href="#pc" x="60" y="229" width="60" height="42"/><text x="90" y="287" text-anchor="middle" class="b">PC1</text><use href="#pc" x="360" y="229" width="60" height="42"/><text x="390" y="287" text-anchor="middle" class="b">Attacker</text><text x="232" y="100" text-anchor="end" class="mid">trusted</text><text x="105" y="190" text-anchor="middle" class="mid">untrusted</text><text x="375" y="190" text-anchor="middle" class="mid">untrusted</text></svg></figure>
+<table><thead><tr><th>פורט</th><th>מה עובר</th></tr></thead><tbody><tr><td><strong>Trusted</strong></td><td>הכול, בלי בדיקה</td></tr><tr><td><strong>Untrusted</strong></td><td>הודעות של <strong>שרת נזרקות</strong>. הודעות של לקוח <strong>נבדקות</strong></td></tr></tbody></table>
+<p><strong>כברירת מחדל כל הפורטים untrusted.</strong> מסמנים כ-trusted רק את הפורטים <strong>לכיוון שרת ה-DHCP</strong>.</p>
+<h3>מי שולח מה</h3>
+<table><thead><tr><th>הודעות שרת</th><th>הודעות לקוח</th></tr></thead><tbody><tr><td>OFFER, ACK, NAK</td><td>DISCOVER, REQUEST, RELEASE, DECLINE</td></tr></tbody></table>
+<h3>מה נבדק בהודעת לקוח</h3>
+<ul><li>‏<strong>DISCOVER ו-REQUEST</strong>: האם ה-MAC ב-frame זהה ל-MAC שבתוך הודעת ה-DHCP (שדה <strong>CHADDR</strong>).</li><li>‏<strong>RELEASE ו-DECLINE</strong>: האם הכתובת והפורט תואמים לטבלה. אחרת תוקף יכול לשחרר כתובת של מישהו אחר.</li></ul>
+<h2>Binding table</h2>
+<p>כשלקוח מקבל כתובת, המתג רושם: ‏MAC, ‏IP, ‏VLAN, פורט ו-lease.</p>
+<pre class="cli">SW1# <b>show ip dhcp snooping binding</b>
+MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface
+------------------  ---------------  ----------  -------------  ----  --------------------
+00:50:79:66:68:00   192.168.1.11     86294       dhcp-snooping   10   GigabitEthernet0/2</pre>
+<p>הטבלה הזו היא הבסיס ל-<a href="dai.html">פרק 53, Dynamic ARP Inspection</a>.</p>
+<h2>הגדרה</h2>
+<pre class="cli">SW1(config)# <b>ip dhcp snooping</b>
+SW1(config)# <b>ip dhcp snooping vlan 10</b>
+SW1(config)# <b>no ip dhcp snooping information option</b>
+SW1(config)# <b>interface g0/1</b>
+SW1(config-if)# <b>ip dhcp snooping trust</b></pre>
+<table><thead><tr><th>פקודה</th><th>תפקיד</th></tr></thead><tbody><tr><td><code>ip dhcp snooping</code></td><td>הפעלה כללית</td></tr><tr><td><code>ip dhcp snooping vlan 10</code></td><td>הפעלה ל-VLAN. <strong>שתיהן נדרשות</strong></td></tr><tr><td><code>ip dhcp snooping trust</code></td><td>על הפורט לכיוון השרת או ה-uplink</td></tr><tr><td><code>no ... information option</code></td><td>לא להוסיף option 82</td></tr></tbody></table>
+<div class="note trap"><strong>מלכודת</strong><p><strong>Option 82</strong>: המתג מוסיף אותה כברירת מחדל להודעות הלקוח. מתג או נתב אחר בדרך זורק הודעה כזו אם לא הגיעה מ-relay. התוצאה: הפעלת snooping, ואף אחד לא מקבל כתובת. הפתרון הוא <code>no ip dhcp snooping information option</code>.</p></div>
+<p>שכחת <code>trust</code> על ה-uplink? אותה תוצאה. ה-OFFER נזרק.</p>
+<h2>Rate limiting</h2>
+<pre class="cli">SW1(config-if)# <b>ip dhcp snooping limit rate 10</b>
+SW1(config)# <b>errdisable recovery cause dhcp-rate-limit</b></pre>
+<p>יותר מ-10 הודעות DHCP בשנייה, והפורט <strong>err-disabled</strong>. מגן על המעבד של המתג ומפני starvation. כבוי כברירת מחדל.</p>
+<h2>אימות</h2>
+<pre class="cli">SW1# <b>show ip dhcp snooping</b>
+Switch DHCP snooping is enabled
+DHCP snooping is configured on following VLANs:
+10
+<mark>Insertion of option 82 is disabled</mark>
+Interface                  Trusted    Allow option    Rate limit (pps)
+-----------------------    -------    ------------    ----------------
+GigabitEthernet0/1         yes        yes             unlimited
+GigabitEthernet0/2         no         no              10</pre>
+<h2>איפה נופלים</h2>
+<ul><li><strong>trusted הוא לכיוון השרת</strong>, לא לכיוון המחשבים.</li><li><strong>snooping מסנן רק DHCP.</strong> תעבורה אחרת עוברת כרגיל.</li><li><strong>כתובת סטטית לא תופיע בטבלה</strong>, כי לא היה DHCP.</li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>מתג עם שרת DHCP אמיתי, שרת מתחזה ומחשב. ראה שהמחשב עלול לקבל כתובת מהמתחזה. הפעל snooping וודא שזה הפסיק.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">ip dhcp snooping
+ip dhcp snooping vlan 1
+no ip dhcp snooping information option
+interface f0/1
+ip dhcp snooping trust
+interface range f0/2 - 24
+ip dhcp snooping limit rate 10
+end
+show ip dhcp snooping binding</pre>
+<p>‏F0/1 הוא הפורט של השרת האמיתי. במחשב הרץ <code>ipconfig /release</code> ואז <code>ipconfig /renew</code> כמה פעמים. הכתובת תגיע רק מהשרת האמיתי.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>הכול untrusted כברירת מחדל. ‏trust לכיוון השרת.</li><li>OFFER, ‏ACK, ‏NAK נזרקות ב-untrusted.</li><li>שתי פקודות הפעלה: גלובלית ול-VLAN.</li><li>binding table משמשת את DAI.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/dhcp-snooping.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

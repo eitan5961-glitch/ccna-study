@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>מודל TCP/IP ומודל OSI: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="osi-tcpip">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>מודל TCP/IP ומודל OSI</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: מי אחראי על מה</h2>
+<p class="lead">כדי שדפדפן יקבל דף משרת, צריך להסכים על עשרות דברים: מתח חשמלי, כתובות, סדר, פורמט. מודל השכבות מחלק את העבודה, וכל שכבה פותרת בעיה אחת.</p>
+<p>הרווח מעשי: אפשר להחליף Wi-Fi בכבל בלי לשנות את הדפדפן, כי השכבה התחתונה התחלפה והעליונה לא יודעת על זה. וכשיש תקלה, השכבות נותנות סדר בדיקה.</p>
+<h2>מודל TCP/IP</h2>
+<p>זה המודל שהאינטרנט עובד לפיו. התקנים שלו מפורסמים כ-<strong>RFC</strong> על ידי <strong>IETF</strong>. את התקנים של Ethernet ו-Wi-Fi מפרסם <strong>IEEE</strong>, בסדרת 802.</p>
+<table><thead><tr><th>שכבה</th><th>השאלה שהיא עונה עליה</th><th>דוגמאות</th></tr></thead><tbody><tr><td>Application</td><td>מה המשמעות של המידע?</td><td>HTTP, HTTPS, DNS, DHCP, SSH, FTP</td></tr><tr><td>Transport</td><td>לאיזה יישום במחשב? האם הכול הגיע?</td><td>TCP, UDP</td></tr><tr><td>Internet (Network)</td><td>לאיזה מחשב בעולם?</td><td>IPv4, IPv6, ICMP</td></tr><tr><td>Data Link</td><td>לאיזה התקן על הקישור הזה?</td><td>Ethernet, Wi-Fi</td></tr><tr><td>Physical</td><td>איך סיבית הופכת לאות?</td><td>UTP, סיב אופטי, גלי רדיו</td></tr></tbody></table>
+<p>יש מקורות שמאחדים את שתי השכבות התחתונות ל-<strong>Link</strong> או <strong>Network Access</strong>, ואז יש ארבע שכבות. שתי הצורות נכונות.</p>
+<h2>מודל OSI</h2>
+<p>מודל תיאורטי עם שבע שכבות. אף רשת לא עובדת לפיו ממש, אבל כולם מדברים במספרים שלו: "תקלה בשכבה 1", "מתג שכבה 3".</p>
+<table><thead><tr><th>מספר</th><th>שכבה</th><th>תפקיד</th><th>PDU</th><th>התקן</th></tr></thead><tbody><tr><td>7</td><td>Application</td><td>הממשק של התוכנה לרשת</td><td>data</td><td></td></tr><tr><td>6</td><td>Presentation</td><td>תרגום פורמט, הצפנה</td><td>data</td><td></td></tr><tr><td>5</td><td>Session</td><td>פתיחה וסגירה של שיחות</td><td>data</td><td></td></tr><tr><td>4</td><td>Transport</td><td>פורטים, אמינות, קצה לקצה</td><td>segment</td><td></td></tr><tr><td>3</td><td>Network</td><td>כתובות IP, ניתוב בין רשתות</td><td>packet</td><td>נתב</td></tr><tr><td>2</td><td>Data Link</td><td>כתובות MAC, מעבר בין שכנים</td><td>frame</td><td>מתג</td></tr><tr><td>1</td><td>Physical</td><td>אותות, כבלים, מחברים</td><td>bits</td><td>רכזת, כבל</td></tr></tbody></table>
+<p>שכבות 5 עד 7 של OSI הן שכבת ה-Application של TCP/IP. משפט לזכירה מלמטה למעלה: <strong>P</strong>lease <strong>D</strong>o <strong>N</strong>ot <strong>T</strong>hrow <strong>S</strong>ausage <strong>P</strong>izza <strong>A</strong>way.</p>
+<h2>עטיפה ופתיחה</h2>
+<p><strong>Encapsulation</strong>: בצד השולח, כל שכבה מוסיפה כותרת (header) משלה. שכבה 2 מוסיפה גם סיומת (trailer). בצד המקבל קורה ההפך, <strong>de-encapsulation</strong>.</p>
+<figure class="bits" role="group" aria-label="עטיפת המידע לפי שכבות"><div><div class="r"><div style="flex:1 1 0"><b>Data</b><span>נתוני היישום</span></div></div><div class="r"><div style="flex:.35 1 0" class=hot><b>TCP</b><span>L4</span></div><div style="flex:1 1 0"><b>Data</b><span>segment</span></div></div><div class="r"><div style="flex:.35 1 0" class=hot><b>IP</b><span>L3</span></div><div style="flex:.35 1 0"><b>TCP</b><span></span></div><div style="flex:1 1 0"><b>Data</b><span>packet</span></div></div><div class="r"><div style="flex:.35 1 0" class=hot><b>Eth</b><span>L2</span></div><div style="flex:.35 1 0"><b>IP</b><span></span></div><div style="flex:.35 1 0"><b>TCP</b><span></span></div><div style="flex:1 1 0"><b>Data</b><span>frame</span></div><div style="flex:.35 1 0" class=hot><b>FCS</b><span>L2</span></div></div></div></figure>
+<p>מה שנמצא בתוך הכותרת, בלי הכותרת עצמה, נקרא <strong>payload</strong>. ה-payload של ה-packet הוא ה-segment כולו. היחידה המלאה בכל שכבה נקראת <strong>PDU</strong>, Protocol Data Unit. ב-TCP היחידה נקראת segment, וב-UDP היא נקראת datagram.</p>
+<div class="note exam"><strong>לבחינה</strong><p>שאלה נפוצה: "איזה PDU בשכבה 2?" התשובה frame. הסדר מלמעלה למטה: data, segment, packet, frame, bits.</p></div>
+<h2>איזו שכבה כל התקן פותח</h2>
+<p>זה החלק שמחבר את המודל למציאות. מחשב A שולח דף למחשב B דרך מתג ונתב:</p>
+<figure><svg viewBox="0 0 480 130" role="img" aria-label="מחשב A מחובר למתג, המתג לנתב, הנתב למחשב B. מתחת לכל התקן מספר השכבות שהוא קורא."><defs><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol></defs><path class="wire" d="M50 45L175 45"/><path class="wire" d="M175 45L305 45"/><path class="wire" d="M305 45L430 45"/><use href="#pc" x="20" y="24" width="60" height="42"/><text x="50" y="82" text-anchor="middle" class="b">A</text><text x="50" y="99" text-anchor="middle" class="if he" direction="rtl">⁦L1⁩ עד ⁦L7⁩</text><use href="#sw" x="145" y="24" width="60" height="42"/><text x="175" y="82" text-anchor="middle" class="b">SW1</text><text x="175" y="99" text-anchor="middle" class="if">L1, L2</text><use href="#rt" x="275" y="24" width="60" height="42"/><text x="305" y="82" text-anchor="middle" class="b">R1</text><text x="305" y="99" text-anchor="middle" class="if he" direction="rtl">⁦L1⁩ עד ⁦L3⁩</text><use href="#pc" x="400" y="24" width="60" height="42"/><text x="430" y="82" text-anchor="middle" class="b">B</text><text x="430" y="99" text-anchor="middle" class="if he" direction="rtl">⁦L1⁩ עד ⁦L7⁩</text></svg></figure>
+<ul><li><strong>המתג</strong> קורא את כותרת ה-Ethernet, מוצא פורט, ומעביר את ה-frame <strong>בלי לשנות אותו</strong>.</li><li><strong>הנתב</strong> מסיר את כותרת שכבה 2, קורא את כתובת ה-IP, ובונה כותרת שכבה 2 <strong>חדשה</strong> לקישור הבא.</li><li>כתובות ה-IP נשארות זהות כל הדרך (בלי NAT). כתובות ה-MAC מתחלפות בכל נתב.</li></ul>
+<p><strong>Same-layer interaction</strong> הוא תקשורת בין אותה שכבה בשני מחשבים: TCP אצל A מדבר עם TCP אצל B. <strong>Adjacent-layer interaction</strong> הוא שירות שהשכבה נותנת לזו שמעליה באותו מחשב.</p>
+<h2>שימוש בתקלות</h2>
+<p>בודקים מלמטה למעלה: 1. <strong>שכבה 1</strong>: נורית הקישור דולקת? הכבל מחובר? 2. <strong>שכבה 2</strong>: הפורט ב-VLAN הנכון? המתג מכיר את ה-MAC? 3. <strong>שכבה 3</strong>: יש כתובת IP, מסכה ו-default gateway? ‏<code>ping</code> עובד? 4. <strong>שכבה 4</strong>: הפורט פתוח, או שחומת אש חוסמת? 5. <strong>שכבה 7</strong>: השירות עצמו רץ? שם ה-DNS נכון?</p>
+<p>אם <code>ping</code> לכתובת עובד והאתר לא נפתח, שכבות 1 עד 3 תקינות. מחפשים בשכבה 4 ומעלה.</p>
+<h2>איפה נופלים</h2>
+<ul><li><strong>מתג אינו "שכבה 1".</strong> רכזת (hub) היא שכבה 1. מתג הוא שכבה 2.</li><li><strong>ICMP אינו שכבה 4.</strong> הוא נישא ישירות בתוך IP ושייך לשכבת הרשת.</li><li><strong>הצפנה</strong> שייכת במודל OSI לשכבה 6. במודל TCP/IP היא חלק משכבת היישום.</li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>חבר שני מחשבים למתג, תן להם <code>192.168.1.1</code> ו-<code>192.168.1.2</code> במסכה <code>255.255.255.0</code>. עבור ל-<strong>Simulation Mode</strong>, שלח Simple PDU, ולחץ על המעטפה בכל תחנה.</p>
+<details class="sol"><summary>מה אמורים לראות</summary><p>בלשונית OSI Model כל התקן מציג רק את השכבות שהוא מטפל בהן. במחשב השולח מופיעות שכבה 3 (ICMP בתוך IP), שכבה 2 ושכבה 1. במתג מופיעות רק שכבות 1 ו-2. בלשונית Outbound PDU רואים את הכותרות עצמן אחת בתוך השנייה.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>שבע השכבות לפי מספר ושם, וה-PDU של שכבות 2 עד 4.</li><li>מתג: שכבה 2. נתב: שכבה 3.</li><li>MAC מתחלף בכל קישור, IP נשאר מקצה לקצה.</li><li>trailer קיים רק בשכבה 2.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/osi-tcpip.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

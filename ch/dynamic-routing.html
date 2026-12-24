@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ניתוב דינמי, AD ומטריקה: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="dynamic-routing">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>ניתוב דינמי, AD ומטריקה</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: 50 נתבים, 200 רשתות</h2>
+<p class="lead">עם static צריך לכתוב אלפי שורות, ולתקן אותן ביד בכל כבל שנקרע. פרוטוקול ניתוב נותן לנתבים לספר זה לזה מה הם מכירים, ולמצוא דרך חלופית לבד.</p>
+<table><thead><tr><th></th><th>Static</th><th>Dynamic</th></tr></thead><tbody><tr><td>הגדרה</td><td>לכל רשת בכל נתב</td><td>פעם אחת בכל נתב</td></tr><tr><td>תקלה</td><td>לא מגיב, אלא אם הממשק נפל</td><td>מוצא דרך אחרת</td></tr><tr><td>משאבים</td><td>כמעט אפס</td><td>מעבד, זיכרון, רוחב פס</td></tr><tr><td>מתאים</td><td>רשת קטנה, default</td><td>כל השאר</td></tr></tbody></table>
+<p><strong>Convergence</strong> (התכנסות) הוא הזמן עד שכל הנתבים מסכימים על המפה החדשה אחרי שינוי.</p>
+<h2>המשפחות</h2>
+<p><strong>AS</strong> (Autonomous System) הוא ארגון אחד עם מדיניות ניתוב אחת.</p>
+<table><thead><tr><th></th><th>פרוטוקול</th><th>אלגוריתם</th><th>Metric</th><th>AD</th></tr></thead><tbody><tr><td><strong>IGP</strong>, בתוך AS</td><td>RIP</td><td>distance vector</td><td>hop count</td><td>120</td></tr><tr><td></td><td>EIGRP</td><td>advanced distance vector</td><td>bandwidth ו-delay</td><td>90</td></tr><tr><td></td><td><strong>OSPF</strong></td><td><strong>link state</strong></td><td>cost</td><td>110</td></tr><tr><td></td><td>IS-IS</td><td>link state</td><td>cost</td><td>115</td></tr><tr><td><strong>EGP</strong>, בין ארגונים</td><td>BGP</td><td>path vector</td><td>מאפיינים</td><td>20 / 200</td></tr></tbody></table>
+<p>בבחינה מגדירים רק <strong>OSPF</strong>. את האחרים צריך לזהות.</p>
+<h3>Distance vector</h3>
+<p>"שמועות": כל נתב מספר לשכן מה הוא מכיר וכמה רחוק. הנתב יודע <strong>כיוון ומרחק</strong>, אבל לא מכיר את המפה כולה.</p>
+<h3>Link state</h3>
+<p>כל נתב מתאר את הקישורים <strong>שלו</strong> לכולם. לכולם יש <strong>מפה זהה</strong>, וכל אחד מחשב עליה לבד. צורך יותר מעבד, ומתכנס מהר יותר.</p>
+<h2>Metric</h2>
+<p>כשיש כמה דרכים <strong>מאותו פרוטוקול</strong>, ה-metric הנמוך מנצח. כל פרוטוקול מודד אחרת, ולכן <strong>אי אפשר להשוות</strong> metric של OSPF ל-metric של RIP. להשוואה בין פרוטוקולים יש AD.</p>
+<figure><svg viewBox="0 0 480 230" role="img" aria-label="מ-R1 ל-R4 יש שני מסלולים: ישיר ב-10 Mbps, או דרך R2 ו-R3 ב-1 Gbps."><defs><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol></defs><path class="wire dash" d="M70 170L410 170"/><path class="wire" d="M70 170L170 60"/><path class="wire" d="M170 60L310 60"/><path class="wire" d="M310 60L410 170"/><use href="#rt" x="40" y="149" width="60" height="42"/><text x="70" y="207" text-anchor="middle" class="b">R1</text><use href="#rt" x="140" y="39" width="60" height="42"/><text x="170" y="33" text-anchor="middle" class="b">R2</text><use href="#rt" x="280" y="39" width="60" height="42"/><text x="310" y="33" text-anchor="middle" class="b">R3</text><use href="#rt" x="380" y="149" width="60" height="42"/><text x="410" y="207" text-anchor="middle" class="b">R4</text><text x="240" y="190" text-anchor="middle" class="mid">10 Mbps</text><text x="240" y="80" text-anchor="middle" class="mid">1 Gbps</text></svg><figcaption>RIP בוחר בדרך הישירה, קפיצה אחת. OSPF בוחר בדרך העוקפת, כי היא מהירה.</figcaption></figure>
+<p>שני מסלולים עם metric זהה: ‏<strong>ECMP</strong>, שניהם בטבלה, עד 4 כברירת מחדל.</p>
+<h2>AD, חזרה קצרה</h2>
+<table><thead><tr><th>0</th><th>1</th><th>20</th><th>90</th><th>110</th><th>115</th><th>120</th><th>200</th></tr></thead><tbody><tr><td>Connected</td><td>Static</td><td>eBGP</td><td>EIGRP</td><td>OSPF</td><td>IS-IS</td><td>RIP</td><td>iBGP</td></tr></tbody></table>
+<p>אפשר לשנות ידנית:</p>
+<pre class="cli">R1(config)# <b>router ospf 1</b>
+R1(config-router)# <b>distance 85</b></pre>
+<h2>פקודת network</h2>
+<p>בכל הפרוטוקולים, <code>network</code> <strong>לא</strong> אומרת "פרסם את הרשת הזו". היא אומרת: 1. מצא ממשקים שהכתובת שלהם <strong>בתוך הטווח</strong>. 2. הפעל עליהם את הפרוטוקול: חפש שכנים. 3. פרסם את הרשת <strong>של הממשק</strong>, עם המסכה של הממשק.</p>
+<h2>RIP בקצרה (הרחבה)</h2>
+<pre class="cli">R1(config)# <b>router rip</b>
+R1(config-router)# <b>version 2</b>
+R1(config-router)# <b>no auto-summary</b>
+R1(config-router)# <b>network 10.0.0.0</b>
+R1(config-router)# <b>passive-interface g2/0</b>
+R1(config-router)# <b>default-information originate</b></pre>
+<ul><li>מקסימום <strong>15</strong> קפיצות. ‏16 הוא אינסוף.</li><li>שולח את כל הטבלה כל 30 שניות.</li><li>v1 ב-broadcast ובלי מסכות. ‏v2 ב-multicast ‏<code>224.0.0.9</code>, עם מסכות.</li><li><code>network</code> היא classful: ‏<code>network 10.0.12.0</code> נהפכת ל-<code>10.0.0.0</code>.</li></ul>
+<h2>EIGRP בקצרה (הרחבה)</h2>
+<pre class="cli">R1(config)# <b>router eigrp 1</b>
+R1(config-router)# <b>no auto-summary</b>
+R1(config-router)# <b>network 10.0.0.0</b>
+R1(config-router)# <b>network 172.16.1.0 0.0.0.15</b></pre>
+<ul><li>המספר הוא <strong>AS number</strong>, וחייב להיות <strong>זהה</strong> בין שכנים. ב-OSPF המספר מקומי.</li><li>multicast ‏<code>224.0.0.10</code>. ‏wildcard אפשרי ב-network.</li><li><strong>Feasible distance (FD)</strong>: המטריקה שלי עד היעד. <strong>Reported distance (RD)</strong>: המטריקה של השכן עד היעד.</li><li><strong>Successor</strong>: הדרך הטובה ביותר. <strong>Feasible successor</strong>: גיבוי מוכן, בתנאי שה-<strong>RD שלו נמוך מה-FD</strong> של ה-successor. התנאי מבטיח שאין לולאה.</li><li>יכול לחלק עומס גם במסלולים לא שווים, עם <code>variance</code>.</li></ul>
+<h2>Passive interface</h2>
+<p>ממשק של משתמשים צריך להיות <strong>מפורסם</strong>, אבל אין בו נתבים. ‏<code>passive-interface</code> מפסיקה לשלוח הודעות ולהקים שכנות, ו<strong>ממשיכה לפרסם</strong> את הרשת. גם חוסך תעבורה וגם מונע ממחשב להתחזות לנתב.</p>
+<h2>אימות</h2>
+<pre class="cli">R1# <b>show ip protocols</b>
+Routing Protocol is "ospf 1"
+  Router ID 1.1.1.1
+  Maximum path: 4
+  Routing for Networks:
+    10.0.12.0 0.0.0.3 area 0
+  Passive Interface(s):
+    GigabitEthernet0/2
+  Routing Information Sources:
+    Gateway         Distance      Last Update
+    2.2.2.2              110      00:02:14
+  Distance: (default is 110)</pre>
+<h2>איפה נופלים</h2>
+<ul><li><strong>להשוות metric בין פרוטוקולים.</strong> קודם AD.</li><li><strong>"passive-interface מפסיקה לפרסם את הרשת".</strong> לא. היא מפסיקה שכנות.</li><li><strong>BGP הוא IGP.</strong> לא, הוא ה-EGP היחיד בשימוש.</li></ul>
+<h2>תרגיל</h2>
+<p>R1 לומד את <code>10.7.0.0/16</code> מ-RIP עם metric ‏2, מ-OSPF עם 65, ומ-EIGRP עם 3072, ואת <code>10.7.7.0/24</code> מ-RIP עם 5. מה בטבלה, ולאן הולכת חבילה ל-<code>10.7.7.1</code>?</p>
+<details class="sol"><summary>פתרון</summary><p>בטבלה שתי שורות: ‏<code>10.7.0.0/16</code> מ-<strong>EIGRP</strong> (AD ‏90), ו-<code>10.7.7.0/24</code> מ-<strong>RIP</strong> (אין מתחרה לאותו prefix). החבילה הולכת לפי ה-⁦/24⁩, כלומר דרך RIP.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>OSPF: ‏link state, ‏cost, ‏110. ‏EIGRP: ‏90. ‏RIP: ‏hop count, ‏120.</li><li>metric בתוך פרוטוקול, AD בין פרוטוקולים.</li><li><code>network</code> מפעילה על ממשקים.</li><li>passive: בלי שכנים, עם פרסום.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/dynamic-routing.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>הגדרות IP ב-Windows, ‏macOS ו-Linux: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="client-ip">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>הגדרות IP ב-Windows, ‏macOS ו-Linux</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: המשתמש אומר "אין אינטרנט"</h2>
+<p class="lead">לפני שנוגעים בנתב, בודקים את המחשב עצמו. הבחינה מצפה שתדע איזו פקודה להריץ בכל מערכת הפעלה, ולקרוא את הפלט.</p>
+<p>כל מחשב צריך ארבעה דברים כדי לעבוד:</p>
+<table><thead><tr><th>פרמטר</th><th>מה קורה בלעדיו</th></tr></thead><tbody><tr><td>כתובת IP</td><td>אין תקשורת בכלל</td></tr><tr><td>מסכת רשת</td><td>טעות בהחלטה מי ברשת שלי ומי לא</td></tr><tr><td>Default gateway</td><td>עובד בתוך הרשת בלבד</td></tr><tr><td>שרת DNS</td><td>ping לכתובת עובד, שמות לא</td></tr></tbody></table>
+<h2>Windows</h2>
+<pre class="cli">C:\&gt; <b>ipconfig</b>
+Ethernet adapter Ethernet0:
+   IPv4 Address. . . . . . . . . . . : 192.168.1.50
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Default Gateway . . . . . . . . . : 192.168.1.1</pre>
+<p><code>ipconfig</code> לבדה לא מציגה MAC, ‏DNS או DHCP. בשביל זה יש <code>/all</code>:</p>
+<pre class="cli">C:\&gt; <b>ipconfig /all</b>
+Ethernet adapter Ethernet0:
+   Description . . . . . . . . . . . : Intel(R) 82574L Gigabit Network Connection
+<mark>   Physical Address. . . . . . . . . : 00-0C-29-3A-5B-7C</mark>
+<mark>   DHCP Enabled. . . . . . . . . . . : Yes</mark>
+   Link-local IPv6 Address . . . . . : fe80::a4c1:2d6b:91e0:7f35%6(Preferred)
+   IPv4 Address. . . . . . . . . . . : 192.168.1.50(Preferred)
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Lease Obtained. . . . . . . . . . : Monday, 9:02:11 AM
+   Lease Expires . . . . . . . . . . : Tuesday, 9:02:11 AM
+   Default Gateway . . . . . . . . . : 192.168.1.1
+<mark>   DHCP Server . . . . . . . . . . . : 192.168.1.1</mark>
+<mark>   DNS Servers . . . . . . . . . . . : 192.168.1.10</mark></pre>
+<table><thead><tr><th>פקודה</th><th>פעולה</th></tr></thead><tbody><tr><td><code>ipconfig /release</code></td><td>מוותר על הכתובת שהתקבלה מ-DHCP</td></tr><tr><td><code>ipconfig /renew</code></td><td>מבקש כתובת מחדש</td></tr><tr><td><code>ipconfig /displaydns</code></td><td>מציג את מטמון ה-DNS</td></tr><tr><td><code>ipconfig /flushdns</code></td><td>מנקה את מטמון ה-DNS</td></tr><tr><td><code>netstat -rn</code> או <code>route print</code></td><td>טבלת הניתוב של המחשב</td></tr><tr><td><code>arp -a</code></td><td>טבלת ה-ARP</td></tr><tr><td><code>tracert</code></td><td>מסלול החבילות</td></tr><tr><td><code>nslookup</code></td><td>בדיקת DNS</td></tr></tbody></table>
+<h2>macOS</h2>
+<pre class="cli">$ <b>ifconfig en0</b>
+en0: flags=8863&lt;UP,BROADCAST,SMART,RUNNING,SIMPLEX,MULTICAST&gt; mtu 1500
+<mark>	ether 3c:22:fb:10:9a:4e</mark>
+	inet6 fe80::1c5a:77ff:fe20:4410%en0 prefixlen 64 secured scopeid 0x6
+<mark>	inet 192.168.1.51 netmask 0xffffff00 broadcast 192.168.1.255</mark>
+	status: active</pre>
+<p>שים לב: המסכה מוצגת ב<strong>הקסדצימלי</strong>. ‏<code>0xffffff00</code> היא <code>255.255.255.0</code>. ‏<code>ether</code> היא ה-MAC. ה-gateway לא מופיע כאן:</p>
+<pre class="cli">$ <b>netstat -rn</b>
+Destination        Gateway            Flags           Netif
+default            192.168.1.1        UGScg             en0
+$ <b>networksetup -getinfo Wi-Fi</b>
+DHCP Configuration
+IP address: 192.168.1.51
+Subnet mask: 255.255.255.0
+Router: 192.168.1.1</pre>
+<h2>Linux</h2>
+<pre class="cli">$ <b>ip addr show eth0</b>
+2: eth0: &lt;BROADCAST,MULTICAST,UP,LOWER_UP&gt; mtu 1500 qdisc fq_codel state UP
+<mark>    link/ether 52:54:00:12:34:56 brd ff:ff:ff:ff:ff:ff</mark>
+<mark>    inet 192.168.1.52/24 brd 192.168.1.255 scope global dynamic eth0</mark>
+    inet6 fe80::5054:ff:fe12:3456/64 scope link
+$ <b>ip route</b>
+default via 192.168.1.1 dev eth0 proto dhcp
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.52
+$ <b>cat /etc/resolv.conf</b>
+nameserver 192.168.1.10</pre>
+<ul><li><code>ip addr</code> מחליפה את <code>ifconfig</code> הישנה, שעדיין קיימת בחלק מההפצות.</li><li><code>dynamic</code> בשורה אומר שהכתובת התקבלה מ-DHCP.</li><li><code>ip neigh</code> מציגה את טבלת השכנים, המקבילה של ARP.</li></ul>
+<h2>טבלת השוואה</h2>
+<table><thead><tr><th>מידע</th><th>Windows</th><th>macOS</th><th>Linux</th></tr></thead><tbody><tr><td>כתובת ומסכה</td><td><code>ipconfig</code></td><td><code>ifconfig</code></td><td><code>ip addr</code></td></tr><tr><td>MAC</td><td><code>ipconfig /all</code></td><td><code>ifconfig</code></td><td><code>ip link</code></td></tr><tr><td>Gateway</td><td><code>ipconfig</code></td><td><code>netstat -rn</code></td><td><code>ip route</code></td></tr><tr><td>DNS</td><td><code>ipconfig /all</code></td><td><code>scutil --dns</code></td><td><code>/etc/resolv.conf</code></td></tr><tr><td>ARP</td><td><code>arp -a</code></td><td><code>arp -a</code></td><td><code>ip neigh</code></td></tr><tr><td>מסלול</td><td><code>tracert</code></td><td><code>traceroute</code></td><td><code>traceroute</code></td></tr></tbody></table>
+<h2>איך המחשב מחליט לאן לשלוח</h2>
+<ol><li>מפעיל את המסכה על הכתובת שלו, ומקבל את הרשת שלו.</li><li>מפעיל את <strong>אותה מסכה</strong> על היעד.</li><li>זהה: שולח ישירות, עם ARP על היעד. שונה: שולח ל-gateway.</li></ol>
+<p>מסכה שגויה שוברת את זה. מחשב <code>192.168.1.50</code> עם מסכה <code>/16</code> במקום <code>/24</code> חושב ש-<code>192.168.2.10</code> אצלו ברשת, שולח ARP, ולא מקבל תשובה.</p>
+<h2>סדר בדיקה</h2>
+<ol><li><code>ipconfig /all</code>: יש כתובת הגיונית? ‏<code>169.254.x.x</code> פירושו ש-DHCP נכשל.</li><li><code>ping 127.0.0.1</code>: מחסנית הרשת תקינה.</li><li><code>ping</code> לכתובת של עצמי, ואז ל-<strong>default gateway</strong>.</li><li><code>ping 8.8.8.8</code>: ניתוב לאינטרנט.</li><li><code>ping</code> לפי <strong>שם</strong>. אם רק זה נכשל, הבעיה ב-<strong>DNS</strong>.</li></ol>
+<table><thead><tr><th>תסמין</th><th>הבעיה</th></tr></thead><tbody><tr><td><code>169.254.x.x</code></td><td>אין תשובה מ-DHCP</td></tr><tr><td>gateway ריק או ברשת אחרת</td><td>אין יציאה מהרשת</td></tr><tr><td>ping לכתובת עובד, לשם לא</td><td>DNS</td></tr><tr><td>הודעת IP address conflict</td><td>שני מחשבים עם אותה כתובת</td></tr></tbody></table>
+<div class="note exam"><strong>לבחינה</strong><p>ה-gateway חייב להיות <strong>באותה רשת</strong> כמו המחשב. מחשב <code>10.1.1.20/28</code> עם gateway <code>10.1.1.1</code> לא יעבוד: הרשת שלו היא 16 עד 31.</p></div>
+<h2>תרגיל</h2>
+<p>במחשב שלך הרץ <code>ipconfig /all</code> וענה: מה כתובת הרשת? מי שרת ה-DHCP? האם ה-DNS הוא אותו התקן כמו ה-gateway? אחר כך הרץ <code>arp -a</code> ומצא את ה-MAC של ה-gateway.</p>
+<details class="sol"><summary>איך בודקים את התשובות</summary><p>ברוב הבתים הנתב הוא גם ה-gateway, גם שרת ה-DHCP וגם ה-DNS, ולכן אותה כתובת תופיע בשלוש השורות. ה-MAC שלה יופיע ב-<code>arp -a</code> אחרי ping ל-gateway. כתובת הרשת מחושבת מהכתובת והמסכה, כמו ב<a href="subnetting.html">פרק 7, Subnetting</a>.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>Windows: ‏<code>ipconfig /all</code>. ‏macOS: ‏<code>ifconfig</code>. ‏Linux: ‏<code>ip addr</code>, ‏<code>ip route</code>.</li><li><code>0xffffff00</code> היא ⁦/24⁩.</li><li>169.254 הוא כשל DHCP.</li><li>IP עובד ושם לא: DNS.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/client-ip.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

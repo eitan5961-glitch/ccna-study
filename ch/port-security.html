@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Port Security: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="port-security">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>Port Security</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: שקע בקיר פתוח לכל אחד</h2>
+<p class="lead">כל מי שמחבר מחשב לשקע פנוי נמצא ברשת. וגרוע מזה, תוכנה פשוטה יכולה לשלוח אלפי כתובות MAC מזויפות, למלא את טבלת ה-MAC, ולגרום למתג להציף את התעבורה לכולם.</p>
+<p><strong>Port security</strong> מגביל <strong>כמה</strong> ו<strong>אילו</strong> כתובות MAC מותרות בפורט. frame ממקור לא מורשה הוא <strong>violation</strong>.</p>
+<p>הגבלת הכמות מונעת <strong>MAC flooding</strong> ו-DHCP starvation. לזייף MAC מורשה עדיין אפשר, ולכן זו לא הגנה מלאה.</p>
+<h2>הגדרה</h2>
+<pre class="cli">SW1(config)# <b>interface g0/1</b>
+SW1(config-if)# <b>switchport mode access</b>
+SW1(config-if)# <b>switchport port-security</b>
+SW1(config-if)# <b>switchport port-security maximum 2</b>
+SW1(config-if)# <b>switchport port-security mac-address sticky</b>
+SW1(config-if)# <b>switchport port-security violation restrict</b></pre>
+<div class="note trap"><strong>מלכודת</strong><p>שתי סיבות שזה לא עובד. (1) הפורט ב-<code>dynamic auto</code>: ‏<code>Command rejected: GigabitEthernet0/1 is a dynamic port</code>. חייבים <code>switchport mode access</code> או <code>trunk</code>. (2) הוגדרו maximum ו-violation, אבל <strong>לא</strong> השורה <code>switchport port-security</code> לבדה, שמפעילה את התכונה.</p></div>
+<h3>ברירות המחדל</h3>
+<table><thead><tr><th>פרמטר</th><th>ברירת מחדל</th></tr></thead><tbody><tr><td>Maximum</td><td><strong>1</strong></td></tr><tr><td>Violation</td><td><strong>shutdown</strong></td></tr><tr><td>Aging</td><td>0, לא פג</td></tr><tr><td>Sticky</td><td>כבוי</td></tr></tbody></table>
+<h2>שלוש דרכים ללמוד MAC</h2>
+<table><thead><tr><th>סוג</th><th>איך</th><th>נשמר?</th></tr></thead><tbody><tr><td><strong>Static</strong></td><td><code>switchport port-security mac-address 0050.7966.6800</code></td><td>כן, ב-running-config</td></tr><tr><td><strong>Dynamic</strong></td><td>נלמד מה-frame הראשון</td><td>לא. נמחק כשהפורט נופל</td></tr><tr><td><strong>Sticky</strong></td><td>נלמד לבד, ונכתב ל-running-config</td><td>כן, אם עושים <code>copy run start</code></td></tr></tbody></table>
+<p>sticky חוסך הקלדה. השורה שנוצרת:</p>
+<pre class="cli">SW1# <b>show running-config interface g0/1</b>
+ switchport port-security mac-address sticky
+<mark> switchport port-security mac-address sticky 0050.7966.6800</mark></pre>
+<h2>שלושה מצבי violation</h2>
+<table><thead><tr><th>מצב</th><th>frame לא מורשה</th><th>הודעה</th><th>מונה</th><th>הפורט</th></tr></thead><tbody><tr><td><strong>shutdown</strong></td><td>נזרק</td><td>כן</td><td>עולה ל-1</td><td><strong>err-disabled</strong></td></tr><tr><td><strong>restrict</strong></td><td>נזרק</td><td><strong>כן</strong></td><td>עולה בכל frame</td><td>נשאר up</td></tr><tr><td><strong>protect</strong></td><td>נזרק</td><td><strong>לא</strong></td><td><strong>לא עולה</strong></td><td>נשאר up</td></tr></tbody></table>
+<p>בכל המצבים, ב-restrict וב-protect המורשים ממשיכים לעבוד. ב-shutdown <strong>כולם</strong> מנותקים.</p>
+<div class="note exam"><strong>לבחינה</strong><p>restrict מול protect: שניהם זורקים ומשאירים את הפורט פעיל. ההבדל הוא ש-<strong>restrict מדווח</strong> ו-protect שותק.</p></div>
+<h2>להחזיר פורט</h2>
+<pre class="cli">SW1(config)# <b>interface g0/1</b>
+SW1(config-if)# <b>shutdown</b>
+SW1(config-if)# <b>no shutdown</b></pre>
+<p>או אוטומטית:</p>
+<pre class="cli">SW1(config)# <b>errdisable recovery cause psecure-violation</b>
+SW1(config)# <b>errdisable recovery interval 180</b></pre>
+<p>קודם מנתקים את המחשב הלא מורשה. אחרת הפורט ייכבה שוב.</p>
+<h2>אימות</h2>
+<pre class="cli">SW1# <b>show port-security interface g0/1</b>
+<mark>Port Security              : Enabled</mark>
+<mark>Port Status                : Secure-shutdown</mark>
+Violation Mode             : Shutdown
+Aging Time                 : 0 mins
+Aging Type                 : Absolute
+Maximum MAC Addresses      : 1
+Total MAC Addresses        : 1
+Configured MAC Addresses   : 0
+Sticky MAC Addresses       : 1
+<mark>Last Source Address:Vlan   : 0050.7966.6899:10</mark>
+Security Violation Count   : 1</pre>
+<ul><li><strong>Port Security: Enabled</strong>: התכונה פעילה.</li><li><strong>Port Status</strong>: ‏<code>Secure-up</code> תקין, ‏<code>Secure-shutdown</code> הוא err-disabled, ‏<code>Secure-down</code> אין מחשב.</li><li><strong>Last Source Address</strong>: כאן מי שגרם ל-violation.</li></ul>
+<pre class="cli">SW1# <b>show port-security</b>
+Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action
+                (Count)       (Count)          (Count)
+      Gi0/1              1            1                  1         Shutdown
+SW1# <b>show port-security address</b>
+SW1# <b>show interfaces status err-disabled</b></pre>
+<h2>Aging (הרחבה)</h2>
+<pre class="cli">SW1(config-if)# <b>switchport port-security aging time 30</b>
+SW1(config-if)# <b>switchport port-security aging type inactivity</b></pre>
+<p><strong>absolute</strong>: נמחק אחרי 30 דקות בכל מקרה. <strong>inactivity</strong>: רק אחרי 30 דקות בלי תעבורה.</p>
+<h2>פורט עם טלפון IP</h2>
+<p>טלפון ומחשב הם שתי כתובות. צריך <code>maximum 2</code> לפחות, ובחלק מהדגמים 3, כי הטלפון מופיע לרגע גם ב-access VLAN.</p>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>הגדר sticky עם מקסימום 1, תן למחשב לשלוח ping, ואז חבר לאותו פורט מחשב אחר. מה קרה? החזר את הפורט לפעולה ועבור ל-restrict.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">interface f0/1
+switchport mode access
+switchport port-security
+switchport port-security mac-address sticky
+end
+show port-security interface f0/1</pre>
+<p>המחשב השני גורם ל-<code>Secure-shutdown</code>. מחברים בחזרה את הראשון, ואז:</p>
+<pre class="copy">interface f0/1
+shutdown
+no shutdown
+switchport port-security violation restrict</pre>
+<p>עכשיו המחשב השני לא יתקשר, הפורט יישאר up, והמונה יעלה בכל frame.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>access או trunk, ואז <code>switchport port-security</code>.</li><li>ברירות מחדל: 1, ‏shutdown.</li><li>restrict מדווח, protect שותק.</li><li>sticky נכתב ל-running-config.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/port-security.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

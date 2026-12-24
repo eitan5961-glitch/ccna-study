@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>TFTP ו-FTP: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="ftp-tftp">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>TFTP ו-FTP</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: לשדרג IOS בלי דיסק</h2>
+<p class="lead">כדי לשדרג נתב צריך להעביר אליו קובץ של מאות מגה-בתים, וכדי לגבות הגדרות צריך להוציא קובץ ממנו. שני הפרוטוקולים עושים את זה, והבחינה שואלת מה ההבדל ביניהם.</p>
+<table><thead><tr><th></th><th><strong>TFTP</strong></th><th><strong>FTP</strong></th></tr></thead><tbody><tr><td>תעבורה</td><td><strong>UDP 69</strong></td><td><strong>TCP 20, 21</strong></td></tr><tr><td>משתמש וסיסמה</td><td><strong>אין</strong></td><td>יש</td></tr><tr><td>הצפנה</td><td>אין</td><td><strong>אין</strong></td></tr><tr><td>יכולות</td><td>העתקה פנימה והחוצה</td><td>גם רשימת תיקייה, מחיקה ושינוי שם</td></tr><tr><td>מתאים</td><td>רשת מקומית, קבצים קטנים, אתחול</td><td>כל השאר</td></tr></tbody></table>
+<p>‏<strong>T</strong> הוא Trivial. קטן ופשוט. למרות UDP, ‏TFTP אמין: כל בלוק מקבל אישור לפני שנשלח הבא.</p>
+<p>גרסאות מוצפנות: ‏<strong>FTPS</strong> (‏FTP על TLS), ו-<strong>SFTP</strong> (העברת קבצים מעל SSH, פורט 22).</p>
+<h2>FTP: שני חיבורים</h2>
+<ul><li><strong>Control</strong>, ‏TCP <strong>21</strong>: פקודות וזיהוי.</li><li><strong>Data</strong>, ‏TCP <strong>20</strong>: הקבצים עצמם.</li></ul>
+<figure><svg viewBox="0 0 480 284" role="img" aria-label="ב-active mode השרת פותח את חיבור הנתונים אל הלקוח."><path class="life" d="M70 40V276"/><rect class="net" x="4" y="8" width="132" height="32" rx="5"/><text x="70" y="29" text-anchor="middle" class="b">Client</text><path class="life" d="M410 40V276"/><rect class="net" x="344" y="8" width="132" height="32" rx="5"/><text x="410" y="29" text-anchor="middle" class="b">Server</text><text x="240" y="62" text-anchor="middle" class="if">control to TCP 21</text><path class="wire arr" d="M70 71H410m-9 -5l9 5l-9 5"/><text x="240.0" y="110" text-anchor="middle" class="mid">login, "get file"</text><text x="240.0" y="142" text-anchor="middle" class="mid">Active mode</text><text x="240" y="170" text-anchor="middle" class="if">data from TCP 20</text><path class="wire arr" d="M410 179H70m9 -5l-9 5l9 5"/><text x="240.0" y="218" text-anchor="middle" class="mid">Passive mode</text><text x="240" y="246" text-anchor="middle" class="if">data, opened by the client</text><path class="wire arr" d="M70 255H410m-9 -5l9 5l-9 5"/></svg></figure>
+<table><thead><tr><th>מצב</th><th>מי פותח את חיבור הנתונים</th></tr></thead><tbody><tr><td><strong>Active</strong></td><td>ה<strong>שרת</strong>, מפורט 20</td></tr><tr><td><strong>Passive</strong></td><td>ה<strong>לקוח</strong></td></tr></tbody></table>
+<p>firewall חוסם חיבורים שמתחילים מבחוץ. לכן לקוח שנמצא מאחורי firewall צריך <strong>passive</strong>.</p>
+<h2>מערכות הקבצים ב-IOS</h2>
+<table><thead><tr><th>שם</th><th>מה יש שם</th></tr></thead><tbody><tr><td><code>flash:</code></td><td>קובץ ה-IOS</td></tr><tr><td><code>nvram:</code></td><td>startup-config</td></tr><tr><td><code>system:</code></td><td>running-config</td></tr><tr><td><code>tftp:</code>, ‏<code>ftp:</code></td><td>שרת מרוחק</td></tr></tbody></table>
+<pre class="cli">R1# <b>show file systems</b>
+R1# <b>show flash</b>
+R1# <b>show version</b></pre>
+<h2>לשדרג IOS עם TFTP</h2>
+<pre class="cli">R1# <b>copy tftp: flash:</b>
+Address or name of remote host []? 192.168.1.50
+Source filename []? c2900-universalk9-mz.SPA.155-3.M4a.bin
+Destination filename [c2900-universalk9-mz.SPA.155-3.M4a.bin]?
+!!!!!!!!!!!!!!!!!!!!!!!!
+R1# <b>show flash</b>
+R1(config)# <b>boot system flash:c2900-universalk9-mz.SPA.155-3.M4a.bin</b>
+R1# <b>copy running-config startup-config</b>
+R1# <b>reload</b>
+R1# <b>show version</b>
+R1# <b>delete flash:c2900-universalk9-mz.SPA.151-4.M4.bin</b></pre>
+<ol><li>בודקים שיש מקום ב-<code>show flash</code>.</li><li>מעתיקים.</li><li><code>boot system</code> קובעת מאיזה קובץ לעלות. בלעדיה, הנתב עולה מהקובץ הראשון ב-flash.</li><li><strong>שומרים</strong>, ומאתחלים.</li><li>מאמתים ב-<code>show version</code>, ורק אז מוחקים את הישן.</li></ol>
+<div class="note trap"><strong>מלכודת</strong><p>לשכוח <code>copy running-config startup-config</code> אחרי <code>boot system</code>. הנתב יעלה עם הגרסה הישנה.</p></div>
+<h2>עם FTP</h2>
+<p>צריך קודם להגדיר משתמש:</p>
+<pre class="cli">R1(config)# <b>ip ftp username backup</b>
+R1(config)# <b>ip ftp password Str0ng-Pass</b>
+R1# <b>copy ftp: flash:</b></pre>
+<h2>לגבות הגדרות</h2>
+<pre class="cli">R1# <b>copy running-config tftp:</b>
+R1# <b>copy tftp: running-config</b>
+R1# <b>copy startup-config ftp:</b></pre>
+<p>העתקה <strong>אל</strong> running-config <strong>ממזגת</strong>: היא מוסיפה שורות ולא מוחקת את הקיימות.</p>
+<h2>תקלות</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה</th></tr></thead><tbody><tr><td><code>Error opening tftp://... (Timed out)</code></td><td>אין הגעה לשרת, או שהשירות כבוי</td></tr><tr><td><code>(No such file or directory)</code></td><td>שם קובץ שגוי</td></tr><tr><td><code>Not enough space</code></td><td>flash מלא</td></tr><tr><td>FTP: מתחבר ונתקע ברשימת הקבצים</td><td>firewall חוסם active mode. לעבור ל-passive</td></tr></tbody></table>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>הוסף שרת TFTP. גבה את ה-running-config, מחק את ההגדרות, אתחל, ושחזר מהשרת.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">copy running-config tftp:</pre>
+<p>הכנס את כתובת השרת ושם קובץ. אחר כך:</p>
+<pre class="copy">erase startup-config
+reload</pre>
+<p>אחרי העלייה הגדר כתובת על הממשק לכיוון השרת, ‏<code>no shutdown</code>, ואז:</p>
+<pre class="copy">copy tftp: running-config</pre>
+<p>הממשקים עשויים להישאר כבויים אחרי השחזור. ‏running-config לא רושמת <code>no shutdown</code>, ולכן צריך להפעיל אותם ידנית.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>TFTP: ‏UDP 69, בלי משתמש. ‏FTP: ‏TCP 21 בקרה, 20 נתונים.</li><li>שניהם לא מוצפנים.</li><li>Active: השרת פותח. Passive: הלקוח פותח.</li><li><code>copy tftp: flash:</code>, ‏<code>boot system</code>, שמירה, <code>reload</code>.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/ftp-tftp.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

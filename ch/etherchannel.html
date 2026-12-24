@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>EtherChannel בשכבה 2 ובשכבה 3: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="etherchannel">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>EtherChannel בשכבה 2 ובשכבה 3</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: הוספת כבלים, ולא קיבלת מהירות</h2>
+<p class="lead">40 מחשבים ב-1 Gbps מתנקזים לקישור אחד של 1 Gbps. הוספת עוד שלושה כבלים, ו-STP חסם את שלושתם. EtherChannel מאחד את הארבעה לקישור לוגי אחד, ו-STP רואה רק אותו.</p>
+<figure><svg viewBox="0 0 480 170" role="img" aria-label="מתג access ומתג distribution מחוברים בארבעה כבלים שמאוחדים ל-Port-channel 1."><defs><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol><symbol id="l3" viewBox="0 0 64 44"><rect x="2" y="4" width="60" height="36" rx="3" fill="#0a3a45"/><circle cx="32" cy="22" r="14" fill="#1f7488"/><path d="M32 18V6m-4 5 4-5 4 5M32 26v12m-4-5 4 5 4-5M28 22H10m5-4-5 4 5 4M36 22h18m-5-4 5 4-5 4" stroke="#fff" stroke-width="2" fill="none"/></symbol></defs><path class="wire hot" d="M90 80L390 80"/><use href="#sw" x="60" y="59" width="60" height="42"/><text x="90" y="117" text-anchor="middle" class="b">ASW1</text><use href="#l3" x="360" y="59" width="60" height="42"/><text x="390" y="117" text-anchor="middle" class="b">DSW1</text><text x="240" y="100" text-anchor="middle" class="mid">Port-channel1</text><text x="240" y="28" text-anchor="middle" class="mid">4 x 1 Gbps</text><rect x="163" y="122" width="154" height="26" rx="4" class="tg"/><text x="240" y="140" text-anchor="middle" class="tgt">one logical link</text></svg></figure>
+<p>מה מרוויחים: <strong>רוחב פס</strong> (ארבעה כבלים פעילים), <strong>יתירות</strong> (כבל שנפל לא מפיל את הקישור, ו-STP לא מחשב מחדש), ו<strong>פשטות</strong> (מגדירים ממשק אחד).</p>
+<p>שמות נוספים לאותו דבר: <strong>Port Channel</strong>, ‏<strong>LAG</strong> (Link Aggregation Group).</p>
+<p>עד <strong>8</strong> כבלים פעילים בקבוצה. ב-LACP אפשר להגדיר עד 16, ושמונה מהם ימתינו (<strong>standby</strong>).</p>
+<h2>חלוקת עומס</h2>
+<p>המתג לא מחלק חבילה אחר חבילה, כי אז הן יגיעו בסדר הפוך. הוא מחלק לפי <strong>flow</strong>: כל השיחה בין שני מחשבים עוברת באותו כבל.</p>
+<p>הבחירה לפי חישוב על שדות: ‏MAC מקור, MAC יעד, שניהם, IP מקור, IP יעד, שניהם.</p>
+<pre class="cli">SW1# <b>show etherchannel load-balance</b>
+EtherChannel Load-Balancing Configuration:
+        src-dst-ip
+SW1(config)# <b>port-channel load-balance src-dst-mac</b></pre>
+<div class="note exam"><strong>לבחינה</strong><p>ארבעה כבלים של 1 Gbps לא נותנים 4 Gbps להעברת קובץ אחת. שיחה בודדת עוברת בכבל אחד, ולכן מוגבלת ל-1 Gbps.</p></div>
+<p>בחירת שיטה: אם כל התעבורה יוצאת לנתב אחד, ה-MAC של היעד תמיד זהה, ו-<code>dst-mac</code> תשלח הכול לכבל אחד. עדיף <code>src-dst-ip</code>.</p>
+<h2>שלוש דרכים ליצור</h2>
+<table><thead><tr><th>פרוטוקול</th><th>מצבים</th><th>מי</th></tr></thead><tbody><tr><td><strong>PAgP</strong></td><td><code>desirable</code> מבקש, <code>auto</code> מחכה</td><td>קנייני של Cisco</td></tr><tr><td><strong>LACP</strong> (802.3ad)</td><td><code>active</code> מבקש, <code>passive</code> מחכה</td><td><strong>תקן פתוח</strong></td></tr><tr><td><strong>Static</strong></td><td><code>on</code></td><td>בלי משא ומתן</td></tr></tbody></table>
+<table><thead><tr><th>צד א</th><th>צד ב</th><th>עולה?</th></tr></thead><tbody><tr><td>active</td><td>active</td><td>כן</td></tr><tr><td>active</td><td>passive</td><td>כן</td></tr><tr><td>passive</td><td>passive</td><td><strong>לא</strong></td></tr><tr><td>desirable</td><td>auto</td><td>כן</td></tr><tr><td>auto</td><td>auto</td><td><strong>לא</strong></td></tr><tr><td>on</td><td>on</td><td>כן</td></tr><tr><td>on</td><td>active או desirable</td><td><strong>לא</strong></td></tr></tbody></table>
+<p>הכלל: צד אחד לפחות מבקש, ושניהם באותו פרוטוקול. ‏<code>on</code> עובד רק מול <code>on</code>.</p>
+<div class="note trap"><strong>מלכודת</strong><p><code>on</code> מול צד שלא מוגדר עלול ליצור <strong>לולאה</strong>: צד אחד חושב שזה קישור אחד, והשני רואה ארבעה. ב-LACP זה לא קורה, ולכן מעדיפים אותו.</p></div>
+<h2>תנאים להצטרפות</h2>
+<p>כל הפורטים בקבוצה חייבים להיות זהים ב:</p>
+<ul><li>מהירות ו-duplex</li><li>מצב: access או trunk</li><li>‏VLAN של access, או native ו-allowed VLANs של trunk</li></ul>
+<p>פורט שונה לא יצטרף, ויופיע כ-<strong>suspended</strong>.</p>
+<h2>הגדרה: שכבה 2</h2>
+<pre class="cli">ASW1(config)# <b>interface range g0/0 - 3</b>
+ASW1(config-if-range)# <b>channel-group 1 mode active</b>
+Creating a port-channel interface Port-channel 1
+ASW1(config-if-range)# <b>interface port-channel 1</b>
+ASW1(config-if)# <b>switchport trunk encapsulation dot1q</b>
+ASW1(config-if)# <b>switchport mode trunk</b></pre>
+<ul><li>מספר הקבוצה חייב להיות זהה בכל הפורטים של <strong>אותו מתג</strong>. הוא <strong>לא</strong> חייב להתאים לצד השני.</li><li>מגדירים trunk על ה-<strong>port-channel</strong>, וההגדרה עוברת לפורטים.</li><li><code>channel-protocol lacp</code> קובעת איזה פרוטוקול מותר. לא חובה, כי <code>mode</code> כבר קובע.</li></ul>
+<h2>הגדרה: שכבה 3</h2>
+<p>בין מתגי L3 אפשר לוותר על STP לגמרי:</p>
+<pre class="cli">DSW1(config)# <b>interface range g0/0 - 3</b>
+DSW1(config-if-range)# <b>no switchport</b>
+DSW1(config-if-range)# <b>channel-group 1 mode active</b>
+DSW1(config-if-range)# <b>interface port-channel 1</b>
+DSW1(config-if)# <b>ip address 10.0.0.1 255.255.255.252</b></pre>
+<p>הכתובת על ה-<strong>port-channel</strong>, לא על הפורטים. ‏<code>no switchport</code> לפני <code>channel-group</code>.</p>
+<h2>אימות</h2>
+<pre class="cli">ASW1# <b>show etherchannel summary</b>
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      f - failed to allocate aggregator
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+<mark>1      Po1(SU)         LACP      Gi0/0(P)    Gi0/1(P)    Gi0/2(P)    Gi0/3(P)</mark></pre>
+<p>קוראים שני דברים:</p>
+<ul><li>על ה-port-channel: ‏<strong>SU</strong> הוא שכבה 2 ופעיל. ‏<strong>RU</strong> הוא שכבה 3 ופעיל. ‏<strong>SD</strong> הוא למטה.</li><li>על כל פורט: ‏<strong>P</strong> תקין. ‏<strong>s</strong> ‏suspended, הגדרה שונה. ‏<strong>I</strong> ‏stand-alone, הצד השני לא עונה. ‏<strong>D</strong> למטה.</li></ul>
+<pre class="cli">ASW1# <b>show etherchannel port-channel</b>
+ASW1# <b>show interfaces trunk</b>
+ASW1# <b>show spanning-tree</b></pre>
+<p>ב-<code>show spanning-tree</code> יופיע רק <code>Po1</code>, לא הפורטים הפיזיים. עלות STP של ה-Po נמוכה יותר מזו של פורט יחיד.</p>
+<h2>תקלות</h2>
+<table><thead><tr><th>פלט</th><th>סיבה</th></tr></thead><tbody><tr><td><code>Po1(SD)</code> וכל הפורטים <code>(I)</code></td><td>הצד השני לא מוגדר, או passive מול passive</td></tr><tr><td>פורט אחד <code>(s)</code></td><td>מהירות, duplex, ‏mode או VLANs שונים בפורט הזה</td></tr><tr><td><code>Po1(SD)</code> עם <code>on</code> מול <code>active</code></td><td>פרוטוקולים לא תואמים</td></tr></tbody></table>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>שני מתגים, שני כבלים. צור LACP שכבה 2 כ-trunk. אחר כך שנה בפורט אחד ל-access וראה מה קורה בפלט.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">interface range f0/1 - 2
+channel-group 1 mode active
+interface port-channel 1
+switchport mode trunk
+end
+show etherchannel summary</pre>
+<p>בצד השני אפשר <code>active</code> או <code>passive</code>. אחרי שינוי פורט אחד ל-access הוא מפסיק להיות <code>P</code>, והתעבורה ממשיכה בשני. לתיקון עדיף להגדיר שוב על ה-port-channel.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>LACP: ‏active, passive. ‏PAgP: ‏desirable, auto. ‏static: ‏on.</li><li>passive ו-passive, ‏auto ו-auto: לא עולה.</li><li>SU, ‏RU ו-P הם מצב תקין.</li><li>חלוקה לפי flow, לא לפי חבילה.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/etherchannel.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

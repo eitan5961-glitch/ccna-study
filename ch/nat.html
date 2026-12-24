@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>NAT סטטי, דינמי ו-PAT: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="nat">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>NAT סטטי, דינמי ו-PAT</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: כתובות פרטיות לא עובדות באינטרנט</h2>
+<p class="lead">בבית יש 15 התקנים וכתובת ציבורית אחת. ‏<code>192.168.1.10</code> קיימת במיליוני בתים, ולכן אף נתב באינטרנט לא יודע לאן להחזיר תשובה אליה. NAT מחליף את הכתובת ביציאה, ומחזיר אותה בכניסה.</p>
+<p>הטווחים הפרטיים (RFC 1918): ‏<code>10.0.0.0/8</code>, ‏<code>172.16.0.0/12</code>, ‏<code>192.168.0.0/16</code>.</p>
+<p><strong>Source NAT</strong>: ביציאה מחליפים את כתובת ה<strong>מקור</strong>. זה מה שבבחינה.</p>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="מחשב 192.168.1.10 מאחורי R1. הצד הפנימי inside, הצד החיצוני outside, ובצד השני שרת 8.8.8.8."><defs><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol><symbol id="cloud" viewBox="0 0 64 44"><path d="M16 38a12 12 0 0 1-1-24 17 17 0 0 1 32-3 13 13 0 0 1 3 27z" fill="#1f7488"/></symbol><symbol id="srv" viewBox="0 0 64 44"><rect x="18" y="1" width="28" height="42" rx="3" fill="#0a3a45"/><path d="M23 9h18M23 16h18M23 23h18" stroke="#94d3ec" stroke-width="3"/><circle cx="40" cy="35" r="2.5" fill="#35d782"/></symbol></defs><path class="wire" d="M55 90L220 90"/><path class="wire" d="M220 90L330 90"/><path class="wire" d="M330 90L430 90"/><use href="#pc" x="25" y="69" width="60" height="42"/><text x="55" y="127" text-anchor="middle" class="b">PC1</text><text x="55" y="144" text-anchor="middle" class="if">192.168.1.10</text><use href="#rt" x="190" y="69" width="60" height="42"/><text x="220" y="127" text-anchor="middle" class="b">R1</text><use href="#cloud" x="300" y="69" width="60" height="42"/><text x="330" y="127" text-anchor="middle" class="b">Internet</text><use href="#srv" x="400" y="69" width="60" height="42"/><text x="430" y="127" text-anchor="middle" class="b">Server</text><text x="430" y="144" text-anchor="middle" class="if">8.8.8.8</text><text x="172" y="82" text-anchor="middle" class="if">g0/1</text><text x="268" y="82" text-anchor="middle" class="if">g0/0</text><text x="130" y="45" text-anchor="middle" class="mid">ip nat inside</text><text x="300" y="45" text-anchor="middle" class="mid">ip nat outside</text><text x="240" y="180" text-anchor="middle" class="mid">192.168.1.10  -&gt;  203.0.113.5</text></svg></figure>
+<h2>ארבעת המונחים</h2>
+<p>שתי שאלות על כל כתובת: <strong>של מי היא</strong>, ו<strong>מאיפה מסתכלים</strong>.</p>
+<table><thead><tr><th>מונח</th><th>של מי</th><th>מאיפה רואים</th><th>בדוגמה</th></tr></thead><tbody><tr><td><strong>Inside local</strong></td><td>מחשב פנימי</td><td>מבפנים</td><td><code>192.168.1.10</code></td></tr><tr><td><strong>Inside global</strong></td><td>מחשב פנימי</td><td>מבחוץ</td><td><code>203.0.113.5</code></td></tr><tr><td><strong>Outside local</strong></td><td>שרת חיצוני</td><td>מבפנים</td><td><code>8.8.8.8</code></td></tr><tr><td><strong>Outside global</strong></td><td>שרת חיצוני</td><td>מבחוץ</td><td><code>8.8.8.8</code></td></tr></tbody></table>
+<p><strong>Inside/Outside</strong>: היכן נמצא המחשב. <strong>Local/Global</strong>: מאיזה צד מסתכלים. ב-source NAT שתי כתובות ה-outside זהות.</p>
+<div class="note exam"><strong>לבחינה</strong><p>Inside local היא הכתובת <strong>הפרטית</strong> האמיתית. ‏Inside global היא הכתובת <strong>הציבורית</strong> שמייצגת אותה.</p></div>
+<h2>שלב ראשון, תמיד: לסמן ממשקים</h2>
+<pre class="cli">R1(config)# <b>interface g0/1</b>
+R1(config-if)# <b>ip nat inside</b>
+R1(config)# <b>interface g0/0</b>
+R1(config-if)# <b>ip nat outside</b></pre>
+<p>בלי זה שום NAT לא עובד. זו הטעות הנפוצה ביותר.</p>
+<h2>1. Static NAT</h2>
+<p>אחד לאחד, קבוע. מתאים ל<strong>שרת</strong> שצריך להיות נגיש מבחוץ.</p>
+<pre class="cli">R1(config)# <b>ip nat inside source static 192.168.1.10 203.0.113.10</b></pre>
+<p>הסדר: inside local ואז inside global. עובד <strong>בשני הכיוונים</strong>: גם מבחוץ אפשר לפנות ל-<code>203.0.113.10</code> ולהגיע לשרת.</p>
+<p>לא חוסך כתובות: לכל מחשב כתובת ציבורית משלו.</p>
+<h2>2. Dynamic NAT</h2>
+<p>הנתב מקצה כתובת מתוך <strong>pool</strong>, לפי הצורך. עדיין אחד לאחד.</p>
+<pre class="cli">R1(config)# <b>access-list 1 permit 192.168.1.0 0.0.0.255</b>
+R1(config)# <b>ip nat pool POOL1 203.0.113.16 203.0.113.23 prefix-length 29</b>
+R1(config)# <b>ip nat inside source list 1 pool POOL1</b></pre>
+<ol><li><strong>ACL</strong>: את מי לתרגם. כאן ACL <strong>לא חוסם</strong>. מי שלא מותאם פשוט לא מתורגם, והחבילה ממשיכה עם הכתובת המקורית.</li><li><strong>Pool</strong>: לאילו כתובות. אפשר <code>netmask 255.255.255.248</code> במקום <code>prefix-length</code>.</li><li><strong>קישור</strong> ביניהם.</li></ol>
+<p>נגמרו הכתובות ב-pool (<strong>pool exhaustion</strong>): חבילות של מחשבים נוספים <strong>נזרקות</strong> עד שתרגום יתפנה. תרגום דינמי פג אחרי 24 שעות בלי שימוש.</p>
+<h2>3. PAT, ‏NAT Overload</h2>
+<p>הרבה מחשבים, כתובת אחת. הנתב מבדיל ביניהם לפי <strong>מספר הפורט</strong>. זה מה שיש בכל נתב ביתי.</p>
+<pre class="cli">R1(config)# <b>access-list 1 permit 192.168.1.0 0.0.0.255</b>
+R1(config)# <b>ip nat inside source list 1 interface g0/0 overload</b></pre>
+<p>או עם pool:</p>
+<pre class="cli">R1(config)# <b>ip nat inside source list 1 pool POOL1 overload</b></pre>
+<p><code>interface g0/0</code> אומרת "השתמש בכתובת של הממשק, מה שהיא תהיה". נוח כשהכתובת מהספק משתנה.</p>
+<pre class="cli">R1# <b>show ip nat translations</b>
+Pro Inside global        Inside local         Outside local      Outside global
+<mark>tcp 203.0.113.5:54321    192.168.1.10:54321   8.8.8.8:53         8.8.8.8:53</mark>
+<mark>tcp 203.0.113.5:1024     192.168.1.11:54321   8.8.8.8:53         8.8.8.8:53</mark>
+--- 203.0.113.10         192.168.1.50         ---                ---</pre>
+<p>שני מחשבים בחרו במקרה אותו פורט מקור, ‏54321. הנתב שינה לשני את הפורט, וכך יודע למי להחזיר. השורה האחרונה, עם מקפים, היא <strong>static</strong> שאין בה כרגע תעבורה.</p>
+<h2>השוואה</h2>
+<table><thead><tr><th></th><th>Static</th><th>Dynamic</th><th>PAT</th></tr></thead><tbody><tr><td>יחס</td><td>1 ל-1, קבוע</td><td>1 ל-1, זמני</td><td>הרבה ל-1</td></tr><tr><td>חוסך כתובות</td><td>לא</td><td>מעט</td><td><strong>כן</strong></td></tr><tr><td>גישה מבחוץ פנימה</td><td><strong>כן</strong></td><td>רק כל עוד התרגום קיים</td><td>לא</td></tr><tr><td>מילת מפתח</td><td><code>static</code></td><td><code>pool</code></td><td><code>overload</code></td></tr></tbody></table>
+<h2>אימות ומחיקה</h2>
+<pre class="cli">R1# <b>show ip nat translations</b>
+R1# <b>show ip nat statistics</b>
+Total active translations: 3 (1 static, 2 dynamic; 2 extended)
+Outside interfaces:
+  GigabitEthernet0/0
+Inside interfaces:
+  GigabitEthernet0/1
+Hits: 124  Misses: 3
+R1# <b>clear ip nat translation *</b></pre>
+<p><code>clear</code> מוחקת רק תרגומים דינמיים. ‏static נשאר, כי הוא בהגדרה.</p>
+<p>לפני שמשנים pool או מוחקים כלל NAT, מריצים <code>clear ip nat translation *</code>. אחרת מקבלים <code>%Dynamic mapping in use, cannot remove</code>.</p>
+<h2>תקלות</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה</th></tr></thead><tbody><tr><td>טבלת התרגומים ריקה</td><td><code>ip nat inside/outside</code> חסרים או הפוכים</td></tr><tr><td>חלק מהמחשבים לא יוצאים</td><td>ה-ACL לא כולל את הרשת שלהם</td></tr><tr><td>רק הראשונים יוצאים</td><td>שכחת <code>overload</code>, וה-pool נגמר</td></tr><tr><td>יש תרגום ואין תשובה</td><td>חסר route, או שהספק לא מנתב את ה-pool אלינו</td></tr></tbody></table>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>רשת <code>192.168.1.0/24</code> עם שני מחשבים ושרת. הגדר PAT על הממשק החיצוני, ו-static NAT לשרת.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">interface g0/1
+ip nat inside
+interface g0/0
+ip nat outside
+exit
+access-list 1 permit 192.168.1.0 0.0.0.255
+ip nat inside source list 1 interface g0/0 overload
+ip nat inside source static 192.168.1.50 203.0.113.10
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+end
+show ip nat translations</pre>
+<p>בצע ping משני המחשבים ובדוק ששניהם מופיעים עם אותה inside global. לשרת יש שורה קבועה גם בלי תעבורה.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>inside local פרטית, inside global ציבורית.</li><li><code>inside</code> ו-<code>outside</code> על הממשקים.</li><li>static: ‏local ואז global.</li><li><code>overload</code> הוא PAT, לפי פורטים.</li><li>ACL ב-NAT בוחר, לא חוסם.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/nat.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

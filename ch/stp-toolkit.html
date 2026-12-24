@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>הגנות STP: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="stp-toolkit">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>הגנות STP</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: STP סומך על כולם</h2>
+<p class="lead">פורט של מחשב מחכה 30 שניות מיותרות. ומי שמחבר מתג משלו לשקע בקיר יכול להפוך ל-root ולמשוך אליו את כל התעבורה. חמשת הכלים בפרק פותרים את שתי הבעיות.</p>
+<table><thead><tr><th>כלי</th><th>איפה</th><th>מה קורה כשנשבר הכלל</th></tr></thead><tbody><tr><td><strong>PortFast</strong></td><td>פורט של מחשב</td><td>מתחיל מיד ב-forwarding</td></tr><tr><td><strong>BPDU Guard</strong></td><td>פורט של מחשב</td><td>קיבל BPDU: ‏<strong>err-disabled</strong></td></tr><tr><td><strong>BPDU Filter</strong></td><td>פורט של מחשב, בזהירות</td><td>לא שולח BPDU</td></tr><tr><td><strong>Root Guard</strong></td><td>פורט לכיוון מתג שלא אמור להיות root</td><td>קיבל BPDU עדיף: ‏<strong>root-inconsistent</strong></td></tr><tr><td><strong>Loop Guard</strong></td><td>root port ופורט חסום</td><td>הפסיק לקבל BPDU: ‏<strong>loop-inconsistent</strong></td></tr></tbody></table>
+<figure><svg viewBox="0 0 480 330" role="img" aria-label="root למעלה עם שני מתגים מתחתיו. Root guard בפורטים שיוצאים מה-root כלפי מטה, loop guard בפורטים של המתגים כלפי מעלה, PortFast ו-BPDU guard בפורט של המחשב."><defs><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol></defs><path class="wire" d="M240 60L90 190"/><path class="wire" d="M240 60L390 190"/><path class="wire" d="M90 190L390 190"/><path class="wire" d="M390 190L390 300"/><use href="#sw" x="210" y="39" width="60" height="42"/><text x="240" y="33" text-anchor="middle" class="b">SW1, root</text><use href="#sw" x="60" y="169" width="60" height="42"/><text x="55" y="195" text-anchor="end" class="b">SW2</text><use href="#sw" x="360" y="169" width="60" height="42"/><text x="425" y="195" class="b">SW3</text><use href="#pc" x="360" y="279" width="60" height="42"/><text x="425" y="305" class="b">PC</text><text x="240" y="210" text-anchor="middle" class="mid">loop guard</text><rect x="189" y="102" width="102" height="26" rx="4" class="tg"/><text x="240" y="120" text-anchor="middle" class="tgt">root guard</text><text x="240" y="300" text-anchor="middle" class="mid">PortFast + BPDU guard</text></svg></figure>
+<h2>PortFast</h2>
+<p>פורט של מחשב לא יכול ליצור לולאה, ולכן אין סיבה שיחכה listening ו-learning. ‏PortFast מדלג ישר ל-<strong>forwarding</strong>. בלעדיו, DHCP של מחשב שעולה מהר עלול להיכשל.</p>
+<pre class="cli">SW3(config-if)# <b>spanning-tree portfast</b>
+%Warning: portfast should only be enabled on ports connected to a single
+ host. Connecting hubs, concentrators, switches, bridges, etc... to this
+ interface  when portfast is enabled, can cause temporary bridging loops.
+SW3(config)# <b>spanning-tree portfast default</b></pre>
+<ul><li><code>spanning-tree portfast default</code> מפעילה בכל פורטי ה-<strong>access</strong>. לא ב-trunk.</li><li>ביטול בפורט אחד: <code>spanning-tree portfast disable</code>.</li><li>לקישור trunk לשרת וירטואליזציה או לנתב ROAS: ‏<code>spanning-tree portfast trunk</code>.</li><li>פורט עם PortFast שמקבל BPDU <strong>מפסיק</strong> להיות PortFast וחוזר ל-STP רגיל.</li></ul>
+<p>במתגים חדשים כותבים <code>portfast edge</code>, והפלט אומר <code>edge</code>.</p>
+<h2>BPDU Guard</h2>
+<p>PortFast לבדו לא מונע חיבור של מתג. ‏<strong>BPDU Guard</strong> כן: BPDU אחד, והפורט נכבה.</p>
+<pre class="cli">SW3(config-if)# <b>spanning-tree bpduguard enable</b>
+SW3(config)# <b>spanning-tree portfast bpduguard default</b>
+%SPANTREE-2-BLOCK_BPDUGUARD: Received BPDU on port Gi0/1 with BPDU Guard enabled. Disabling port.
+%PM-4-ERR_DISABLE: bpduguard error detected on Gi0/1, putting Gi0/1 in err-disable state</pre>
+<div class="note exam"><strong>לבחינה</strong><p><code>spanning-tree portfast bpduguard default</code> מפעילה BPDU Guard על פורטים ש-<strong>PortFast פעיל בהם</strong>, לא על כל פורטי ה-access.</p></div>
+<h3>להוציא פורט מ-err-disabled</h3>
+<ol><li><strong>קודם פותרים את הסיבה</strong>: מנתקים את המתג הזר.</li><li>ידנית: <code>shutdown</code> ואז <code>no shutdown</code>.</li><li>או אוטומטית:</li></ol>
+<pre class="cli">SW3(config)# <b>errdisable recovery cause bpduguard</b>
+SW3(config)# <b>errdisable recovery interval 300</b>
+SW3# <b>show errdisable recovery</b></pre>
+<p>כברירת מחדל ההתאוששות האוטומטית <strong>כבויה</strong>. ברירת המחדל של ה-interval היא 300 שניות.</p>
+<h2>BPDU Filter</h2>
+<p>מונע שליחת BPDU לפורט. ההתנהגות תלויה באיך הפעלת:</p>
+<table><thead><tr><th>הפעלה</th><th>מה קורה כשמגיע BPDU</th></tr></thead><tbody><tr><td>בפורט: <code>spanning-tree bpdufilter enable</code></td><td><strong>מתעלם.</strong> STP כבוי שם בפועל. <strong>סכנת לולאה</strong></td></tr><tr><td>גלובלי: <code>spanning-tree portfast bpdufilter default</code></td><td>הפורט מפסיק PortFast ו-Filter, וחוזר ל-STP רגיל. בטוח</td></tr></tbody></table>
+<p>אם גם BPDU Guard וגם Filter מופעלים באותו פורט ברמת הפורט, ה-Filter מתעלם מה-BPDU, ולכן <strong>Guard לעולם לא יופעל</strong>.</p>
+<h2>Root Guard</h2>
+<p>מגן על <strong>מיקום</strong> ה-root. מגדירים אותו על designated port לכיוון מתגים שלא אמורים להיות root.</p>
+<pre class="cli">SW1(config-if)# <b>spanning-tree guard root</b>
+%SPANTREE-2-ROOTGUARD_BLOCK: Root guard blocking port GigabitEthernet0/2 on VLAN0001.
+SW1# <b>show spanning-tree</b>
+Interface           Role Sts Cost      Prio.Nbr Type
+Gi0/2               Desg BKN*4         128.3    P2p *ROOT_Inc</pre>
+<p>הפורט נחסם כל עוד מגיע <strong>superior BPDU</strong>. כשהוא מפסיק להגיע, הפורט <strong>חוזר לבד</strong>. אין צורך ב-shutdown. אפשר להפעיל רק ברמת הפורט.</p>
+<h2>Loop Guard</h2>
+<p>לפעמים סיב נקרע בכיוון אחד בלבד (<strong>unidirectional link</strong>). פורט חסום מפסיק לקבל BPDU, חושב שהנתיב נפל, ונפתח. נוצרת לולאה. ‏<strong>Loop Guard</strong> אומר: אם הפסקתי לקבל BPDU, אני <strong>נחסם</strong> ולא נפתח.</p>
+<pre class="cli">SW3(config-if)# <b>spanning-tree guard loop</b>
+SW3(config)# <b>spanning-tree loopguard default</b>
+%SPANTREE-2-LOOPGUARD_BLOCK: Loop guard blocking port GigabitEthernet0/2 on VLAN0001.</pre>
+<p>גם כאן החזרה אוטומטית, ברגע שה-BPDUs חוזרים.</p>
+<p><strong>Root Guard ו-Loop Guard לא יכולים לפעול יחד באותו פורט.</strong> האחרון שהוגדר מבטל את הקודם. זה הגיוני: root guard מיועד ל-designated ports, ‏loop guard ל-root ports ולפורטים חסומים.</p>
+<h2>מי מתאושש לבד</h2>
+<table><thead><tr><th>כלי</th><th>מצב הפורט</th><th>חזרה</th></tr></thead><tbody><tr><td>BPDU Guard</td><td>err-disabled</td><td>ידנית, או errdisable recovery</td></tr><tr><td>Root Guard</td><td>root-inconsistent</td><td>אוטומטית</td></tr><tr><td>Loop Guard</td><td>loop-inconsistent</td><td>אוטומטית</td></tr></tbody></table>
+<h2>אימות</h2>
+<pre class="cli">SW3# <b>show spanning-tree interface g0/1 detail</b>
+ Port 2 (GigabitEthernet0/1) of VLAN0001 is designated forwarding
+   Port path cost 4, Port priority 128, Port Identifier 128.2.
+   Number of transitions to forwarding state: 1
+<mark>   The port is in the portfast edge mode by default</mark>
+   Link type is point-to-point by default
+<mark>   Bpdu guard is enabled by default</mark>
+   BPDU: sent 1210, received 0
+SW3# <b>show spanning-tree summary</b></pre>
+<p><code>by default</code> אומר שההפעלה גלובלית. בלי המילים האלה, היא ברמת הפורט.</p>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>בשני פורטי מחשב הפעל PortFast ו-BPDU Guard. נתק מחשב וחבר במקומו מתג. מה קרה? החזר את הפורט לפעולה.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">interface range f0/1 - 2
+switchport mode access
+spanning-tree portfast
+spanning-tree bpduguard enable
+end
+show interfaces status</pre>
+<p>הפורט עובר ל-<code>err-disabled</code>. מנתקים את המתג, מחברים את המחשב, ואז:</p>
+<pre class="copy">interface f0/1
+shutdown
+no shutdown</pre></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>PortFast ו-BPDU Guard הולכים יחד על פורטי מחשב.</li><li>BPDU Guard: ‏err-disabled. ‏Root ו-Loop Guard: חוזרים לבד.</li><li>BPDU Filter ברמת הפורט מסוכן.</li><li>Root Guard: ‏superior BPDU. ‏Loop Guard: ‏BPDU שנעלם.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/stp-toolkit.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

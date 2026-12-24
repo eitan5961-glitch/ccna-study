@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>וירטואליזציה, קונטיינרים ו-VRF: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="virtualization">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>וירטואליזציה, קונטיינרים ו-VRF</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: שרת אחד לכל יישום</h2>
+<p class="lead">פעם כל יישום קיבל שרת פיזי. רוב השרתים עמדו ב-10% ניצול, וכולם צרכו חשמל, מקום וקירור. וירטואליזציה מריצה הרבה שרתים על מכונה אחת, בלי שיפריעו זה לזה.</p>
+<p>למה לא להריץ את כל היישומים על מערכת הפעלה אחת? כי עדכון או קריסה של יישום אחד מפילים את כולם.</p>
+<h2>Virtual machine</h2>
+<p><strong>Hypervisor</strong> הוא התוכנה שמחלקת את החומרה (מעבד, זיכרון, דיסק, רשת) בין מכונות. כל <strong>VM</strong> מקבלת <strong>מערכת הפעלה מלאה</strong> משלה ומתנהגת כמו מחשב נפרד.</p>
+<figure><svg viewBox="0 0 480 260" role="img" aria-label="השוואה: hypervisor מסוג 1 ישירות על החומרה, ומסוג 2 על מערכת הפעלה."><path class="wire" d="M120 220L120 150"/><path class="wire" d="M120 150L120 80"/><path class="wire" d="M360 230L360 168"/><path class="wire" d="M360 168L360 106"/><path class="wire" d="M360 106L360 44"/><rect class="net" x="60" y="194" width="120" height="52" rx="5"/><text x="120" y="225" text-anchor="middle" class="b">Hardware</text><rect class="net" x="60" y="124" width="120" height="52" rx="5"/><text x="120" y="155" text-anchor="middle" class="b">Hypervisor</text><rect class="net" x="60" y="54" width="120" height="52" rx="5"/><text x="120" y="85" text-anchor="middle" class="b">VMs</text><rect class="net" x="300" y="204" width="120" height="52" rx="5"/><text x="360" y="235" text-anchor="middle" class="b">Hardware</text><rect class="net" x="300" y="142" width="120" height="52" rx="5"/><text x="360" y="173" text-anchor="middle" class="b">Host OS</text><rect class="net" x="300" y="80" width="120" height="52" rx="5"/><text x="360" y="111" text-anchor="middle" class="b">Hypervisor</text><rect class="net" x="300" y="18" width="120" height="52" rx="5"/><text x="360" y="49" text-anchor="middle" class="b">VMs</text><text x="200" y="225" text-anchor="middle" class="mid">Type 1</text><text x="440" y="235" text-anchor="middle" class="mid">Type 2</text></svg></figure>
+<table><thead><tr><th></th><th>Type 1</th><th>Type 2</th></tr></thead><tbody><tr><td>רץ על</td><td>החומרה ישירות. שם נוסף: <strong>bare-metal</strong>, ‏native</td><td>מערכת הפעלה. שם נוסף: <strong>hosted</strong></td></tr><tr><td>יעילות</td><td>גבוהה</td><td>נמוכה יותר</td></tr><tr><td>שימוש</td><td>מרכזי נתונים</td><td>מחשב אישי, מעבדות</td></tr><tr><td>דוגמאות</td><td>VMware ESXi, ‏Microsoft Hyper-V</td><td>VMware Workstation, ‏Oracle VirtualBox</td></tr></tbody></table>
+<p>היתרונות של VMs: פחות שרתים פיזיים, <strong>בידוד</strong> בין מערכות, הקמה בדקות, גיבוי כקובץ, והעברה בין שרתים פיזיים.</p>
+<h3>איך VM מתחברת לרשת</h3>
+<p>בתוך ה-hypervisor רץ <strong>virtual switch</strong>, ‏vSwitch. לכל VM יש כרטיס רשת וירטואלי עם MAC משלו. ה-vSwitch תומך ב-VLANs, ולכן הקישור מהמתג הפיזי לשרת מוגדר בדרך כלל כ-<strong>trunk</strong>.</p>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="שלוש מכונות וירטואליות מחוברות ל-vSwitch בתוך השרת, וה-vSwitch מחובר ב-trunk למתג פיזי."><defs><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol></defs><rect class="zone" x="10" y="15" width="330" height="180" rx="8"/><text x="20" y="35" class="if">Physical server</text><path class="wire" d="M60 70L240 110"/><path class="wire" d="M60 150L240 110"/><path class="wire" d="M240 110L420 110"/><use href="#pc" x="30" y="49" width="60" height="42"/><text x="60" y="107" text-anchor="middle" class="b">VM1</text><use href="#pc" x="30" y="129" width="60" height="42"/><text x="60" y="187" text-anchor="middle" class="b">VM2</text><use href="#sw" x="210" y="89" width="60" height="42"/><text x="240" y="147" text-anchor="middle" class="b">vSwitch</text><use href="#sw" x="390" y="89" width="60" height="42"/><text x="420" y="147" text-anchor="middle" class="b">SW1</text><text x="150" y="110" text-anchor="middle" class="mid">VLAN 10</text><text x="150" y="150" text-anchor="middle" class="mid">VLAN 20</text><text x="330" y="130" text-anchor="middle" class="mid">trunk</text></svg></figure>
+<h2>קונטיינרים</h2>
+<p><strong>Container</strong> הוא חבילה של יישום עם כל הספריות שהוא צריך, <strong>בלי מערכת הפעלה משלו</strong>. כל הקונטיינרים חולקים את ה-<strong>kernel</strong> של המארח. <strong>Container engine</strong> מריץ אותם, והמוכר שבהם הוא Docker. כשיש מאות קונטיינרים, <strong>orchestrator</strong> כמו Kubernetes מנהל אותם.</p>
+<table><thead><tr><th></th><th>VM</th><th>Container</th></tr></thead><tbody><tr><td>מערכת הפעלה</td><td>מלאה בכל VM</td><td>משותפת</td></tr><tr><td>גודל</td><td>ג'יגה-בייטים</td><td>מגה-בייטים</td></tr><tr><td>זמן עלייה</td><td>דקות</td><td>שניות או פחות</td></tr><tr><td>בידוד</td><td><strong>חזק</strong>. קריסת OS פוגעת ב-VM אחת</td><td>חלש יותר. קריסת ה-OS מפילה את כולם</td></tr><tr><td>ניידות</td><td>טובה</td><td>טובה מאוד</td></tr></tbody></table>
+<p>קונטיינרים מתאימים ל-microservices ולאוטומציה. VMs מתאימות כשצריך מערכות הפעלה שונות או בידוד חזק. לעתים קרובות מריצים קונטיינרים בתוך VMs.</p>
+<div class="note exam"><strong>לבחינה</strong><p>"משתפים את מערכת ההפעלה של המארח": קונטיינרים. "לכל אחד מערכת הפעלה משלו": VMs. "רץ ישירות על החומרה": ‏Type 1.</p></div>
+<h2>VRF</h2>
+<p><strong>Virtual Routing and Forwarding</strong> מחלק <strong>נתב אחד לכמה נתבים וירטואליים</strong>. לכל VRF טבלת ניתוב נפרדת. ‏VLAN עושה את זה למתג בשכבה 2, ו-VRF עושה את זה לנתב בשכבה 3.</p>
+<p>מה זה נותן: תעבורה לא עוברת בין VRFs, ולקוחות שונים יכולים להשתמש <strong>באותן כתובות</strong> בלי התנגשות. השימוש העיקרי הוא אצל ספקים עם MPLS. שימוש בלי MPLS נקרא <strong>VRF-lite</strong>.</p>
+<figure><svg viewBox="0 0 480 260" role="img" aria-label="נתב ספק אחד עם שני VRFs. לשני הלקוחות אותה רשת 192.168.1.0/24, כל אחד ב-VRF אחר."><defs><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol></defs><path class="wire" d="M90 40L240 130"/><path class="wire" d="M240 130L390 40"/><path class="wire dash" d="M90 220L240 130"/><path class="wire dash" d="M240 130L390 220"/><use href="#rt" x="210" y="109" width="60" height="42"/><text x="240" y="167" text-anchor="middle" class="b">SPR1</text><rect class="net" x="18" y="14" width="144" height="52" rx="5"/><text x="90" y="36" text-anchor="middle" class="b">Customer 1</text><text x="90" y="56" text-anchor="middle" class="if">192.168.1.0/30</text><rect class="net" x="314" y="14" width="153" height="52" rx="5"/><text x="390" y="36" text-anchor="middle" class="b">Customer 1</text><text x="390" y="56" text-anchor="middle" class="if">192.168.11.0/30</text><rect class="net" x="18" y="194" width="144" height="52" rx="5"/><text x="90" y="216" text-anchor="middle" class="b">Customer 2</text><text x="90" y="236" text-anchor="middle" class="if">192.168.1.0/30</text><rect class="net" x="314" y="194" width="153" height="52" rx="5"/><text x="390" y="216" text-anchor="middle" class="b">Customer 2</text><text x="390" y="236" text-anchor="middle" class="if">192.168.12.0/30</text></svg></figure>
+<p>להבנה בלבד, ההגדרה לא נדרשת בבחינה:</p>
+<pre class="cli">SPR1(config)# <b>ip vrf CUSTOMER1</b>
+SPR1(config)# <b>ip vrf CUSTOMER2</b>
+SPR1(config)# <b>interface g0/0</b>
+SPR1(config-if)# <b>ip vrf forwarding CUSTOMER1</b>
+% Interface GigabitEthernet0/0 IPv4 disabled and address(es) removed due to enabling VRF CUSTOMER1
+SPR1(config-if)# <b>ip address 192.168.1.1 255.255.255.252</b>
+SPR1# <b>show ip route vrf CUSTOMER1</b>
+SPR1# <b>ping vrf CUSTOMER1 192.168.1.2</b></pre>
+<p>שים לב: הכנסת ממשק ל-VRF <strong>מוחקת את הכתובת שלו</strong>. ו-<code>show ip route</code> בלי <code>vrf</code> מציגה רק את הטבלה הגלובלית, ולכן היא תיראה ריקה.</p>
+<h2>איפה נופלים</h2>
+<ul><li><strong>Hyper-V הוא Type 1</strong>, גם כשמפעילים אותו מתוך Windows.</li><li><strong>VRF לא מצפין.</strong> הוא מפריד ניתוב.</li><li><strong>קונטיינר אינו VM קטנה.</strong> אין לו kernel.</li></ul>
+<h2>תרגיל</h2>
+<p>סווג: א. מעבדה על המחשב הנייד עם VirtualBox. ב. ‏200 שירותים קטנים שעולים ויורדים כל דקה. ג. יישום שדורש Windows Server ולידו יישום שדורש Linux. ד. ספק עם שני לקוחות באותה רשת <code>10.0.0.0/24</code>.</p>
+<details class="sol"><summary>פתרון</summary><p>א. hypervisor מסוג 2. ‏ב. קונטיינרים. ‏ג. VMs, כי צריך שתי מערכות הפעלה. ‏ד. VRF.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>Type 1 על החומרה, Type 2 על מערכת הפעלה.</li><li>קונטיינרים חולקים kernel, עולים מהר, והבידוד חלש יותר.</li><li>VRF: כמה טבלאות ניתוב בנתב אחד, מותר לחפוף כתובות.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/virtualization.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

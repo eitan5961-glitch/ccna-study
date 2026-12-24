@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>IPv6: כתובות, קיצור וסוגים: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="ipv6-addressing">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>IPv6: כתובות, קיצור וסוגים</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: נגמרו הכתובות</h2>
+<p class="lead">ב-IPv4 יש כ-4.3 מיליארד כתובות, פחות ממספר ההתקנים בעולם. NAT ו-CIDR דחו את הסוף. IPv6 פותר אותו: 128 סיביות במקום 32.</p>
+<p>כל סיבית מכפילה את הכמות, ולכן 128 סיביות הן לא פי 4 אלא מספר עם 39 ספרות.</p>
+<h2>הקסדצימלי</h2>
+<p>ספרה הקסדצימלית אחת היא בדיוק 4 סיביות.</p>
+<table><thead><tr><th>Hex</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th></tr></thead><tbody><tr><td>Dec</td><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr></tbody></table>
+<p><code>1101 1011</code> הם 13 ו-11, כלומר <code>0xDB</code>.</p>
+<h2>מבנה וקיצור</h2>
+<p>שמונה קבוצות של 4 ספרות (<strong>hextet</strong>, או quartet), עם נקודתיים ביניהן:</p>
+<pre class="cli">2001:0DB8:0000:0000:0000:00A1:0000:00FE</pre>
+<p>שני כללי קיצור: 1. <strong>אפסים מובילים</strong> בכל קבוצה יורדים. <code>00A1</code> הופך ל-<code>A1</code>, ‏<code>0000</code> ל-<code>0</code>. אפסים <strong>בסוף</strong> לא יורדים: <code>A100</code> נשארת. 2. <strong>רצף אחד</strong> של קבוצות אפסים הופך ל-<code>::</code>. <strong>פעם אחת בלבד</strong> בכתובת.</p>
+<p>התוצאה: <code>2001:DB8::A1:0:FE</code>.</p>
+<p>למה רק פעם אחת? בכתובת <code>2001::A1::FE</code> אי אפשר לדעת כמה אפסים יש בכל רצף.</p>
+<p>כללי הכתיבה של RFC 5952: לקצר תמיד, להחליף ב-<code>::</code> את הרצף <strong>הארוך</strong> ביותר, ואם יש שניים שווים, את <strong>הראשון</strong> משמאל. <code>::</code> לא מחליף קבוצה יחידה.</p>
+<p><strong>פתיחה של כתובת מקוצרת</strong>: משלימים כל קבוצה ל-4 ספרות, סופרים כמה קבוצות יש, וממלאים אפסים במקום ה-<code>::</code> עד 8. ‏<code>FE80::2:0:0:FBE8</code> מכילה 5 קבוצות, ולכן <code>::</code> הוא 3 קבוצות של אפסים.</p>
+<h2>Prefix</h2>
+<p>ארגון מקבל מהספק בדרך כלל <strong>⁦/48⁩</strong>. כל רשת היא <strong>⁦/64⁩</strong>. נשארות 16 סיביות לרשתות, 65,536 רשתות.</p>
+<figure class="bits" role="group" aria-label="מבנה global unicast"><div><div class="r"><div style="flex:1.5 1 0" class=hot><b>Global routing prefix</b><span>48 bits</span></div><div style="flex:.7 1 0" class=hot><b>Subnet ID</b><span>16 bits</span></div><div style="flex:2 1 0"><b>Interface ID</b><span>64 bits</span></div></div></div></figure>
+<p>מציאת ה-prefix: שומרים את הסיביות הראשונות ומאפסים את השאר. כשהאורך מתחלק ב-4, חותכים לפי ספרות. <code>2001:DB8:8B00:1:FB89:17B:20:11/64</code>: ארבע קבוצות ראשונות, כלומר <code>2001:DB8:8B00:1::/64</code>.</p>
+<p>כשהאורך לא מתחלק ב-4, פותחים את הספרה שבגבול לבינארי. <code>2001:DB8:0:7F::1/59</code>: ‏59 הם 14 ספרות (56 סיביות) ועוד 3 סיביות מהספרה הבאה. הקבוצה הרביעית היא <code>007F</code>, והספרה ה-15 היא <code>7</code>, ‏<code>0111</code>. שומרים 3 סיביות: <code>0110</code>, כלומר <code>6</code>. התוצאה <code>2001:DB8:0:60::/59</code>.</p>
+<h2>סוגי הכתובות</h2>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="סוגי כתובות IPv6 והטווחים שלהם"><path class="wire" d="M90 40L90 170"/><path class="wire" d="M90 40L240 170"/><path class="wire" d="M90 40L390 170"/><rect class="net" x="30" y="14" width="120" height="52" rx="5"/><text x="90" y="36" text-anchor="middle" class="b">Unicast</text><text x="90" y="56" text-anchor="middle" class="if">one to one</text><rect class="net" x="180" y="14" width="120" height="52" rx="5"/><text x="240" y="36" text-anchor="middle" class="b">Multicast</text><text x="240" y="56" text-anchor="middle" class="if">FF00::/8</text><rect class="net" x="322" y="14" width="135" height="52" rx="5"/><text x="390" y="36" text-anchor="middle" class="b">Anycast</text><text x="390" y="56" text-anchor="middle" class="if">unicast range</text><rect class="net" x="30" y="144" width="120" height="52" rx="5"/><text x="90" y="166" text-anchor="middle" class="b">Global</text><text x="90" y="186" text-anchor="middle" class="if">2000::/3</text><rect class="net" x="177" y="144" width="126" height="52" rx="5"/><text x="240" y="166" text-anchor="middle" class="b">Unique local</text><text x="240" y="186" text-anchor="middle" class="if">FC00::/7</text><rect class="net" x="330" y="144" width="120" height="52" rx="5"/><text x="390" y="166" text-anchor="middle" class="b">Link-local</text><text x="390" y="186" text-anchor="middle" class="if">FE80::/10</text></svg></figure>
+<table><thead><tr><th>סוג</th><th>טווח</th><th>מנותב?</th><th>שימוש</th></tr></thead><tbody><tr><td>Global unicast</td><td><code>2000::/3</code> (מתחיל ב-2 או 3)</td><td>באינטרנט</td><td>כתובת ציבורית</td></tr><tr><td>Unique local</td><td><code>FC00::/7</code> (בפועל <code>FD</code>)</td><td>רק בתוך הארגון</td><td>כמו כתובת פרטית</td></tr><tr><td>Link-local</td><td><code>FE80::/10</code></td><td><strong>לא</strong>, רק בקישור עצמו</td><td>next hop, ‏OSPF, ‏NDP</td></tr><tr><td>Multicast</td><td><code>FF00::/8</code></td><td>לפי scope</td><td>אחד לקבוצה</td></tr><tr><td>Loopback</td><td><code>::1/128</code></td><td>לא</td><td>כמו 127.0.0.1</td></tr><tr><td>Unspecified</td><td><code>::</code></td><td>לא</td><td>כשעוד אין כתובת. גם default route הוא <code>::/0</code></td></tr></tbody></table>
+<p><strong>אין broadcast ב-IPv6.</strong> במקומו משתמשים ב-multicast.</p>
+<h3>Global unicast</h3>
+<p>ייחודית בעולם. במקור הוקצה הטווח <code>2000::/3</code>, והיום כל מה שלא שמור לשימוש אחר.</p>
+<h3>Unique local</h3>
+<p>מתחילה ב-<code>FD</code>. אחריה 40 סיביות <strong>global ID</strong> אקראיות, כדי שאיחוד של שני ארגונים לא ייצור התנגשות. אז subnet ID של 16 סיביות, ו-interface ID.</p>
+<h3>Link-local</h3>
+<p>נוצרת <strong>אוטומטית</strong> בכל ממשק שבו IPv6 פעיל. היא תקפה רק על הקישור, ולכן אותה כתובת יכולה להופיע בכמה ממשקים. כשמצביעים עליה בפקודה חייבים לציין גם ממשק.</p>
+<h3>Multicast</h3>
+<table><thead><tr><th>כתובת</th><th>מי מקשיב</th><th>מקבילה ב-IPv4</th></tr></thead><tbody><tr><td><code>FF02::1</code></td><td>כל ההתקנים</td><td>224.0.0.1</td></tr><tr><td><code>FF02::2</code></td><td>כל הנתבים</td><td>224.0.0.2</td></tr><tr><td><code>FF02::5</code></td><td>כל נתבי OSPF</td><td>224.0.0.5</td></tr><tr><td><code>FF02::6</code></td><td>‏DR ו-BDR ב-OSPF</td><td>224.0.0.6</td></tr><tr><td><code>FF02::9</code></td><td>נתבי RIP</td><td>224.0.0.9</td></tr><tr><td><code>FF02::A</code></td><td>נתבי EIGRP</td><td>224.0.0.10</td></tr></tbody></table>
+<p>הספרה הרביעית היא ה-<strong>scope</strong>: ‏1 הוא ההתקן עצמו, <strong>2 הוא link-local</strong>, ‏5 הוא האתר, 8 הארגון, E העולם כולו.</p>
+<h3>Anycast</h3>
+<p><strong>אותה כתובת על כמה התקנים.</strong> הנתבים מעבירים לקרוב ביותר. אין לה טווח משלה: לוקחים כתובת unicast רגילה ומוסיפים את המילה <code>anycast</code>.</p>
+<h2>EUI-64: ליצור interface ID מה-MAC</h2>
+<p>MAC הוא 48 סיביות, וצריך 64. שלושה צעדים, עבור <code>1234.5678.90AB</code>: 1. <strong>חוצים</strong> לשניים: <code>1234 56</code> ו-<code>78 90AB</code>. 2. <strong>מכניסים FFFE</strong> באמצע: <code>1234 56FF FE78 90AB</code>. 3. <strong>הופכים את הסיבית השביעית</strong>: ‏<code>12</code> הוא <code>0001 0010</code>, הסיבית השביעית היא 1 והופכת ל-0: ‏<code>0001 0000</code>, כלומר <code>10</code>.</p>
+<p>התוצאה: <code>1034:56FF:FE78:90AB</code>.</p>
+<p>קיצור: משנים רק את הספרה השנייה. ‏0 ל-2, ‏2 ל-0, ‏8 ל-A, ‏A ל-8, ‏4 ל-6, ‏C ל-E, וכן בכיוון ההפוך.</p>
+<div class="note trap"><strong>מלכודת</strong><p>MAC שמתחיל ב-<code>0C1A</code> נותן <code>0E1A</code>. רבים מכניסים FFFE ושוכחים להפוך את הסיבית, וזו בדיוק התשובה השגויה שמופיעה בבחינה.</p></div>
+<h2>הגדרה</h2>
+<pre class="cli">R1(config)# <b>ipv6 unicast-routing</b>
+R1(config)# <b>interface g0/0</b>
+R1(config-if)# <b>ipv6 address 2001:db8:0:0::1/64</b>
+R1(config-if)# <b>no shutdown</b>
+R1(config)# <b>interface g0/1</b>
+R1(config-if)# <b>ipv6 address 2001:db8:0:1::/64 eui-64</b>
+R1(config)# <b>interface g0/2</b>
+R1(config-if)# <b>ipv6 enable</b>
+R1(config)# <b>interface g0/3</b>
+R1(config-if)# <b>ipv6 address 2001:db8:1:1::99/128 anycast</b></pre>
+<ul><li><strong><code>ipv6 unicast-routing</code></strong> מפעילה העברת חבילות IPv6. ב-IPv4 הניתוב פעיל כברירת מחדל, ב-IPv6 <strong>לא</strong>.</li><li><code>ipv6 enable</code> נותנת לממשק כתובת link-local בלבד.</li><li><code>ipv6 address fe80::1 link-local</code> קובעת link-local ידנית.</li><li>לממשק אחד יכולות להיות <strong>כמה</strong> כתובות IPv6. הגדרת כתובת חדשה לא מוחקת את הקודמת.</li></ul>
+<pre class="cli">R1# <b>show ipv6 interface brief</b>
+GigabitEthernet0/0     [up/up]
+    FE80::EF8:22FF:FE36:8500
+    2001:DB8::1
+GigabitEthernet0/1     [up/up]
+    FE80::EF8:22FF:FE36:8501
+    2001:DB8:0:1:EF8:22FF:FE36:8501</pre>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>הגדר ב-R1 שלוש רשתות: <code>2001:db8:0:1::/64</code>, ‏<code>2001:db8:0:2::/64</code>, ‏<code>2001:db8:0:3::/64</code>. לשתי הראשונות תן כתובת <code>::1</code>, ולשלישית EUI-64. בצע ping בין מחשבים ברשתות שונות.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">ipv6 unicast-routing
+interface g0/0
+ipv6 address 2001:db8:0:1::1/64
+no shutdown
+interface g0/1
+ipv6 address 2001:db8:0:2::1/64
+no shutdown
+interface g0/2
+ipv6 address 2001:db8:0:3::/64 eui-64
+no shutdown</pre>
+<p>במחשבים: כתובת מהרשת המתאימה, ו-gateway שהוא כתובת הנתב באותה רשת. אם ה-ping נכשל ורק בתוך הרשת הוא עובד, חסרה <code>ipv6 unicast-routing</code>.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li><code>::</code> פעם אחת, אפסים מובילים בלבד.</li><li>טווחים: 2000::/3, ‏FC00::/7, ‏FE80::/10, ‏FF00::/8.</li><li>EUI-64: לחצות, FFFE, להפוך סיבית שביעית.</li><li><code>ipv6 unicast-routing</code> לא פעילה כברירת מחדל.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/ipv6-addressing.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

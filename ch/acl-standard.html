@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ACL סטנדרטי: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="acl-standard">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>ACL סטנדרטי</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: נתב מעביר הכול</h2>
+<p class="lead">לנתב יש תפקיד אחד: אם יש לו מסלול ליעד, הוא מעביר את החבילה. הוא לא שואל מי שלח אותה.</p>
+<p>במשרד שבתרשים יש רשת עובדים ורשת אורחים, ובסניף הראשי יש רשת שרתים ורשת מדפסות. ברגע שהניתוב עובד, כל אורח שהתחבר בלובי יכול לפנות ישירות לשרתים.</p>
+
+<figure>
+<svg viewBox="0 0 480 340" role="img" aria-label="תרשים: רשת העובדים ורשת האורחים מחוברות ל-R1. רשת השרתים ורשת המדפסות מחוברות ל-R2. בין הנתבים קישור 10.0.0.0/30.">
+<defs><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol></defs>
+<path class="wire" d="M120 170H360M120 170V60M120 170V280M360 170V60M360 170V280"/>
+<rect class="net" x="8" y="8" width="224" height="62" rx="5"/><text x="120" y="32" text-anchor="middle" class="b">עובדים</text><text x="120" y="55" text-anchor="middle" class="if">172.16.10.0/24</text>
+<rect class="net" x="8" y="270" width="224" height="62" rx="5"/><text x="120" y="294" text-anchor="middle" class="b">אורחים</text><text x="120" y="317" text-anchor="middle" class="if">172.16.20.0/24</text>
+<rect class="net" x="248" y="8" width="224" height="62" rx="5"/><text x="360" y="32" text-anchor="middle" class="b">שרתים</text><text x="360" y="55" text-anchor="middle" class="if">172.16.50.0/24</text>
+<rect class="net" x="248" y="270" width="224" height="62" rx="5"/><text x="360" y="294" text-anchor="middle" class="b">מדפסות</text><text x="360" y="317" text-anchor="middle" class="if">172.16.60.0/24</text>
+<use href="#rt" x="84" y="146" width="72" height="50"/><use href="#rt" x="324" y="146" width="72" height="50"/>
+<text x="78" y="178" text-anchor="end" class="b">R1</text><text x="402" y="178" class="b">R2</text>
+<text x="128" y="110" class="if">G0/1</text><text x="128" y="238" class="if">G0/2</text><text x="162" y="162" class="if">G0/0</text>
+<text x="352" y="110" text-anchor="end" class="if">G0/1</text><text x="352" y="238" text-anchor="end" class="if">G0/2</text><text x="318" y="162" text-anchor="end" class="if">G0/0</text>
+<text x="240" y="192" text-anchor="middle" class="if">10.0.0.0/30</text>
+<path d="M376 138V84m0 0-6 10m6-10 6 10" stroke="#e08a00" stroke-width="3" fill="none"/><rect x="390" y="98" width="68" height="26" rx="4" fill="#ffb62e"/><text x="424" y="116" text-anchor="middle" style="fill:#2a1c00;font-weight:700;font-size:14px">ACL out</text>
+</svg>
+<figcaption>הרשת שתלווה את כל הפרק. לפני ההגדרה, כל המחשבים מגיעים לכל מקום.</figcaption>
+</figure>
+
+<p><strong>ACL</strong> (Access Control List) היא רשימת כללים שאומרת לנתב אילו חבילות להעביר ואילו לזרוק, גם כשיש לו מסלול ליעד. בפרק הזה נשתמש בה כמסנן חבילות. בפרקים אחרים תפגוש אותה בתפקיד אחר: לזהות תעבורה, למשל כדי לבחור אילו כתובות יעברו NAT.</p>
+<p>הדרישה שנבנה לאורך הפרק:</p>
+<ul>
+<li>אורחים לא מגיעים לרשת השרתים.</li>
+<li>מחשב הטכנאי <code>172.16.20.21</code> יושב ברשת האורחים, והוא כן צריך להגיע לשרתים.</li>
+<li>כל השאר ממשיך לעבוד כרגיל, כולל הגישה של האורחים למדפסות.</li>
+</ul>
+
+<h2>איך הנתב קורא ACL</h2>
+<p>כל שורה ברשימה נקראת <strong>ACE</strong> (Access Control Entry). יש בה פעולה, <code>permit</code> או <code>deny</code>, ותנאי. שלושה כללים קובעים הכול:</p>
+<ol>
+<li><strong>מלמעלה למטה.</strong> הנתב בודק את השורות לפי הסדר.</li>
+<li><strong>ההתאמה הראשונה קובעת.</strong> ברגע ששורה מתאימה, הנתב מבצע את הפעולה שלה ומפסיק. שאר השורות לא נבדקות.</li>
+<li><strong>בסוף יש <code>deny any</code> סמוי.</strong> חבילה שלא התאימה לשום שורה נזרקת. השורה הזו, ה-<strong>implicit deny</strong>, קיימת בכל ACL ולא מופיעה בפלט.</li>
+</ol>
+<p>זו הרשימה שמקיימת את הדרישה שלנו. בחר מקור וראה איפה הנתב עוצר:</p>
+<div class="sim" data-acl='{"entries":[{"act":"permit","net":"172.16.20.21","wild":"0.0.0.0","text":"permit host 172.16.20.21"},{"act":"deny","net":"172.16.20.0","wild":"0.0.0.255","text":"deny 172.16.20.0 0.0.0.255"},{"act":"permit","net":"0.0.0.0","wild":"255.255.255.255","text":"permit any"}],"packets":[{"ip":"172.16.20.21","label":"הטכנאי"},{"ip":"172.16.20.22","label":"אורח"},{"ip":"172.16.10.11","label":"עובד"}]}'></div>
+<h3>מה קורה כשהסדר הפוך</h3>
+<p>אותן שורות בדיוק, אבל ה-<code>deny</code> עבר למעלה. עכשיו הטכנאי נחסם, כי הכתובת שלו שייכת גם ל-<code>172.16.20.0/24</code> והשורה הזו נבדקת קודם:</p>
+<div class="sim" data-acl='{"entries":[{"act":"deny","net":"172.16.20.0","wild":"0.0.0.255","text":"deny 172.16.20.0 0.0.0.255"},{"act":"permit","net":"172.16.20.21","wild":"0.0.0.0","text":"permit host 172.16.20.21"},{"act":"permit","net":"0.0.0.0","wild":"255.255.255.255","text":"permit any"}],"packets":[{"ip":"172.16.20.21","label":"הטכנאי"},{"ip":"172.16.20.22","label":"אורח"}]}'></div>
+<div class="note exam"><strong>לבחינה</strong><p>ACL לא מחפשת את ההתאמה המדויקת ביותר. זה ההבדל מטבלת ניתוב, שבה Longest Prefix Match קובע. ב-ACL קובע רק הסדר, ולכן כותבים את המקרה הפרטי לפני הכללי.</p></div>
+<h3>מה קורה כששוכחים את permit any</h3>
+<p>העובדים לא מוזכרים ברשימה, ולכן הם נופלים על ה-implicit deny. רשימה שיש בה רק שורות <code>deny</code> חוסמת את כולם.</p>
+<div class="sim" data-acl='{"entries":[{"act":"permit","net":"172.16.20.21","wild":"0.0.0.0","text":"permit host 172.16.20.21"},{"act":"deny","net":"172.16.20.0","wild":"0.0.0.255","text":"deny 172.16.20.0 0.0.0.255"}],"packets":[{"ip":"172.16.10.11","label":"עובד"},{"ip":"172.16.20.21","label":"הטכנאי"}]}'></div>
+
+<h2>Wildcard mask: על מי השורה חלה</h2>
+<p>אחרי הכתובת כותבים <strong>wildcard mask</strong>, אותה מסכה הפוכה שמופיעה ב-OSPF. סיבית <code>0</code> אומרת "חייב להיות זהה", וסיבית <code>1</code> אומרת "לא משנה".</p>
+<p>כדי לקבל wildcard ממסכת רשת, מחסרים כל אוקטט מ-255:</p>
+<table>
+<thead><tr><th>רוצים להתאים</th><th>מסכה</th><th>Wildcard</th></tr></thead>
+<tbody>
+<tr><td>רשת ⁦/24⁩</td><td><code>255.255.255.0</code></td><td><code>0.0.0.255</code></td></tr>
+<tr><td>רשת ⁦/26⁩</td><td><code>255.255.255.192</code></td><td><code>0.0.0.63</code></td></tr>
+<tr><td>רשת ⁦/22⁩</td><td><code>255.255.252.0</code></td><td><code>0.0.3.255</code></td></tr>
+<tr><td>מחשב אחד, ⁦/32⁩</td><td><code>255.255.255.255</code></td><td><code>0.0.0.0</code></td></tr>
+<tr><td>כל הכתובות, ⁦/0⁩</td><td><code>0.0.0.0</code></td><td><code>255.255.255.255</code></td></tr>
+</tbody></table>
+<h3>שני קיצורים שחייבים להכיר</h3>
+<p>שלוש השורות האלה זהות לחלוטין, וכך גם שתי השורות שאחריהן:</p>
+<pre class="cli">access-list 10 permit <b>172.16.20.21 0.0.0.0</b>
+access-list 10 permit <b>host 172.16.20.21</b>
+access-list 10 permit <b>172.16.20.21</b>
+
+access-list 10 permit <b>0.0.0.0 255.255.255.255</b>
+access-list 10 permit <b>any</b></pre>
+<h3>דוגמה פתורה: כמה רשתות בשורה אחת</h3>
+<p>רוצים לאשר בשורה אחת את כל הכתובות מ-<code>172.16.8.0</code> עד <code>172.16.11.255</code>.</p>
+<ol>
+<li>באוקטט השלישי יש ארבעה ערכים: 8, 9, 10, 11. ארבע הוא חזקה של 2.</li>
+<li>הערך הראשון, 8, מתחלק ב-4. לכן אפשר לכסות את הטווח בשורה אחת.</li>
+<li>ה-wildcard באוקטט הזה הוא גודל הטווח פחות 1, כלומר 3. האוקטט האחרון חופשי, כלומר 255.</li>
+</ol>
+<pre class="cli">access-list 10 permit <b>172.16.8.0 0.0.3.255</b></pre>
+<div class="note trap"><strong>מלכודת</strong><p>מסכת רשת רגילה במקום wildcard, למשל <code>172.16.20.0 255.255.255.0</code>, היא תשובה שגויה נפוצה בשאלות. הנתב יקרא אותה הפוך: שלושת האוקטטים הראשונים לא משנים, והאחרון חייב להיות 0.</p></div>
+
+<h2>כניסה, יציאה, והיכן למקם</h2>
+<p>ACL שנכתבה ולא הוחלה על ממשק לא עושה כלום. כשמחילים אותה בוחרים ממשק וגם כיוון, מנקודת המבט של הנתב:</p>
+<ul>
+<li><strong><code>in</code></strong>: בודקים חבילות שנכנסות לנתב דרך הממשק, לפני שהוא מחפש להן מסלול.</li>
+<li><strong><code>out</code></strong>: בודקים חבילות שעומדות לצאת מהממשק, אחרי שהנתב כבר בחר מסלול.</li>
+</ul>
+<p>על כל ממשק מותרת ACL אחת לכל כיוון: אחת <code>in</code> ואחת <code>out</code>. אם מחילים עוד אחת באותו כיוון, היא <strong>מחליפה</strong> את הקודמת.</p>
+<p>ACL סטנדרטית בודקת <strong>רק את כתובת המקור</strong>. היא לא יודעת לאן החבילה הולכת, ולכן המיקום הוא שקובע מה באמת נחסם. הנה אותה רשימה בארבעה מקומות:</p>
+<table>
+<thead><tr><th>מיקום</th><th>מה קורה לאורחים</th></tr></thead>
+<tbody>
+<tr><td><code>R1 G0/2 in</code></td><td>נחסמים מכל רשת אחרת, גם מהמדפסות ומהעובדים. רחב מדי.</td></tr>
+<tr><td><code>R1 G0/2 out</code></td><td>לא נחסמים בכלל. הבקשה שלהם נכנסת ב-G0/2 ולא יוצאת ממנו. רק התשובה יוצאת שם, והמקור שלה הוא השרת.</td></tr>
+<tr><td><code>R1 G0/0 out</code></td><td>נחסמים מהשרתים וגם מהמדפסות. רחב מדי.</td></tr>
+<tr><td><code>R2 G0/1 out</code></td><td>נחסמים מהשרתים בלבד. בדיוק הדרישה.</td></tr>
+</tbody></table>
+<div class="note exam"><strong>לבחינה</strong><p>ACL <strong>סטנדרטית</strong> ממקמים קרוב ככל האפשר <strong>ליעד</strong>. ACL <strong>מורחבת</strong>, שבודקת גם יעד ופורטים, ממקמים קרוב למקור. על כך בפרק הבא.</p></div>
+
+<h2>הסוגים והמספרים</h2>
+<table>
+<thead><tr><th>סוג</th><th>בודקת</th><th>מספרים</th></tr></thead>
+<tbody>
+<tr><td>Standard</td><td>כתובת מקור בלבד</td><td><code>1-99</code>, <code>1300-1999</code></td></tr>
+<tr><td>Extended</td><td>מקור, יעד, פרוטוקול ופורטים</td><td><code>100-199</code>, <code>2000-2699</code></td></tr>
+</tbody></table>
+<p>כל סוג אפשר לזהות במספר (numbered) או בשם (named). זה הבדל בצורת הכתיבה, לא בהתנהגות. המספר עצמו קובע את הסוג: <code>access-list 50</code> היא תמיד סטנדרטית, ו-<code>access-list 150</code> תמיד מורחבת.</p>
+
+<h2>הגדרה: ACL ממוספרת</h2>
+<p>כותבים שורה אחרי שורה במצב global config, ואז מחילים על הממשק:</p>
+<pre class="cli">R2(config)# <b>access-list 10 remark Guests blocked from servers, tech PC allowed</b>
+R2(config)# <b>access-list 10 permit host 172.16.20.21</b>
+R2(config)# <b>access-list 10 deny 172.16.20.0 0.0.0.255</b>
+R2(config)# <b>access-list 10 permit any</b>
+R2(config)# <b>interface g0/1</b>
+R2(config-if)# <b>ip access-group 10 out</b></pre>
+<ul>
+<li><code>remark</code> היא הערה בלבד. היא לא משפיעה על הסינון.</li>
+<li>כל שורה חדשה נוספת לסוף הרשימה.</li>
+<li>יוצרים עם <code>access-list</code>, ומחילים עם <code>ip access-group</code>. בבחינה אוהבים להחליף בין השניים.</li>
+</ul>
+
+<h2>הגדרה: ACL בשם</h2>
+<p>כאן נכנסים למצב הגדרה של הרשימה עצמה. שים לב שהפקודה מתחילה ב-<code>ip</code>:</p>
+<pre class="cli">R2(config)# <b>ip access-list standard TO_SERVERS</b>
+R2(config-std-nacl)# <b>remark Guests blocked from servers, tech PC allowed</b>
+R2(config-std-nacl)# <b>permit host 172.16.20.21</b>
+R2(config-std-nacl)# <b>deny 172.16.20.0 0.0.0.255</b>
+R2(config-std-nacl)# <b>permit any</b>
+R2(config-std-nacl)# <b>exit</b>
+R2(config)# <b>interface g0/1</b>
+R2(config-if)# <b>ip access-group TO_SERVERS out</b></pre>
+<p>השם רגיש לאותיות גדולות וקטנות. השורות מקבלות מספרים 10, 20, 30, ואפשר גם לקבוע מספר בעצמך, למשל <code>5 permit host 172.16.20.21</code>.</p>
+
+<h2>אימות: שלוש פקודות</h2>
+<h3>מה כתוב ברשימה, וכמה חבילות התאימו</h3>
+<pre class="cli">R2# <b>show ip access-lists</b>
+Standard IP access list TO_SERVERS
+    10 permit 172.16.20.21 (4 matches)
+<mark>    20 deny   172.16.20.0, wildcard bits 0.0.0.255 (8 matches)</mark>
+    30 permit any (15 matches)</pre>
+<table>
+<thead><tr><th>בפלט</th><th>מה זה אומר</th></tr></thead>
+<tbody>
+<tr><td><code>10</code>, <code>20</code>, <code>30</code></td><td>מספרי השורות. לפיהם מוסיפים או מוחקים שורה בודדת.</td></tr>
+<tr><td><code>permit 172.16.20.21</code></td><td>כתבנו <code>host</code>, והנתב הציג את הצורה הקצרה. אותה משמעות.</td></tr>
+<tr><td><code>(8 matches)</code></td><td>שמונה חבילות נזרקו בשורה הזו. מונה שלא זז אומר שהתעבורה לא מגיעה לשורה.</td></tr>
+<tr><td>מה חסר</td><td>ה-implicit deny וה-remark לא מופיעים כאן.</td></tr>
+</tbody></table>
+<p><code>show access-lists</code> מציגה את כל סוגי הרשימות, ו-<code>show ip access-lists</code> רק את אלה של IP. בנתב אמיתי שורות של מחשב בודד עשויות להופיע בסדר שונה מהמספרים שלהן. זה ייעול פנימי שלא משנה את התוצאה. ב-Packet Tracer הניסוח של הפלט מעט שונה.</p>
+<h3>איזו רשימה מוחלת, ובאיזה כיוון</h3>
+<pre class="cli">R2# <b>show ip interface g0/1</b>
+GigabitEthernet0/1 is up, line protocol is up
+  Internet address is 172.16.50.1/24
+  ...
+<mark>  Outgoing access list is TO_SERVERS</mark>
+  Inbound  access list is not set</pre>
+<h3>איך זה כתוב בתצורה</h3>
+<pre class="cli">R2# <b>show running-config | section access-list</b>
+ip access-list standard TO_SERVERS
+ remark Guests blocked from servers, tech PC allowed
+ permit 172.16.20.21
+ deny   172.16.20.0 0.0.0.255
+ permit any</pre>
+<p>כאן כן רואים את ה-<code>remark</code>. עם <code>| include access-list</code> היית רואה רק את השורה הראשונה, כי בשאר השורות אין את המילה access-list.</p>
+
+<h2>עריכה בלי למחוק הכול</h2>
+<p>צריך לאשר גם את <code>172.16.20.30</code>. שורה חדשה בסוף לא תעזור, כי ה-<code>deny</code> בשורה 20 יתפוס אותו קודם. מכניסים אותה במספר שבין 10 ל-20:</p>
+<pre class="cli">R2(config)# <b>ip access-list standard TO_SERVERS</b>
+R2(config-std-nacl)# <b>15 permit host 172.16.20.30</b>
+R2(config-std-nacl)# <b>no 15</b>                     <span>! מחיקת השורה הזו בלבד</span></pre>
+<p>אותה שיטה עובדת גם לרשימה ממוספרת: <code>ip access-list standard 10</code>. נגמרו המספרים הפנויים? <code>ip access-list resequence TO_SERVERS 10 10</code> ממספר מחדש, מ-10 בקפיצות של 10.</p>
+<div class="note trap"><strong>מלכודת</strong><p>במצב global config, הפקודה <code>no access-list 10 permit host 172.16.20.21</code> נראית כמו מחיקת שורה אחת, אבל היא מוחקת את <strong>כל</strong> רשימה 10. מוחקים שורה בודדת רק מתוך <code>ip access-list standard 10</code>.</p></div>
+
+<h2>הגנה על הגישה לנתב עצמו</h2>
+<p>אפשר להשתמש ב-ACL סטנדרטית כדי לקבוע מי רשאי להתחבר לנתב ב-SSH או ב-Telnet. מחילים אותה על קווי ה-VTY, ובפקודה אחרת:</p>
+<pre class="cli">R1(config)# <b>access-list 5 permit 172.16.10.0 0.0.0.255</b>
+R1(config)# <b>line vty 0 4</b>
+R1(config-line)# <b>access-class 5 in</b></pre>
+<p>כאן ה-implicit deny עובד לטובתנו: רק רשת העובדים מורשית, וכל השאר נדחים. זה גם פשוט יותר מ-ACL על ממשקים, כי לא משנה דרך איזה ממשק ולאיזו כתובת של הנתב פונים.</p>
+<table>
+<thead><tr><th>איפה מחילים</th><th>הפקודה</th></tr></thead>
+<tbody><tr><td>ממשק</td><td><code>ip access-group 10 out</code></td></tr><tr><td>קווי VTY</td><td><code>access-class 5 in</code></td></tr></tbody></table>
+
+<h2>תקלות: סדר בדיקה</h2>
+<table>
+<thead><tr><th>תסמין</th><th>סיבה סבירה</th><th>בדיקה</th></tr></thead>
+<tbody>
+<tr><td>כתבתי ACL ושום דבר לא נחסם</td><td>לא הוחלה, הוחלה בכיוון ההפוך, או שהשם בממשק שונה מהשם של הרשימה</td><td><code>show ip interface</code></td></tr>
+<tr><td>הכול נחסם</td><td>חסרה <code>permit any</code></td><td><code>show ip access-lists</code></td></tr>
+<tr><td>מחשב מסוים נחסם למרות שיש לו <code>permit</code></td><td>שורה כללית יותר נמצאת מעליו</td><td>סדר השורות והמונים</td></tr>
+<tr><td>נחסמו גם יעדים שלא התכוונו אליהם</td><td>רשימה סטנדרטית קרוב מדי למקור</td><td>מיקום וכיוון</td></tr>
+</tbody></table>
+<ul>
+<li>ממשק שמצביע על ACL <strong>שלא קיימת</strong> מעביר את כל החבילות. טעות הקלדה בשם לא חוסמת, היא מבטלת את הסינון.</li>
+<li>ACL על ממשק לא מסננת חבילות <strong>שהנתב עצמו יצר</strong>. לכן פינג מתוך R2 לשרת יצליח גם אם אורח נחסם, והוא לא בדיקה טובה ל-ACL.</li>
+</ul>
+
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>בנה את הרשת מהתרשים עם שני נתבי 2911. בכל רשת חבר מתג ומחשב או שרת אחד לפחות, וברשת האורחים שני מחשבים: <code>172.16.20.21</code> (הטכנאי) ו-<code>172.16.20.22</code>. בכל רשת כתובת הנתב היא <code>.1</code>, ולשרת ולמדפסת תן <code>.10</code>.</p>
+<ol>
+<li>הגדר כתובות וניתוב סטטי, וודא שכל הפינגים עובדים <strong>לפני</strong> ה-ACL.</li>
+<li>צור ב-R2 את <code>TO_SERVERS</code> והחל אותה במקום הנכון.</li>
+<li>אפשר ל-Telnet אל R1 להיכנס רק מרשת העובדים.</li>
+<li>הוסף הרשאה ל-<code>172.16.20.22</code> בלי למחוק את הרשימה, בדוק, והסר רק את השורה הזו.</li>
+</ol>
+<table>
+<thead><tr><th>בדיקה אחרי שלב 3</th><th>תוצאה צפויה</th></tr></thead>
+<tbody>
+<tr><td>עובד אל השרת</td><td>עובר</td></tr>
+<tr><td><code>172.16.20.21</code> אל השרת</td><td>עובר</td></tr>
+<tr><td><code>172.16.20.22</code> אל השרת</td><td>נחסם</td></tr>
+<tr><td><code>172.16.20.22</code> אל המדפסת</td><td>עובר</td></tr>
+<tr><td>Telnet אל R1 מאורח</td><td>נדחה</td></tr>
+</tbody></table>
+<details class="sol"><summary>הפתרון המלא</summary>
+<p class="cap">R1</p>
+<pre class="copy">enable
+configure terminal
+hostname R1
+interface g0/0
+ ip address 10.0.0.1 255.255.255.252
+ no shutdown
+interface g0/1
+ ip address 172.16.10.1 255.255.255.0
+ no shutdown
+interface g0/2
+ ip address 172.16.20.1 255.255.255.0
+ no shutdown
+exit
+ip route 172.16.50.0 255.255.255.0 10.0.0.2
+ip route 172.16.60.0 255.255.255.0 10.0.0.2
+access-list 5 permit 172.16.10.0 0.0.0.255
+line vty 0 4
+ password lab123
+ login
+ transport input telnet
+ access-class 5 in
+end</pre>
+<p class="cap">R2</p>
+<pre class="copy">enable
+configure terminal
+hostname R2
+interface g0/0
+ ip address 10.0.0.2 255.255.255.252
+ no shutdown
+interface g0/1
+ ip address 172.16.50.1 255.255.255.0
+ no shutdown
+interface g0/2
+ ip address 172.16.60.1 255.255.255.0
+ no shutdown
+exit
+ip route 172.16.10.0 255.255.255.0 10.0.0.1
+ip route 172.16.20.0 255.255.255.0 10.0.0.1
+ip access-list standard TO_SERVERS
+ permit host 172.16.20.21
+ deny 172.16.20.0 0.0.0.255
+ permit any
+interface g0/1
+ ip access-group TO_SERVERS out
+end</pre>
+<p class="cap">שלב 4 ב-R2: הוספה, ואחרי הבדיקה הסרה</p>
+<pre class="copy">configure terminal
+ip access-list standard TO_SERVERS
+ 15 permit host 172.16.20.22
+end</pre>
+<pre class="copy">configure terminal
+ip access-list standard TO_SERVERS
+ no 15
+end</pre>
+<p>Telnet נבחר כאן רק כדי לקצר את התרגיל. ברשת אמיתית משתמשים ב-SSH, כמו בפרק 42.</p>
+</details>
+
+<h2>מה לזכור לבחינה</h2>
+<ul>
+<li>סטנדרטית בודקת מקור בלבד. מספרים 1 עד 99 ו-1300 עד 1999.</li>
+<li>מלמעלה למטה, ההתאמה הראשונה קובעת, ובסוף implicit deny.</li>
+<li>פרטי לפני כללי, ו-<code>permit any</code> בסוף אם השאר אמור לעבור.</li>
+<li>סטנדרטית קרוב ליעד, מורחבת קרוב למקור.</li>
+<li>ACL אחת לכל ממשק ולכל כיוון. השנייה מחליפה את הראשונה.</li>
+<li><code>ip access-group</code> בממשק, <code>access-class</code> בקווי VTY.</li>
+</ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/acl.js"></script>
+<script src="../data/q/acl-standard.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>JSON (ובקצרה XML ו-YAML): CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="json-data">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>JSON (ובקצרה XML ו-YAML)</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: שתי תוכנות, שתי שפות</h2>
+<p class="lead">תוכנה ב-Python שולחת נתונים לתוכנה ב-Java. כל אחת שומרת משתנים אחרת. <strong>Data serialization</strong> הופכת נתונים לטקסט במבנה מוסכם, ששתיהן מבינות.</p>
+<p>JSON הוא הפורמט הנפוץ ב-REST API, והבחינה מציגה קטע ושואלת מה יש בו.</p>
+<h2>קטע JSON שלם</h2>
+<pre class="cli">{
+  "hostname": "R1",
+  "id": 7,
+  "is_up": true,
+  "location": null,
+  "vlans": [10, 20, 30],
+  "interface": {
+    "name": "GigabitEthernet0/0",
+    "ip": "192.168.1.1"
+  }
+}</pre>
+<h2>ארבעה סוגים פשוטים</h2>
+<table><thead><tr><th>סוג</th><th>איך נראה</th><th></th></tr></thead><tbody><tr><td><strong>String</strong></td><td><code>"R1"</code></td><td><strong>במירכאות כפולות</strong></td></tr><tr><td><strong>Number</strong></td><td><code>7</code>, ‏<code>-3.5</code></td><td>בלי מירכאות</td></tr><tr><td><strong>Boolean</strong></td><td><code>true</code>, ‏<code>false</code></td><td>אותיות קטנות, בלי מירכאות</td></tr><tr><td><strong>Null</strong></td><td><code>null</code></td><td>אין ערך</td></tr></tbody></table>
+<div class="note exam"><strong>לבחינה</strong><p><code>"7"</code> הוא <strong>string</strong>. ‏<code>7</code> הוא number. ‏<code>"true"</code> הוא string. ‏<code>true</code> הוא boolean. <strong>המירכאות קובעות.</strong></p></div>
+<h2>שני מבנים</h2>
+<table><thead><tr><th></th><th><strong>Object</strong></th><th><strong>Array</strong></th></tr></thead><tbody><tr><td>סוגריים</td><td><code>{ }</code></td><td><code>[ ]</code></td></tr><tr><td>מכיל</td><td>זוגות <strong>key: value</strong></td><td>ערכים לפי סדר</td></tr><tr><td>פנייה לערך</td><td>לפי שם</td><td>לפי מיקום, מ-0</td></tr><tr><td>שם נוסף</td><td>dictionary</td><td>list</td></tr></tbody></table>
+<ul><li><strong>Key</strong> הוא תמיד string במירכאות. אחריו נקודתיים.</li><li><strong>Value</strong> יכול להיות כל סוג, גם object או array. זה נקרא <strong>nested</strong>.</li><li>בין פריטים <strong>פסיק</strong>. אחרי האחרון <strong>אין</strong>.</li><li>רווחים ושורות לא משנים כלום.</li></ul>
+<h2>לזהות שגיאות</h2>
+<pre class="cli">{
+  "name": "SW1",
+  'model': "C9300",
+  "ports": 48
+  "vlans": [1, 10, 20,],
+  "up": True
+}</pre>
+<p>ארבע שגיאות: 1. <code>'model'</code> במירכאות בודדות. 2. חסר פסיק אחרי <code>48</code>. 3. פסיק מיותר אחרי <code>20</code>. 4. <code>True</code> עם אות גדולה. ב-JSON כותבים <code>true</code>.</p>
+<h2>לקרוא פלט אמיתי</h2>
+<pre class="cli">{
+  "ietf-interfaces:interfaces": {
+    "interface": [
+      {
+        "name": "GigabitEthernet1",
+        "enabled": true,
+        "ietf-ip:ipv4": {
+          "address": [
+            {"ip": "10.10.20.48", "netmask": "255.255.255.0"}
+          ]
+        }
+      },
+      {
+        "name": "GigabitEthernet2",
+        "enabled": false
+      }
+    ]
+  }
+}</pre>
+<p>קוראים מבחוץ פנימה: object עם key אחד, שבתוכו <code>interface</code>, שהוא <strong>array</strong> של שני objects. ‏<code>address</code> הוא array שמכיל object אחד עם שני keys.</p>
+<h2>XML ו-YAML</h2>
+<p>אותם נתונים בשלושה פורמטים:</p>
+<p><strong>JSON</strong></p>
+<pre class="cli">{"interface": {"name": "G0/0", "vlans": [10, 20]}}</pre>
+<p><strong>XML</strong></p>
+<pre class="cli">&lt;interface&gt;
+  &lt;name&gt;G0/0&lt;/name&gt;
+  &lt;vlans&gt;10&lt;/vlans&gt;
+  &lt;vlans&gt;20&lt;/vlans&gt;
+&lt;/interface&gt;</pre>
+<p><strong>YAML</strong></p>
+<pre class="cli">interface:
+  name: G0/0
+  vlans:
+    - 10
+    - 20</pre>
+<table><thead><tr><th></th><th>JSON</th><th>XML</th><th>YAML</th></tr></thead><tbody><tr><td>סימן היכר</td><td><code>{ }</code>, ‏<code>[ ]</code>, מירכאות</td><td><code>&lt;tag&gt;</code> ו-<code>&lt;/tag&gt;</code></td><td>הזחה ומקף לרשימה</td></tr><tr><td>רווחים</td><td>לא משנים</td><td>לא משנים</td><td><strong>קובעים מבנה</strong></td></tr><tr><td>קריאות לאדם</td><td>טובה</td><td>בינונית</td><td>הטובה ביותר</td></tr><tr><td>שימוש</td><td>REST API</td><td>‏NETCONF, מערכות ותיקות</td><td><strong>Ansible</strong></td></tr></tbody></table>
+<h2>איפה נופלים</h2>
+<ul><li><strong>סוגריים מסולסלים הם object, מרובעים הם array.</strong></li><li><strong>כמה keys?</strong> סופרים רק ברמה ששואלים עליה.</li><li><strong>key כפול</strong> באותו object הוא שגיאה בתכנון.</li></ul>
+<h2>תרגיל</h2>
+<pre class="cli">{"device": {"name": "R1", "uptime": "42", "neighbors": ["R2", "R3"], "ospf": {"pid": 1, "areas": [0]}}}</pre>
+<p>(א) איזה סוג הוא <code>uptime</code>? (ב) איזה סוג הוא <code>neighbors</code>? (ג) כמה keys יש ב-object של <code>device</code>? (ד) מה הסוג של <code>areas</code>?</p>
+<details class="sol"><summary>פתרון</summary><p>(א) string, בגלל המירכאות. (ב) array של strings. (ג) ארבעה: ‏name, ‏uptime, ‏neighbors, ‏ospf. ‏pid ו-areas שייכים ל-object פנימי. (ד) array, עם number אחד.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>string, ‏number, ‏boolean, ‏null, ‏object, ‏array.</li><li>מירכאות כפולות בלבד. אין פסיק אחרי האחרון.</li><li><code>{}</code> object, ‏<code>[]</code> array.</li><li>YAML לפי הזחה, XML לפי תגים.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/json-data.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

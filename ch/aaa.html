@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>AAA: ‏RADIUS ו-TACACS+‎: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="aaa">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>AAA: ‏RADIUS ו-TACACS+‎</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: עובד עזב, ויש 300 התקנים</h2>
+<p class="lead">עם משתמשים מקומיים צריך למחוק אותו מכל נתב ומתג בנפרד. עם שרת AAA מוחקים פעם אחת, והוא לא נכנס לשום מקום.</p>
+<h2>שלושת ה-A</h2>
+<table><thead><tr><th></th><th>השאלה</th><th>דוגמה</th></tr></thead><tbody><tr><td><strong>Authentication</strong></td><td><strong>מי אתה?</strong></td><td>משתמש וסיסמה, תעודה, MFA</td></tr><tr><td><strong>Authorization</strong></td><td><strong>מה מותר לך?</strong></td><td>לקרוא הגדרות, בלי לשנות</td></tr><tr><td><strong>Accounting</strong></td><td><strong>מה עשית?</strong></td><td>רישום: מי נכנס, מתי, ומה הקליד</td></tr></tbody></table>
+<p>הסדר קבוע: קודם מזהים, אחר כך מרשים, ואז מתעדים.</p>
+<figure><svg viewBox="0 0 480 230" role="img" aria-label="מנהל מתחבר לנתב, והנתב שואל את שרת ה-AAA."><defs><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol><symbol id="srv" viewBox="0 0 64 44"><rect x="18" y="1" width="28" height="42" rx="3" fill="#0a3a45"/><path d="M23 9h18M23 16h18M23 23h18" stroke="#94d3ec" stroke-width="3"/><circle cx="40" cy="35" r="2.5" fill="#35d782"/></symbol></defs><path class="wire" d="M60 90L240 90"/><path class="wire hot" d="M240 90L420 90"/><use href="#pc" x="30" y="69" width="60" height="42"/><text x="60" y="127" text-anchor="middle" class="b">Admin</text><use href="#rt" x="210" y="69" width="60" height="42"/><text x="240" y="127" text-anchor="middle" class="b">R1, AAA client</text><use href="#srv" x="390" y="69" width="60" height="42"/><text x="420" y="127" text-anchor="middle" class="b">AAA server</text><text x="150" y="110" text-anchor="middle" class="mid">SSH</text><text x="330" y="60" text-anchor="middle" class="mid">RADIUS / TACACS+</text><text x="240" y="190" text-anchor="middle" class="mid">R1 forwards the credentials and enforces the answer</text></svg></figure>
+<p><strong>Cisco ISE</strong> (Identity Services Engine) הוא שרת ה-AAA של Cisco. תומך בשני הפרוטוקולים.</p>
+<h2>RADIUS מול TACACS+‎</h2>
+<table><thead><tr><th></th><th><strong>RADIUS</strong></th><th><strong>TACACS+‎</strong></th></tr></thead><tbody><tr><td>מי</td><td>תקן פתוח</td><td>פותח ב-Cisco</td></tr><tr><td>תעבורה</td><td><strong>UDP 1812</strong> (אימות והרשאה), <strong>1813</strong> (accounting)</td><td><strong>TCP 49</strong></td></tr><tr><td>מה מוצפן</td><td><strong>רק הסיסמה</strong></td><td><strong>כל גוף ההודעה</strong></td></tr><tr><td>ה-A-ים</td><td>authentication ו-authorization <strong>יחד</strong></td><td><strong>שלושתם נפרדים</strong></td></tr><tr><td>הרשאה לכל פקודה</td><td>לא</td><td><strong>כן</strong></td></tr><tr><td>שימוש אופייני</td><td><strong>משתמשי רשת</strong>: ‏Wi-Fi, ‏802.1X, ‏VPN</td><td><strong>ניהול התקנים</strong></td></tr></tbody></table>
+<p>בגרסאות ישנות RADIUS משתמש ב-1645 ו-1646.</p>
+<div class="note exam"><strong>לבחינה</strong><p>מילות מפתח. "מצפין את כל ההודעה", "TCP", "הרשאה לכל פקודה" הן <strong>TACACS+‎</strong>. "תקן פתוח", "UDP", "מצפין רק סיסמה" הן <strong>RADIUS</strong>.</p></div>
+<h2>איפה זה מופיע</h2>
+<ul><li><strong>כניסה לניהול</strong> של נתבים ומתגים.</li><li><strong>802.1X</strong>: הזדהות לפני שהפורט נפתח. שלושה תפקידים: ‏<strong>supplicant</strong> (המחשב), ‏<strong>authenticator</strong> (המתג או ה-AP), ‏<strong>authentication server</strong> (ה-RADIUS).</li><li><strong>WPA2/WPA3 Enterprise</strong>: משתמש לכל אדם במקום סיסמה אחת. עוד על כך ב<a href="wireless-security.html">פרק 54, אבטחת אלחוט: WPA, ‏WPA2, ‏WPA3</a>.</li></ul>
+<h2>הגדרה (הרחבה)</h2>
+<p>הסעיף דורש <strong>להשוות</strong> מושגים. ההגדרה עוזרת לזהות פלט:</p>
+<pre class="cli">R1(config)# <b>username backup secret L0cal-Pass</b>
+R1(config)# <b>aaa new-model</b>
+R1(config)# <b>radius server ISE1</b>
+R1(config-radius-server)# <b>address ipv4 192.168.1.60 auth-port 1812 acct-port 1813</b>
+R1(config-radius-server)# <b>key Sh4red-Key</b>
+R1(config)# <b>aaa authentication login default group radius local</b>
+R1(config)# <b>aaa authorization exec default group radius local</b>
+R1(config)# <b>aaa accounting exec default start-stop group radius</b></pre>
+<ul><li><code>aaa new-model</code> מפעילה AAA, ומיד מחילה הזדהות על כל הקווים. לכן <strong>יוצרים קודם משתמש מקומי</strong>, אחרת אפשר להינעל בחוץ.</li><li><code>default group radius local</code>: קודם RADIUS. <strong>אם השרת לא עונה</strong>, המשתמש המקומי.</li></ul>
+<div class="note trap"><strong>מלכודת</strong><p><code>local</code> משמש רק כשהשרת <strong>לא זמין</strong>. אם השרת ענה "סיסמה שגויה", הנתב לא ממשיך לבדוק את המשתמש המקומי.</p></div>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>הוסף שרת, הפעל בו AAA עם משתמש אחד, והגדר נתב שמאמת כניסת console מולו, עם גיבוי מקומי. נתק את השרת ובדוק שהגיבוי עובד.</p>
+<details class="sol"><summary>פתרון</summary><p>בשרת: ‏Services, אז AAA, ‏On. ‏Client Name: ‏R1, ‏Client IP: כתובת הנתב, ‏Secret: ‏<code>Sh4red-Key</code>, ‏ServerType: ‏Radius. למטה הוסף משתמש. בנתב:</p>
+<pre class="copy">username backup secret L0cal-Pass
+aaa new-model
+radius-server host 192.168.1.60 key Sh4red-Key
+aaa authentication login default group radius local
+line console 0
+login authentication default</pre>
+<p>זו צורה ישנה של פקודת השרת, שנתמכת ב-Packet Tracer. כשהשרת מחובר, המשתמש שלו עובד ו-<code>backup</code> לא. אחרי ניתוק, <code>backup</code> עובד.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>מי אתה, מה מותר, מה עשית.</li><li>RADIUS: ‏UDP 1812 ו-1813, רק הסיסמה מוצפנת.</li><li>TACACS+‎: ‏TCP 49, הכול מוצפן, שלושה תהליכים נפרדים.</li><li>802.1X: ‏supplicant, ‏authenticator, ‏server.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/aaa.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

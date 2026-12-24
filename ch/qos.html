@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>QoS: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="qos">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>QoS</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: שיחה מקוטעת כי מישהו מוריד קובץ</h2>
+<p class="lead">הקישור עמוס. קובץ יכול לחכות חצי שנייה ואף אחד לא ירגיש. שיחת טלפון לא. QoS קובע מי עובר קודם כשאין מקום לכולם.</p>
+<p>בעבר לטלפוניה הייתה רשת משלה. היום קול, וידאו ונתונים חולקים את אותה רשת (<strong>converged network</strong>), ולכן צריך סדר עדיפויות. <strong>בלי עומס, QoS לא משנה כלום.</strong></p>
+<h2>ארבעת המאפיינים</h2>
+<table><thead><tr><th>מאפיין</th><th>משמעות</th><th>יעד לקול</th></tr></thead><tbody><tr><td><strong>Bandwidth</strong></td><td>קיבולת</td><td></td></tr><tr><td><strong>Delay</strong></td><td>זמן ממקור ליעד</td><td>עד <strong>150 ms</strong> לכיוון</td></tr><tr><td><strong>Jitter</strong></td><td><strong>שינוי</strong> ב-delay בין חבילות</td><td>עד <strong>30 ms</strong></td></tr><tr><td><strong>Loss</strong></td><td>חבילות שאבדו</td><td>עד <strong>1%</strong></td></tr></tbody></table>
+<h2>למה חבילות הולכות לאיבוד</h2>
+<p>חבילות מגיעות מהר מכפי שהממשק מוציא, ומחכות ב<strong>תור</strong>. תור מלא: כל חבילה חדשה נזרקת, <strong>tail drop</strong>.</p>
+<p>ב-TCP זה יוצר <strong>global synchronization</strong>: כולם מאבדים יחד, מאטים יחד, ומאיצים יחד. הקישור עובר בין ריק לעמוס.</p>
+<ul><li><strong>RED</strong> (Random Early Detection): זורק באקראי מעט חבילות <strong>לפני</strong> שהתור מתמלא.</li><li><strong>WRED</strong> (Weighted): כמו RED, אבל זורק קודם את הפחות חשובות.</li></ul>
+<h2>השלבים</h2>
+<figure><svg viewBox="0 0 620 150" role="img" aria-label="שלבי QoS בנתב: סיווג, סימון, תורים, תזמון, ואז יציאה."><path class="wire" d="M70 75L230 75"/><path class="wire" d="M230 75L390 75"/><path class="wire" d="M390 75L550 75"/><rect class="net" x="10" y="49" width="120" height="52" rx="5"/><text x="70" y="71" text-anchor="middle" class="b">Classify</text><text x="70" y="91" text-anchor="middle" class="if">who is it?</text><rect class="net" x="170" y="49" width="120" height="52" rx="5"/><text x="230" y="71" text-anchor="middle" class="b">Mark</text><text x="230" y="91" text-anchor="middle" class="if">write DSCP</text><rect class="net" x="318" y="49" width="144" height="52" rx="5"/><text x="390" y="71" text-anchor="middle" class="b">Queue</text><text x="390" y="91" text-anchor="middle" class="if">separate lines</text><rect class="net" x="482" y="49" width="135" height="52" rx="5"/><text x="550" y="71" text-anchor="middle" class="b">Schedule</text><text x="550" y="91" text-anchor="middle" class="if">who goes next</text></svg></figure>
+<h3>1. Classification: זיהוי</h3>
+<p>לפי ACL, לפי <strong>NBAR</strong> (מזהה יישומים עד שכבה 7), או לפי סימון שכבר קיים בחבילה.</p>
+<h3>2. Marking: סימון</h3>
+<p>כותבים את התוצאה בכותרת, כדי שההתקן הבא לא יצטרך לזהות מחדש.</p>
+<p><strong>בשכבה 2: ‏PCP / CoS</strong>, ‏3 סיביות בתג 802.1Q. קיים <strong>רק ב-trunk</strong>, או בין טלפון למתג, כי בלי תג אין שדה.</p>
+<table><thead><tr><th>0</th><th>3</th><th>4</th><th>5</th><th>6, 7</th></tr></thead><tbody><tr><td>best effort</td><td>call signaling</td><td>video</td><td><strong>voice</strong></td><td>בקרת רשת</td></tr></tbody></table>
+<p><strong>בשכבה 3: ‏DSCP</strong>, ‏6 סיביות בכותרת IP. נשמר לאורך כל הדרך.</p>
+<figure class="bits" role="group" aria-label="הבית ToS בכותרת IPv4"><div><div class="r"><div style="flex:6 1 0" class=hot><b>DSCP</b><span>6 bits, 0-63</span></div><div style="flex:2 1 0"><b>ECN</b><span>2 bits</span></div></div></div></figure>
+<table><thead><tr><th>סימון</th><th>DSCP</th><th>שימוש</th></tr></thead><tbody><tr><td><strong>DF</strong></td><td>0</td><td>best effort</td></tr><tr><td><strong>EF</strong></td><td><strong>46</strong></td><td><strong>קול</strong></td></tr><tr><td><strong>AF</strong></td><td>12 ערכים</td><td>לפי מחלקה</td></tr><tr><td><strong>CS</strong></td><td>0, 8, 16 עד 56</td><td>תאימות ל-IP Precedence הישן</td></tr></tbody></table>
+<p><strong>AF</strong> ‏XY: ה-X הוא <strong>מחלקה</strong> (1 עד 4, גבוה טוב), ה-Y הוא <strong>drop precedence</strong> (1 עד 3, גבוה <strong>נזרק קודם</strong>). DSCP = 8X + 2Y. ‏AF41 הוא 34, ‏AF31 הוא 26, ‏AF11 הוא 10.</p>
+<div class="note exam"><strong>לבחינה</strong><p>הטוב ביותר הוא <strong>AF41</strong>, הגרוע ביותר הוא <strong>AF13</strong>. באותה מחלקה, ‏AF31 עדיף על AF33. ‏EF הוא <strong>46</strong>. ‏CS5 הוא 40.</p></div>
+<p>ההמלצה (RFC 4594): קול ‏<strong>EF</strong>, וידאו אינטראקטיבי ‏<strong>AF4x</strong>, וידאו בהזרמה ‏<strong>AF3x</strong>, נתונים חשובים ‏<strong>AF2x</strong>, השאר ‏<strong>DF</strong>.</p>
+<h3>Trust boundary</h3>
+<p>מאיפה מאמינים לסימון? אם נאמין למחשב, משתמש יסמן את ההורדות שלו כקול. לכן ה-boundary הוא <strong>בטלפון ה-IP</strong> או במתג הגישה: סימון מהטלפון נשמר, וסימון מהמחשב <strong>נמחק ונכתב מחדש</strong>.</p>
+<h3>3. Queuing ו-Scheduling</h3>
+<p><strong>Congestion management</strong>: כמה תורים, ומתזמן שבוחר ממי להוציא.</p>
+<table><thead><tr><th>שיטה</th><th>איך</th><th>חיסרון</th></tr></thead><tbody><tr><td><strong>Round robin</strong></td><td>לוקחים מכל תור לפי הסדר</td><td>אין עדיפות</td></tr><tr><td><strong>Weighted RR</strong></td><td>לתור חשוב יותר חבילות בכל סיבוב</td><td></td></tr><tr><td><strong>CBWFQ</strong></td><td>לכל תור <strong>מינימום רוחב פס</strong> מובטח</td><td>הקול עדיין מחכה בתור</td></tr><tr><td><strong>LLQ</strong></td><td>תור עם <strong>עדיפות מוחלטת</strong>, תמיד ראשון</td><td>יכול <strong>להרעיב</strong> את האחרים</td></tr></tbody></table>
+<p>‏<strong>LLQ</strong> מתאים לקול. כדי שלא ירעיב את השאר, מגבילים אותו ב-policing.</p>
+<h3>4. Shaping ו-Policing</h3>
+<p>שניהם מגבילים קצב:</p>
+<table><thead><tr><th></th><th><strong>Shaping</strong></th><th><strong>Policing</strong></th></tr></thead><tbody><tr><td>מה קורה לעודף</td><td><strong>נשמר</strong> בתור ונשלח אחר כך</td><td><strong>נזרק</strong>, או מסומן מחדש</td></tr><tr><td>כיוון</td><td>יוצא</td><td>נכנס או יוצא</td></tr><tr><td>מוסיף delay</td><td>כן</td><td>לא</td></tr><tr><td>מי משתמש</td><td>הלקוח</td><td><strong>הספק</strong></td></tr></tbody></table>
+<p>קנית 300 Mbps על כבל של 1 Gbps. הספק עושה policing ל-300. אם תשלח מהר יותר, הוא יזרוק. לכן אתה עושה shaping ל-300, וקובע בעצמך מי יחכה.</p>
+<p><strong>PHB</strong> (Per-Hop Behavior) הוא מה שכל התקן עושה בעצמו: ‏classification, marking, queuing, congestion, policing, shaping. אין הבטחה מקצה לקצה, אלא התנהגות עקבית בכל קפיצה.</p>
+<h2>להכיר בפקודות</h2>
+<p>אין דרישה להגדיר, אבל כדאי לזהות את המבנה:</p>
+<pre class="cli">R1(config)# <b>class-map match-any VOICE</b>
+R1(config-cmap)# <b>match dscp ef</b>
+R1(config)# <b>policy-map WAN-OUT</b>
+R1(config-pmap)# <b>class VOICE</b>
+R1(config-pmap-c)# <b>priority percent 20</b>
+R1(config-pmap)# <b>class class-default</b>
+R1(config-pmap-c)# <b>fair-queue</b>
+R1(config)# <b>interface g0/0</b>
+R1(config-if)# <b>service-policy output WAN-OUT</b></pre>
+<p>‏class-map מזהה, ‏policy-map מחליט, ‏service-policy מחילה. ‏<code>priority</code> היא LLQ, ו-<code>bandwidth</code> היא CBWFQ.</p>
+<h2>איפה נופלים</h2>
+<ul><li><strong>Jitter הוא לא delay.</strong> ‏delay קבוע וגבוה הוא jitter אפס.</li><li><strong>shaping שומר, policing זורק.</strong></li><li><strong>AF43 "גבוה" ולכן טוב?</strong> לא. ה-3 אומר נזרק ראשון.</li><li><strong>CoS נעלם</strong> כשהתג יורד. ‏DSCP נשאר.</li></ul>
+<h2>תרגיל</h2>
+<p>רשת עם טלפונים, שיחות וידאו וגיבוי לילי. מה תסמן בכל אחד, איזה תור תיתן לכל אחד, ואיפה ה-trust boundary?</p>
+<details class="sol"><summary>פתרון</summary><table><thead><tr><th>תעבורה</th><th>סימון</th><th>תור</th></tr></thead><tbody><tr><td>קול</td><td>EF (46)</td><td>LLQ, עם policing</td></tr><tr><td>וידאו אינטראקטיבי</td><td>AF41 (34)</td><td>CBWFQ עם מינימום מובטח</td></tr><tr><td>גיבוי</td><td>DF (0)</td><td>default</td></tr></tbody></table>
+<p>ה-boundary בטלפון. כל מה שמגיע מהמחשב שמאחוריו מסומן מחדש.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>קול: ‏150 ms, ‏30 ms, ‏1%. ‏EF 46, ‏CoS 5.</li><li>CoS ‏3 סיביות בתג. DSCP ‏6 סיביות ב-IP.</li><li>WRED מונע עומס, LLQ לקול.</li><li>shaping שומר, policing זורק.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/qos.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

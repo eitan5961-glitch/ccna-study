@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>רכיבי הרשת: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="network-components">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>רכיבי הרשת</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: שני מחשבים רוצים לדבר</h2>
+<p class="lead">רשת היא התקנים שמחליפים ביניהם מידע. כל רכיב בפרק הזה קיים כי הרכיב שלפניו לא הספיק.</p>
+<p>כבל אחד מחבר שני מחשבים. לעשרה מחשבים צריך התקן שמחבר ביניהם. לשני סניפים צריך התקן שמעביר מידע בין רשתות. לחיבור לאינטרנט צריך התקן שמחליט מה מותר להיכנס. זה כל הסיפור של הפרק.</p>
+<figure><svg viewBox="0 0 480 430" role="img" aria-label="משרד: מחשבים ונקודת גישה מחוברים למתג, המתג מחובר לחומת אש, חומת האש לנתב והנתב לאינטרנט."><defs><symbol id="cloud" viewBox="0 0 64 44"><path d="M16 38a12 12 0 0 1-1-24 17 17 0 0 1 32-3 13 13 0 0 1 3 27z" fill="#1f7488"/></symbol><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol><symbol id="fw" viewBox="0 0 64 44"><rect x="6" y="4" width="52" height="36" fill="#b5421f"/><path d="M6 13h52M6 22h52M6 31h52M20 4v9M42 4v9M31 13v9M12 22v9M48 22v9M31 31v9" stroke="#fff" stroke-width="2"/></symbol><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol><symbol id="srv" viewBox="0 0 64 44"><rect x="18" y="1" width="28" height="42" rx="3" fill="#0a3a45"/><path d="M23 9h18M23 16h18M23 23h18" stroke="#94d3ec" stroke-width="3"/><circle cx="40" cy="35" r="2.5" fill="#35d782"/></symbol><symbol id="ap" viewBox="0 0 64 44"><path d="M12 28h40l5 11H7z" fill="#0a3a45"/><path d="M24 22a11 11 0 0 1 16 0M18 16a19 19 0 0 1 28 0M12 10a28 28 0 0 1 40 0" stroke="#1f7488" stroke-width="3.2" fill="none"/></symbol></defs><path class="wire" d="M240 40L240 130"/><path class="wire" d="M240 130L240 220"/><path class="wire" d="M240 220L240 310"/><path class="wire" d="M240 310L70 380"/><path class="wire" d="M240 310L180 390"/><path class="wire" d="M240 310L300 385"/><path class="wire dash" d="M300 385L420 380"/><use href="#cloud" x="210" y="19" width="60" height="42"/><text x="275" y="45" class="b he">אינטרנט</text><use href="#rt" x="210" y="109" width="60" height="42"/><text x="275" y="127" class="b">R1</text><text x="275" y="144" class="if he">נתב</text><use href="#fw" x="210" y="199" width="60" height="42"/><text x="275" y="217" class="b">FW1</text><text x="275" y="234" class="if he">חומת אש</text><use href="#sw" x="210" y="289" width="60" height="42"/><text x="275" y="307" class="b">SW1</text><text x="275" y="324" class="if he">מתג</text><use href="#pc" x="40" y="359" width="60" height="42"/><text x="70" y="417" text-anchor="middle" class="b">PC1</text><use href="#srv" x="150" y="369" width="60" height="42"/><text x="180" y="427" text-anchor="middle" class="b">SRV1</text><use href="#ap" x="270" y="364" width="60" height="42"/><text x="300" y="422" text-anchor="middle" class="b">AP1</text><use href="#pc" x="390" y="359" width="60" height="42"/><text x="420" y="417" text-anchor="middle" class="b he" direction="rtl">נייד</text></svg><figcaption>משרד טיפוסי. עוקבים אחרי חבילה ממחשב בתחתית התרשים ועד לאינטרנט בראשו.</figcaption></figure>
+<h2>נקודות קצה ושרתים</h2>
+<p><strong>Endpoint</strong> (נקודת קצה, נקרא גם end host) הוא התקן שהמידע מתחיל או נגמר בו: מחשב, טלפון, מדפסת, מצלמה, חיישן.</p>
+<p><strong>Client</strong> ו-<strong>server</strong> הם תפקידים ולא סוגי מכונות:</p>
+<ul><li><strong>Client</strong> מבקש שירות.</li><li><strong>Server</strong> נותן שירות.</li></ul>
+<p>מחשב נייד שמשתף תיקייה הוא server עבור מי שפותח אותה, ובאותו רגע הוא client של אתר שהוא גולש בו. לבחינה: מסתכלים מי ביקש ומי סיפק, לא איזו קופסה יותר חזקה.</p>
+<h2>מתג, Layer 2 switch</h2>
+<p>מתג מחבר נקודות קצה <strong>בתוך אותה רשת</strong> (LAN).</p>
+<ul><li>יש לו הרבה פורטים, בדרך כלל 24 או 48.</li><li>הוא מעביר <strong>frames</strong> לפי <strong>כתובת MAC</strong> של היעד.</li><li>הוא לומד לבד איזו כתובת נמצאת מאחורי איזה פורט. הפירוט ב<a href="ethernet-switching.html">פרק 5, מיתוג Ethernet וטבלת MAC</a>.</li><li>הוא <strong>לא</strong> מחבר בין רשתות שונות, ולא מספיק לבדו כדי להגיע לאינטרנט.</li></ul>
+<h2>נתב, Router</h2>
+<p>נתב מחבר <strong>בין רשתות</strong>.</p>
+<ul><li>יש לו מעט ממשקים, וכל אחד מהם שייך לרשת אחרת.</li><li>הוא מעביר <strong>packets</strong> לפי <strong>כתובת IP</strong> של היעד, בעזרת טבלת ניתוב.</li><li>הוא לא מעביר broadcast מרשת לרשת. לכן כל ממשק של נתב הוא broadcast domain נפרד.</li></ul>
+<h2>מתג Layer 3</h2>
+<p><strong>Layer 3 switch</strong> (או multilayer switch) הוא מתג שיודע גם לנתב. יש לו הרבה פורטים כמו למתג, והוא מנתב בין VLANs בתוך הארגון בחומרה ייעודית, מהר מאוד. נתב עדיין נחוץ בקצה הרשת, בשביל חיבורי WAN ושירותים כמו NAT ו-VPN.</p>
+<table><thead><tr><th>שאלה</th><th>מתג L2</th><th>מתג L3</th><th>נתב</th></tr></thead><tbody><tr><td>מעביר לפי</td><td>MAC</td><td>MAC, ובין רשתות לפי IP</td><td>IP</td></tr><tr><td>כמות פורטים</td><td>הרבה</td><td>הרבה</td><td>מעט</td></tr><tr><td>מפריד broadcast domains</td><td>רק בעזרת VLAN</td><td>כן</td><td>כן, בכל ממשק</td></tr><tr><td>מיקום אופייני</td><td>חיבור משתמשים</td><td>לב הרשת הפנימית</td><td>קצה הרשת, WAN</td></tr></tbody></table>
+<h2>חומת אש, NGFW ו-IPS</h2>
+<p><strong>Firewall</strong> מסנן תעבורה לפי כללים שהמנהל הגדיר. היא יכולה לשבת לפני הנתב או אחריו. חומת אש רגילה היא <strong>stateful</strong>: היא זוכרת חיבורים שיצאו מבפנים, ומאשרת את התשובות שלהם בלי כלל נוסף.</p>
+<p>חומת אש כזו רואה כתובות ופורטים. היא לא יודעת אם פורט 443 משמש לדוא"ל או לתוכנת שיתוף קבצים. בשביל זה יש <strong>NGFW</strong>, Next-Generation Firewall. היא עושה כל מה שחומת אש רגילה עושה, ובנוסף:</p>
+<ul><li><strong>Application awareness</strong> (אצל Cisco: AVC): מזהה את היישום עצמו, גם אם הוא משתמש בפורט של יישום אחר.</li><li><strong>IPS מובנה.</strong></li><li><strong>סינון URL</strong> לפי קטגוריות ומוניטין.</li><li><strong>הגנה מפני נוזקות</strong> (אצל Cisco: AMP).</li><li>בדיקת עומק של תוכן החבילה, <strong>deep packet inspection</strong>.</li></ul>
+<p><strong>IPS</strong> (Intrusion Prevention System) משווה תעבורה לחתימות של התקפות ידועות ולהתנהגות חריגה, <strong>וחוסם</strong>. קרוב המשפחה שלו, <strong>IDS</strong> (Intrusion Detection System), רק מזהה ומתריע.</p>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="השוואה: IPS יושב על הנתיב בין הנתב למתג. IDS מחובר בצד ומקבל עותק של התעבורה."><path class="wire" d="M60 50L240 50"/><path class="wire" d="M240 50L420 50"/><path class="wire" d="M60 150L240 150"/><path class="wire dash" d="M240 150L420 150"/><use href="#rt" x="30" y="29" width="60" height="42"/><text x="60" y="87" text-anchor="middle" class="b">R1</text><use href="#fw" x="210" y="29" width="60" height="42"/><text x="240" y="87" text-anchor="middle" class="b">IPS</text><use href="#sw" x="390" y="29" width="60" height="42"/><text x="420" y="87" text-anchor="middle" class="b">SW1</text><use href="#rt" x="30" y="129" width="60" height="42"/><text x="60" y="187" text-anchor="middle" class="b">R2</text><use href="#sw" x="210" y="129" width="60" height="42"/><text x="240" y="187" text-anchor="middle" class="b">SW2</text><use href="#srv" x="390" y="129" width="60" height="42"/><text x="420" y="187" text-anchor="middle" class="b">IDS</text><text x="372" y="142" text-anchor="middle" class="if he" direction="rtl">עותק</text></svg><figcaption>IPS על הנתיב עצמו יכול לעצור חבילה. IDS מקבל רק עותק, ולכן הוא מתריע אחרי שהחבילה כבר עברה.</figcaption></figure>
+<p>יש גם <strong>host-based firewall</strong>, תוכנה שמסננת רק את המחשב שהיא מותקנת עליו. הבחינה עוסקת בעיקר בחומת אש של רשת, התקן נפרד שמגן על כולם.</p>
+<div class="note exam"><strong>לבחינה</strong><p>stateful firewall בודקת כתובות, פורטים ומצב חיבור. ברגע שהשאלה מזכירה זיהוי יישום, חתימות או סינון URL, התשובה היא NGFW.</p></div>
+<h2>נקודת גישה, Access Point</h2>
+<p><strong>AP</strong> מחבר התקנים אלחוטיים לרשת הקווית. הוא מתרגם בין frame של 802.11 (אלחוט) ל-frame של 802.3 (Ethernet). הוא לא מנתב. ה"ראוטר" הביתי מבלבל כי הוא כמה התקנים בקופסה אחת: נתב, מתג, AP וחומת אש.</p>
+<h2>בקרים, Controllers</h2>
+<p>כשיש שלושה התקנים, מגדירים כל אחד בנפרד. כשיש 300, צריך מקום אחד שממנו מנהלים את כולם.</p>
+<ul><li><strong>WLC</strong> (Wireless LAN Controller) מנהל נקודות גישה: הגדרות, ערוצים, אבטחה ומעבר לקוחות בין APs.</li><li><strong>Cisco Catalyst Center</strong>, שנקרא בעבר <strong>Cisco DNA Center</strong>, מנהל את כל רשת הארגון: מתגים, נתבים ואלחוט. מגדירים מדיניות פעם אחת והוא מפיץ אותה. עוד עליו ב<a href="sdn-automation.html">פרק 56, אוטומציה, SDN ובקרים</a>.</li></ul>
+<p>רשימת הנושאים הרשמית של v1.1 עדיין משתמשת בשם Cisco DNA Center, אז כדאי להכיר את שני השמות.</p>
+<h2>PoE בקצרה</h2>
+<p><strong>PoE</strong> (Power over Ethernet) מעביר חשמל והתקשורת באותו כבל. כך אפשר לתלות AP בתקרה בלי שקע חשמל לידו. המתג הוא המקור, והטלפון או ה-AP הם הצרכנים. התקנים והספקים ב<a href="cables-interfaces.html">פרק 3, כבלים, ממשקים, PoE ותקלות ממשק</a>.</p>
+<h2>איפה נופלים</h2>
+<ul><li><strong>"נתב מחבר מחשבים"</strong>: בתוך LAN זה התפקיד של המתג. הנתב מחבר רשתות.</li><li><strong>"שרת הוא מחשב חזק"</strong>: שרת הוא תפקיד.</li><li><strong>"IDS חוסם"</strong>: IDS מתריע, IPS חוסם. האות P היא Prevention.</li><li><strong>"NGFW מחליפה את הנתב"</strong>: יש חומות אש שיודעות לנתב, אבל התפקיד שלהן הוא סינון.</li></ul>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>מתג: אותה רשת, MAC, הרבה פורטים. נתב: בין רשתות, IP, מעט ממשקים.</li><li>מתג L3: ניתוב מהיר בין VLANs בתוך הארגון.</li><li>NGFW: stateful, ועוד זיהוי יישומים, IPS, URL ונוזקות.</li><li>AP: גשר בין 802.11 ל-802.3. ‏WLC מנהל APs. ‏Catalyst Center מנהל את רשת הארגון.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/network-components.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

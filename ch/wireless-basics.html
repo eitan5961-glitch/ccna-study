@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>יסודות אלחוט: ערוצים, SSID, ‏RF: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="wireless-basics">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>יסודות אלחוט: ערוצים, SSID, ‏RF</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: האוויר משותף לכולם</h2>
+<p class="lead">בכבל, לכל מחשב קישור משלו. באוויר, כל מי שבטווח שומע הכול וכולם חולקים אותו תדר. מזה נובעים שלושת נושאי הפרק: תורות, הפרעות ופרטיות.</p>
+<p>חמש בעיות שאין בכבל: 1. <strong>כל אחד שומע</strong>, ולכן צריך הצפנה גם בתוך הרשת. 2. <strong>רק אחד משדר בכל רגע</strong> בערוץ: half duplex. משתמשים ב-<strong>CSMA/CA</strong>: מקשיבים, מחכים זמן אקראי ואז משדרים. להבדיל מ-CSMA/CD, מנסים <strong>למנוע</strong> התנגשות ולא לגלות אותה. 3. התדרים <strong>מוסדרים</strong> בחוק בכל מדינה. 4. האות <strong>נפגע</strong> בדרך. 5. <strong>מפריעים</strong> גם אחרים: שכנים, מיקרוגל, Bluetooth.</p>
+<h2>RF: גלי רדיו</h2>
+<ul><li><strong>Amplitude</strong>: עוצמת הגל.</li><li><strong>Frequency</strong>: מספר מחזורים בשנייה, ב-<strong>Hz</strong>. ‏2.4 GHz הם 2.4 מיליארד.</li><li><strong>Period</strong>: זמן של מחזור אחד.</li></ul>
+<p>מה קורה לאות:</p>
+<table><thead><tr><th>תופעה</th><th>הסבר</th><th>לדוגמה</th></tr></thead><tbody><tr><td>Absorption</td><td>החומר בולע והאות נחלש</td><td>קיר, מים, אנשים</td></tr><tr><td>Reflection</td><td>האות חוזר</td><td>מתכת, מעלית, מראה</td></tr><tr><td>Refraction</td><td>האות נשבר ומשנה כיוון</td><td>זכוכית, מים</td></tr><tr><td>Diffraction</td><td>האות מתעקל סביב מכשול</td><td>פינת קיר, ונוצר אזור מת</td></tr><tr><td>Scattering</td><td>האות מתפזר</td><td>אבק, משטח מחוספס</td></tr></tbody></table>
+<h2>תחומי תדר</h2>
+<table><thead><tr><th></th><th>2.4 GHz</th><th>5 GHz</th></tr></thead><tbody><tr><td>טווח</td><td><strong>רחוק יותר</strong>, עובר קירות טוב יותר</td><td>קצר יותר</td></tr><tr><td>מהירות</td><td>נמוכה יותר</td><td><strong>גבוהה יותר</strong></td></tr><tr><td>ערוצים לא חופפים</td><td><strong>3</strong></td><td>הרבה, 24 ברוחב 20 MHz (תלוי במדינה)</td></tr><tr><td>הפרעות</td><td>הרבה: מיקרוגל, Bluetooth</td><td>מעט</td></tr></tbody></table>
+<p><strong>6 GHz</strong> נוסף עם Wi-Fi 6E.</p>
+<h2>ערוצים</h2>
+<p>כל ערוץ ב-2.4 GHz הוא ברוחב כ-22 MHz, אבל המרחק בין ערוצים סמוכים הוא 5 MHz בלבד. לכן ערוצים סמוכים <strong>חופפים</strong> ומפריעים זה לזה.</p>
+<figure class="bits" role="group" aria-label="ערוצים 1, 6, 11 שלא חופפים בתחום 2.4 GHz"><div><div class="r"><div style="flex:5 1 0" class=hot><b>1</b><span>2412 MHz</span></div><div style="flex:1 1 0"><b>2</b><span></span></div><div style="flex:1 1 0"><b>3</b><span></span></div><div style="flex:1 1 0"><b>4</b><span></span></div><div style="flex:1 1 0"><b>5</b><span></span></div><div style="flex:5 1 0" class=hot><b>6</b><span>2437 MHz</span></div><div style="flex:1 1 0"><b>7</b><span></span></div><div style="flex:1 1 0"><b>8</b><span></span></div><div style="flex:1 1 0"><b>9</b><span></span></div><div style="flex:1 1 0"><b>10</b><span></span></div><div style="flex:5 1 0" class=hot><b>11</b><span>2462 MHz</span></div></div></div></figure>
+<p>הערוצים שלא חופפים: <strong>1, 6, 11</strong>. (באירופה וביפן יש גם 13, ואפשר 1, 5, 9, 13.) מסדרים APs כמו כוורת, כך ששכנים לא משתמשים באותו ערוץ:</p>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="שלוש נקודות גישה סמוכות בערוצים 1, 6 ו-11 עם חפיפה של כ-10 עד 15 אחוז."><defs><symbol id="ap" viewBox="0 0 64 44"><path d="M12 28h40l5 11H7z" fill="#0a3a45"/><path d="M24 22a11 11 0 0 1 16 0M18 16a19 19 0 0 1 28 0M12 10a28 28 0 0 1 40 0" stroke="#1f7488" stroke-width="3.2" fill="none"/></symbol></defs><path class="wire dash" d="M100 90L240 90"/><path class="wire dash" d="M240 90L380 90"/><use href="#ap" x="70" y="69" width="60" height="42"/><text x="100" y="127" text-anchor="middle" class="b">AP1</text><text x="100" y="144" text-anchor="middle" class="if">channel 1</text><use href="#ap" x="210" y="69" width="60" height="42"/><text x="240" y="127" text-anchor="middle" class="b">AP2</text><text x="240" y="144" text-anchor="middle" class="if">channel 6</text><use href="#ap" x="350" y="69" width="60" height="42"/><text x="380" y="127" text-anchor="middle" class="b">AP3</text><text x="380" y="144" text-anchor="middle" class="if">channel 11</text><text x="240" y="30" text-anchor="middle" class="mid">same SSID, 10-15% overlap</text></svg></figure>
+<p>כדי שמשתמש יעבור מ-AP ל-AP בלי ניתוק (<strong>roaming</strong>), התאים צריכים לחפוף בכ-<strong>10% עד 15%</strong>.</p>
+<p>הבעיה בשני APs על <strong>אותו</strong> ערוץ: <strong>co-channel interference</strong>, מחכים בתור. על ערוצים <strong>חופפים חלקית</strong>: <strong>adjacent-channel interference</strong>, הנתונים נפגמים, וזה גרוע יותר.</p>
+<h2>תקני 802.11</h2>
+<table><thead><tr><th>תקן</th><th>שם</th><th>תחום</th><th>מהירות תאורטית</th></tr></thead><tbody><tr><td>802.11</td><td></td><td>2.4</td><td>2 Mbps</td></tr><tr><td>802.11b</td><td></td><td>2.4</td><td>11 Mbps</td></tr><tr><td>802.11a</td><td></td><td><strong>5</strong></td><td>54 Mbps</td></tr><tr><td>802.11g</td><td></td><td>2.4</td><td>54 Mbps</td></tr><tr><td>802.11n</td><td>Wi-Fi 4</td><td><strong>2.4 וגם 5</strong></td><td>600 Mbps</td></tr><tr><td>802.11ac</td><td>Wi-Fi 5</td><td><strong>5 בלבד</strong></td><td>6.93 Gbps</td></tr><tr><td>802.11ax</td><td>Wi-Fi 6</td><td>2.4, ‏5 (ו-6 ב-6E)</td><td>9.6 Gbps</td></tr></tbody></table>
+<h2>Service sets</h2>
+<p><strong>SSID</strong> הוא השם שהמשתמש רואה, למשל <code>Office-WiFi</code>. הוא <strong>לא</strong> חייב להיות ייחודי. <strong>BSSID</strong> הוא ה-MAC של הרדיו ב-AP, והוא <strong>ייחודי</strong>.</p>
+<table><thead><tr><th>מבנה</th><th>מה זה</th></tr></thead><tbody><tr><td><strong>IBSS</strong></td><td>מכשירים מדברים ישירות, בלי AP. נקרא ad hoc, למשל AirDrop</td></tr><tr><td><strong>BSS</strong></td><td>לקוחות סביב AP אחד. <strong>כל</strong> התעבורה עוברת דרך ה-AP, גם בין שני לקוחות</td></tr><tr><td><strong>ESS</strong></td><td>כמה APs עם אותו SSID, מחוברים ברשת קווית. מאפשר roaming</td></tr><tr><td><strong>MBSS</strong></td><td>‏mesh: ‏APs שמחוברים זה לזה באלחוט</td></tr></tbody></table>
+<ul><li><strong>BSA</strong> הוא השטח שה-AP מכסה.</li><li><strong>DS</strong> (Distribution System) היא הרשת הקווית שמאחורי ה-APs.</li><li><strong>RAP</strong> ו-<strong>MAP</strong> ב-mesh: ‏Root AP מחובר לכבל, Mesh AP רק לאלחוט.</li></ul>
+<p>כל <strong>SSID ממופה ל-VLAN</strong>. ‏AP שמשדר שלושה SSIDs צריך trunk למתג, ולכל SSID ‏BSSID משלו.</p>
+<h3>מצבים נוספים של AP</h3>
+<ul><li><strong>Repeater</strong>: מגביר ומשדר מחדש. עם רדיו אחד, הוא חוצה את הקצב.</li><li><strong>Workgroup bridge</strong> (WGB): מחבר התקן קווי, בלי כרטיס אלחוט, לרשת אלחוטית.</li><li><strong>Outdoor bridge</strong>: קישור בין מבנים מרוחקים, עם אנטנות כיווניות.</li></ul>
+<h2>הצפנה בקצרה</h2>
+<p>כל מי שבטווח שומע, ולכן ההצפנה היא חלק מהיסודות: ‏<strong>WPA2</strong> עם AES-CCMP, ו-<strong>WPA3</strong> עם GCMP ו-SAE. הסתרת ה-SSID <strong>אינה אבטחה</strong>. הפירוט ב<a href="wireless-security.html">פרק 54, אבטחת אלחוט: WPA, ‏WPA2, ‏WPA3</a>.</p>
+<h2>איפה נופלים</h2>
+<ul><li><strong>ערוצים 1, 5, 10</strong>: חופפים. רק 1, 6, 11.</li><li><strong>802.11ac ב-2.4</strong>: לא קיים.</li><li><strong>BSSID מול SSID</strong>: כתובת מול שם.</li></ul>
+<h2>תרגיל</h2>
+<p>קומה עם שלושה APs. משתמשים מתלוננים על איטיות. בסריקה: AP1 בערוץ 1, ‏AP2 בערוץ 3, ‏AP3 בערוץ 6. מה הבעיה ומה התיקון?</p>
+<details class="sol"><summary>פתרון</summary><p>ערוץ 3 חופף גם את 1 וגם את 6, ולכן יש adjacent-channel interference. מעבירים את AP2 לערוץ 6 ואת AP3 ל-11, או כל סידור שבו כל שכן מקבל אחד מ-1, 6, 11. פתרון טוב עוד יותר: להעביר לקוחות ל-5 GHz.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>2.4: רחוק, איטי, 3 ערוצים. ‏5: קרוב, מהיר, הרבה ערוצים.</li><li>1, 6, 11.</li><li>SSID שם, BSSID ‏MAC.</li><li>ESS: אותו SSID, ערוצים שונים, חפיפה של 10% עד 15%.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/wireless-basics.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

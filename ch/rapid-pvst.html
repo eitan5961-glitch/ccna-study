@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Rapid PVST+‎: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="rapid-pvst">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>Rapid PVST+‎</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: 50 שניות זה נצח</h2>
+<p class="lead">STP הקלאסי מחכה לטיימרים. Rapid STP מחליף את ההמתנה במשא ומתן ישיר בין שכנים, ומתכנס בשנייה-שתיים ולעתים בפחות.</p>
+<table><thead><tr><th>גרסה</th><th>תקן</th><th>עצים</th></tr></thead><tbody><tr><td>STP</td><td>802.1D</td><td>אחד לכולם</td></tr><tr><td>PVST+‎</td><td>Cisco</td><td>אחד לכל VLAN</td></tr><tr><td><strong>RSTP</strong></td><td>802.1w</td><td>אחד לכולם</td></tr><tr><td><strong>Rapid PVST+‎</strong></td><td>Cisco</td><td>אחד לכל VLAN. <strong>זה מה שבבחינה</strong></td></tr><tr><td>MSTP</td><td>802.1s</td><td>קבוצות של VLANs לכל עץ</td></tr></tbody></table>
+<p>מה <strong>זהה</strong> ל-STP: איך בוחרים root bridge, ‏root port ו-designated port. כל מה שלמדת ב<a href="stp.html">פרק 21, STP: בחירת Root ותפקידי פורטים</a> תקף.</p>
+<h2>מה השתנה</h2>
+<h3>מצבים: שלושה במקום חמישה</h3>
+<table><thead><tr><th>STP</th><th>RSTP</th></tr></thead><tbody><tr><td>Disabled, Blocking, Listening</td><td><strong>Discarding</strong></td></tr><tr><td>Learning</td><td>Learning</td></tr><tr><td>Forwarding</td><td>Forwarding</td></tr></tbody></table>
+<h3>תפקידים: שני סוגי גיבוי</h3>
+<ul><li><strong>Alternate port</strong>: גיבוי ל-<strong>root port</strong>. מקבל BPDU עדיף ממתג <strong>אחר</strong>. אם ה-root port נופל, הוא עובר <strong>מיד</strong> ל-forwarding.</li><li><strong>Backup port</strong>: גיבוי ל-<strong>designated port</strong>. מקבל BPDU עדיף מ<strong>אותו מתג</strong>. קורה רק כששני פורטים של אותו מתג מחוברים לאותו hub, ולכן כמעט לא רואים אותו.</li></ul>
+<figure><svg viewBox="0 0 480 330" role="img" aria-label="SW1 הוא root. SW2 ו-SW3 מחוברים אליו. הפורט של SW3 לכיוון SW2 הוא alternate. ל-SW2 יש שני פורטים ל-hub, אחד designated ואחד backup."><defs><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol><symbol id="hub" viewBox="0 0 64 44"><rect x="2" y="10" width="60" height="26" rx="3" fill="#6b7f85"/><path d="M12 23h40m-7-5 7 5-7 5M19 18l-7 5 7 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol></defs><path class="wire" d="M240 45L100 165"/><path class="wire" d="M240 45L380 165"/><path class="wire off" d="M100 165L380 165"/><path class="wire" d="M100 165L100 285"/><use href="#sw" x="210" y="24" width="60" height="42"/><text x="240" y="18" text-anchor="middle" class="b">SW1, root</text><use href="#sw" x="70" y="144" width="60" height="42"/><text x="65" y="170" text-anchor="end" class="b">SW2</text><use href="#sw" x="350" y="144" width="60" height="42"/><text x="415" y="170" class="b">SW3</text><use href="#hub" x="70" y="264" width="60" height="42"/><text x="135" y="290" class="b">hub</text><text x="204" y="68" text-anchor="middle" class="if">D</text><text x="136" y="126" text-anchor="middle" class="if">R</text><text x="276" y="68" text-anchor="middle" class="if">D</text><text x="344" y="126" text-anchor="middle" class="if">R</text><text x="148" y="157" text-anchor="middle" class="if">D</text><text x="332" y="157" text-anchor="middle" class="if">A</text><text x="92" y="230" text-anchor="end" class="mid">D + B</text></svg></figure>
+<h3>עלויות</h3>
+<p>RSTP הגדיר טווח גדול יותר (<strong>long</strong>), כדי להבדיל בין קישורים מהירים:</p>
+<table><thead><tr><th>מהירות</th><th>short</th><th>long</th></tr></thead><tbody><tr><td>10 Mbps</td><td>100</td><td>2,000,000</td></tr><tr><td>100 Mbps</td><td>19</td><td>200,000</td></tr><tr><td>1 Gbps</td><td>4</td><td>20,000</td></tr><tr><td>10 Gbps</td><td>2</td><td>2,000</td></tr><tr><td>100 Gbps</td><td></td><td>200</td></tr><tr><td>1 Tbps</td><td></td><td>20</td></tr></tbody></table>
+<p>הרבה מתגי Cisco מציגים short גם ב-Rapid PVST+‎, עד שמגדירים <code>spanning-tree pathcost method long</code>. בבחינה, הסתכל על המספרים שבפלט.</p>
+<h3>BPDU</h3>
+<ul><li>ב-STP רק ה-root יוצר BPDUs, והאחרים מעבירים. ב-RSTP <strong>כל מתג</strong> שולח BPDU משלו כל 2 שניות.</li><li>שכן נחשב מת אחרי <strong>3 hello חסרים</strong> (6 שניות), ולא אחרי 20.</li><li>מתג RSTP שמחובר למתג STP ישן עובר <strong>בפורט הזה</strong> ל-STP רגיל.</li></ul>
+<h3>סוגי קישור</h3>
+<table><thead><tr><th>סוג</th><th>מתי</th><th>התנהגות</th></tr></thead><tbody><tr><td><strong>Edge</strong></td><td>מחשב</td><td>עולה מיד. זה בדיוק PortFast, וכך גם מפעילים אותו</td></tr><tr><td><strong>Point-to-point</strong></td><td>full duplex, בין מתגים</td><td>משא ומתן מהיר, proposal ו-agreement</td></tr><tr><td><strong>Shared</strong></td><td>half duplex, ‏hub</td><td>חוזר לטיימרים</td></tr></tbody></table>
+<p>הסוג נקבע לבד לפי ה-duplex. לכן <strong>duplex mismatch</strong> פוגע גם במהירות ההתכנסות. קביעה ידנית: <code>spanning-tree link-type point-to-point</code>.</p>
+<p>UplinkFast ו-BackboneFast, תוספות ישנות של Cisco, <strong>מובנות</strong> ב-RSTP ואין צורך להגדיר אותן.</p>
+<h2>הגדרה ואימות</h2>
+<pre class="cli">SW1(config)# <b>spanning-tree mode rapid-pvst</b>
+SW1(config)# <b>spanning-tree vlan 10 root primary</b>
+SW1(config)# <b>spanning-tree vlan 20 root secondary</b></pre>
+<pre class="cli">SW3# <b>show spanning-tree vlan 10</b>
+VLAN0010
+<mark>  Spanning tree enabled protocol rstp</mark>
+  Root ID    Priority    24586
+             Address     aaaa.aaaa.aaaa
+             Cost        4
+             Port        1 (GigabitEthernet0/1)
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Gi0/1               Root FWD 4         128.1    P2p
+Gi0/2               Altn BLK 4         128.2    P2p
+<mark>Gi0/3               Desg FWD 4         128.3    P2p Edge</mark>
+Gi0/4               Desg FWD 19        128.4    Shr</pre>
+<ul><li><code>protocol rstp</code> הוא Rapid PVST+‎. ‏<code>protocol ieee</code> הוא PVST+‎.</li><li><code>BLK</code> בפלט הוא discarding.</li><li><code>Edge</code> הוא PortFast. ‏<code>Shr</code> הוא shared, כלומר half duplex. כדאי לבדוק למה.</li></ul>
+<h3>חלוקת עומס בין VLANs</h3>
+<p>SW1 הוא root ב-VLAN 10 ו-SW2 ב-VLAN 20. כך כל VLAN משתמש בקישור אחר, ואף קישור לא עומד סתם. כדאי שה-root של VLAN יהיה גם ה-gateway הפעיל שלו, כמו ב<a href="fhrp.html">פרק 35, FHRP: ‏HSRP, ‏VRRP, ‏GLBP</a>.</p>
+<h2>איפה נופלים</h2>
+<ul><li><strong>alternate מול backup</strong>: ‏alternate מגבה root port. ‏backup מגבה designated.</li><li><strong>"ב-RSTP אין learning"</strong>: יש. אין listening ו-blocking.</li><li><strong>"צריך להפעיל UplinkFast"</strong>: מובנה.</li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>קח את המשולש מהפרק הקודם. העבר את כל המתגים ל-rapid-pvst, הפעל ping רצוף, ונתק את ה-root port של SW3.</p>
+<details class="sol"><summary>מה אמורים לראות</summary><pre class="copy">spanning-tree mode rapid-pvst</pre>
+<p>ה-alternate הופך ל-root port כמעט מיד, וה-ping מאבד חבילה אחת לכל היותר. חזור ל-<code>spanning-tree mode pvst</code> ונסה שוב: כ-30 שניות של ניתוק.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>discarding, learning, forwarding.</li><li>alternate: גיבוי ל-root port. ‏backup: גיבוי ל-designated.</li><li>כל מתג שולח BPDU. שכן מת אחרי 3 hello.</li><li><code>protocol rstp</code> בפלט הוא Rapid PVST+‎.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/rapid-pvst.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>VPN ו-IPsec: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="vpn-ipsec">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>VPN ו-IPsec</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: האינטרנט ציבורי</h2>
+<p class="lead">קו חכור בין סניפים הוא פרטי ויקר. האינטרנט זול, אבל כל נתב בדרך יכול לקרוא את החבילות. VPN יוצר מעל האינטרנט מנהרה מוצפנת, שנראית לסניפים כמו קו פרטי.</p>
+<h2>שני סוגים</h2>
+<table><thead><tr><th></th><th><strong>Site-to-site</strong></th><th><strong>Remote access</strong></th></tr></thead><tbody><tr><td>מחבר</td><td>רשת לרשת</td><td>מחשב אחד לרשת</td></tr><tr><td>המנהרה בין</td><td>שני נתבים או firewalls</td><td>מחשב ל-firewall</td></tr><tr><td>פרוטוקול נפוץ</td><td><strong>IPsec</strong></td><td><strong>TLS</strong> (או IPsec)</td></tr><tr><td>תוכנה במחשב</td><td>לא צריך. המשתמשים לא יודעים</td><td><strong>Cisco Secure Client</strong> (AnyConnect לשעבר)</td></tr><tr><td>משך</td><td>קבוע</td><td>לפי הצורך</td></tr></tbody></table>
+<figure><svg viewBox="0 0 480 300" role="img" aria-label="למעלה מנהרת site-to-site בין R1 ל-R2. למטה מחשב נייד עם remote access אל R1."><defs><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol><symbol id="cloud" viewBox="0 0 64 44"><path d="M16 38a12 12 0 0 1-1-24 17 17 0 0 1 32-3 13 13 0 0 1 3 27z" fill="#1f7488"/></symbol><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol></defs><path class="wire" d="M45 80L140 80"/><path class="wire hot" d="M140 80L250 80"/><path class="wire hot" d="M250 80L360 80"/><path class="wire" d="M360 80L440 80"/><path class="wire dash" d="M250 230L140 80"/><use href="#sw" x="15" y="59" width="60" height="42"/><text x="45" y="117" text-anchor="middle" class="b">LAN 1</text><use href="#rt" x="110" y="59" width="60" height="42"/><text x="140" y="117" text-anchor="middle" class="b">R1</text><use href="#cloud" x="220" y="59" width="60" height="42"/><text x="250" y="117" text-anchor="middle" class="b">Internet</text><use href="#rt" x="330" y="59" width="60" height="42"/><text x="360" y="117" text-anchor="middle" class="b">R2</text><use href="#sw" x="410" y="59" width="60" height="42"/><text x="440" y="117" text-anchor="middle" class="b">LAN 2</text><use href="#pc" x="220" y="209" width="60" height="42"/><text x="250" y="267" text-anchor="middle" class="b">Laptop, VPN client</text><rect x="165" y="22" width="171" height="26" rx="4" class="tg"/><text x="250" y="40" text-anchor="middle" class="tgt">IPsec site-to-site</text><text x="125" y="200" text-anchor="middle" class="mid">TLS remote access</text></svg></figure>
+<div class="note exam"><strong>לבחינה</strong><p>ב-site-to-site <strong>רק הנתבים</strong> מצפינים ומפענחים. התעבורה בתוך ה-LAN גלויה. ב-remote access <strong>המחשב עצמו</strong> מצפין.</p></div>
+<h2>איך IPsec עובד</h2>
+<p><strong>IPsec</strong> הוא אוסף פרוטוקולים בשכבה 3. הדרך של חבילה: 1. מחשב ב-LAN 1 שולח חבילה רגילה ל-LAN 2. 2. ‏R1 <strong>מצפין</strong> את כל החבילה עם <strong>session key</strong>. 3. ‏R1 <strong>עוטף</strong> אותה בכותרת IPsec ובכותרת IP חדשה: מקור R1, יעד R2. 4. באינטרנט רואים רק שיחה בין R1 ל-R2. 5. ‏R2 <strong>מפענח</strong> ומעביר את החבילה המקורית.</p>
+<figure class="bits" role="group" aria-label="חבילת IPsec ב-tunnel mode"><div><div class="r"><div style="flex:2 1 0"><b>New IP header</b><span>R1 to R2</span></div><div style="flex:1.3 1 0"><b>ESP header</b><span></span></div><div style="flex:2 1 0" class=hot><b>Original IP header</b><span>encrypted</span></div><div style="flex:2 1 0" class=hot><b>Data</b><span>encrypted</span></div><div style="flex:1.3 1 0"><b>ESP trailer</b><span></span></div></div></div></figure>
+<h3>מה IPsec מספק</h3>
+<table><thead><tr><th>שירות</th><th>איך</th></tr></thead><tbody><tr><td><strong>Confidentiality</strong></td><td>הצפנה סימטרית, <strong>AES</strong></td></tr><tr><td><strong>Integrity</strong></td><td>‏hash, ‏HMAC עם <strong>SHA</strong></td></tr><tr><td><strong>Authentication</strong></td><td>לוודא מי בצד השני: ‏<strong>PSK</strong> או תעודות</td></tr><tr><td><strong>Anti-replay</strong></td><td>מספר סידורי, כדי שלא ישלחו שוב חבילה שהוקלטה</td></tr></tbody></table>
+<h3>הפרוטוקולים</h3>
+<table><thead><tr><th>שם</th><th>תפקיד</th></tr></thead><tbody><tr><td><strong>ESP</strong> (פרוטוקול IP ‏50)</td><td>הצפנה, שלמות ואימות. <strong>זה מה שמשתמשים בו</strong></td></tr><tr><td><strong>AH</strong> (פרוטוקול IP ‏51)</td><td>שלמות ואימות, <strong>בלי הצפנה</strong></td></tr><tr><td><strong>IKE</strong> (UDP 500)</td><td>משא ומתן על המפתחות והפרמטרים</td></tr></tbody></table>
+<p><strong>Tunnel mode</strong> מצפין את כל החבילה, כולל כותרת ה-IP. <strong>Transport mode</strong> מצפין רק את התוכן, ומשמש בין שני מחשבים או יחד עם GRE.</p>
+<h2>שתי מגבלות ופתרונן</h2>
+<h3>IPsec לא מעביר broadcast ו-multicast</h3>
+<p>לכן OSPF לא עובד עליו. הפתרון הוא <strong>GRE over IPsec</strong>: ‏<strong>GRE</strong> עוטף כל סוג תעבורה אבל לא מצפין, ו-IPsec מצפין את GRE.</p>
+<h3>הרבה סניפים, הרבה מנהרות</h3>
+<p>full mesh של 10 סניפים הוא 45 מנהרות להגדיר. הפתרון של Cisco הוא <strong>DMVPN</strong>: מגדירים hub-and-spoke, והסניפים יוצרים ביניהם מנהרות ישירות <strong>לבד</strong> לפי הצורך.</p>
+<h2>Remote access עם TLS</h2>
+<p><strong>TLS</strong> הוא מה שמצפין גם HTTPS. עובר כמעט בכל רשת, כי TCP 443 פתוח. כל לקוח פותח מנהרה אל ה-<strong>firewall</strong> (למשל Cisco Secure Firewall).</p>
+<h2>איפה נופלים</h2>
+<ul><li><strong>GRE מצפין?</strong> לא. רק עוטף.</li><li><strong>AH מצפין?</strong> לא. רק ESP.</li><li><strong>VPN מאיץ את הרשת?</strong> לא. מוסיף כותרות ועבודה.</li><li><strong>MPLS VPN מוצפן?</strong> לא. הוא פרטי כי הספק מפריד, לא כי הוא מצפין.</li></ul>
+<h2>תרגיל</h2>
+<p>שלושה מקרים. (א) עובד בבית קפה צריך את שרת הקבצים. (ב) שני סניפים קבועים, 80 עובדים בכל אחד. (ג) שני סניפים שמריצים ביניהם OSPF מעל האינטרנט.</p>
+<details class="sol"><summary>פתרון</summary><p>(א) remote access, ‏TLS, עם Cisco Secure Client. (ב) site-to-site, ‏IPsec בין הנתבים. (ג) GRE over IPsec, כי ל-OSPF צריך multicast.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>site-to-site: ‏IPsec בין נתבים. ‏remote access: ‏TLS מהמחשב.</li><li>ESP מצפין, AH לא.</li><li>GRE ל-multicast, ‏IPsec להצפנה.</li><li>PSK או תעודות לאימות הצד השני.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/vpn-ipsec.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

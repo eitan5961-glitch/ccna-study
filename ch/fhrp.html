@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>FHRP: ‏HSRP, ‏VRRP, ‏GLBP: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="fhrp">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>FHRP: ‏HSRP, ‏VRRP, ‏GLBP</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: למחשב יש gateway אחד</h2>
+<p class="lead">שמת שני נתבים ליתירות. אבל בכל מחשב מוגדר gateway אחד. הנתב הזה נפל, והנתב השני עומד לידו, תקין לגמרי, ואף אחד לא פונה אליו.</p>
+<p><strong>FHRP</strong> (First Hop Redundancy Protocol) נותן לשני נתבים או יותר <strong>כתובת וירטואלית משותפת</strong>. המחשבים פונים אליה, ולא יודעים מי עונה.</p>
+<figure><svg viewBox="0 0 480 350" role="img" aria-label="PC מחובר למתג, המתג לשני נתבים. לשניהם כתובת וירטואלית משותפת 10.0.0.1. R1 פעיל, R2 ממתין."><defs><symbol id="cloud" viewBox="0 0 64 44"><path d="M16 38a12 12 0 0 1-1-24 17 17 0 0 1 32-3 13 13 0 0 1 3 27z" fill="#1f7488"/></symbol><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol></defs><path class="wire" d="M240 45L140 140"/><path class="wire" d="M240 45L340 140"/><path class="wire hot" d="M140 140L240 240"/><path class="wire dash" d="M340 140L240 240"/><path class="wire" d="M240 240L240 320"/><use href="#cloud" x="210" y="24" width="60" height="42"/><text x="240" y="82" text-anchor="middle" class="b">Internet</text><use href="#rt" x="110" y="119" width="60" height="42"/><text x="105" y="137" text-anchor="end" class="b">R1</text><text x="105" y="154" text-anchor="end" class="if">Active, .2</text><use href="#rt" x="310" y="119" width="60" height="42"/><text x="375" y="137" class="b">R2</text><text x="375" y="154" class="if">Standby, .3</text><use href="#sw" x="210" y="219" width="60" height="42"/><text x="275" y="245" class="b">SW1</text><use href="#pc" x="210" y="299" width="60" height="42"/><text x="275" y="325" class="b">gateway 10.0.0.1</text><rect x="180" y="127" width="119" height="26" rx="4" class="tg"/><text x="240" y="145" text-anchor="middle" class="tgt">VIP 10.0.0.1</text></svg></figure>
+<h2>איך זה עובד</h2>
+<ol><li>הנתבים מחליפים Hello ב-multicast, ובוחרים אחד <strong>פעיל</strong>.</li><li>PC שולח ARP על ה-gateway, ‏<code>10.0.0.1</code>.</li><li>רק ה<strong>פעיל</strong> עונה, עם <strong>MAC וירטואלי</strong>.</li><li>הפעיל נפל, וה-Hello מפסיק. הממתין מקבל את התפקיד.</li><li>הממתין שולח <strong>Gratuitous ARP</strong>: תשובת ARP שאיש לא ביקש, ב-broadcast. כך המתגים לומדים שה-MAC הווירטואלי עבר לפורט אחר.</li></ol>
+<p>ה-IP וה-MAC לא השתנו. <strong>ל-PC אין צורך לעדכן כלום</strong>, וה-ARP table שלו עדיין נכון.</p>
+<h2>שלושת הפרוטוקולים</h2>
+<table><thead><tr><th></th><th>HSRP</th><th>VRRP</th><th>GLBP</th></tr></thead><tbody><tr><td>מי</td><td>Cisco</td><td><strong>תקן פתוח</strong></td><td>Cisco</td></tr><tr><td>תפקידים</td><td><strong>Active / Standby</strong></td><td><strong>Master / Backup</strong></td><td><strong>AVG / AVF</strong></td></tr><tr><td>Multicast</td><td>v1 ‏<code>224.0.0.2</code>, ‏v2 ‏<code>224.0.0.102</code></td><td><code>224.0.0.18</code></td><td><code>224.0.0.102</code></td></tr><tr><td>MAC וירטואלי</td><td>v1 ‏<code>0000.0c07.acXX</code>, ‏v2 ‏<code>0000.0c9f.fXXX</code></td><td><code>0000.5e00.01XX</code></td><td><code>0007.b400.XXYY</code></td></tr><tr><td>חלוקת עומס</td><td>לכל VLAN</td><td>לכל VLAN</td><td><strong>בתוך אותה רשת</strong></td></tr><tr><td>Preempt כברירת מחדל</td><td><strong>לא</strong></td><td><strong>כן</strong></td><td>לא (ל-AVG)</td></tr></tbody></table>
+<p>ה-X הם <strong>מספר הקבוצה ב-hex</strong>. ב-HSRP v1 קבוצה 10 היא <code>0000.0c07.ac0a</code>. ב-GLBP, ‏XX הוא הקבוצה ו-YY הוא מספר ה-AVF.</p>
+<p><strong>HSRP v2</strong> מוסיף IPv6 ויותר קבוצות: ‏0 עד 4095 במקום 0 עד 255. ‏v1 ו-v2 לא מדברים זה עם זה.</p>
+<p><strong>GLBP</strong>: ‏AVG אחד (Active Virtual Gateway) עונה לכל ARP, אבל כל פעם עם MAC של נתב אחר. עד ארבעה AVF (Active Virtual Forwarders) מעבירים תעבורה יחד.</p>
+<h2>HSRP: בחירה ו-preemption</h2>
+<ol><li>ה-<strong>priority הגבוהה</strong>. ברירת מחדל <strong>100</strong>, טווח 0 עד 255.</li><li>בתיקו, כתובת ה-IP הגבוהה.</li></ol>
+<p><strong>בלי preempt</strong>, נתב שחזר לפעולה לא לוקח את התפקיד בחזרה, גם אם ה-priority שלו גבוהה. עם <code>standby 1 preempt</code>, כן.</p>
+<p>טיימרים: ‏Hello ‏<strong>3</strong> שניות, Hold ‏<strong>10</strong> שניות.</p>
+<h2>הגדרה (הרחבה)</h2>
+<p>הבחינה דורשת <strong>לתאר</strong>, לא להגדיר. ההגדרה עוזרת להבין:</p>
+<pre class="cli">R1(config)# <b>interface g0/0</b>
+R1(config-if)# <b>ip address 10.0.0.2 255.255.255.0</b>
+R1(config-if)# <b>standby version 2</b>
+R1(config-if)# <b>standby 1 ip 10.0.0.1</b>
+R1(config-if)# <b>standby 1 priority 200</b>
+R1(config-if)# <b>standby 1 preempt</b></pre>
+<p>ב-R2 אותה קבוצה ואותה כתובת וירטואלית, בלי priority. הגרסה ומספר הקבוצה חייבים להתאים.</p>
+<pre class="cli">R1# <b>show standby</b>
+GigabitEthernet0/0 - Group 1 (version 2)
+<mark>  State is Active</mark>
+<mark>  Virtual IP address is 10.0.0.1</mark>
+  Active virtual MAC address is 0000.0c9f.f001
+  Hello time 3 sec, hold time 10 sec
+  Preemption enabled
+  Active router is local
+  Standby router is 10.0.0.3, priority 100 (expires in 9.112 sec)
+  Priority 200 (configured 200)</pre>
+<h3>חלוקת עומס בין VLANs</h3>
+<p>R1 פעיל ל-VLAN 10 ו-R2 ל-VLAN 20. כדאי שיתאים ל-root של STP באותו VLAN, אחרת התעבורה עושה סיבוב מיותר.</p>
+<h2>איפה נופלים</h2>
+<ul><li><strong>ה-gateway במחשב הוא הכתובת הווירטואלית</strong>, לא של R1.</li><li><strong>master/backup</strong> הם VRRP. ‏<strong>active/standby</strong> הם HSRP.</li><li><strong>GLBP</strong> היחיד שמחלק עומס בתוך אותה רשת.</li><li><strong>"הנתב הראשי חזר, אז הוא שוב פעיל"</strong>: רק עם preempt.</li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>שני נתבים, מתג ומחשב. הגדר HSRP כך ש-R1 פעיל. הפעל ping רצוף, כבה את R1 וספור כמה חבילות אבדו. הדלק אותו שוב, פעם עם preempt ופעם בלי.</p>
+<details class="sol"><summary>פתרון</summary><p>R1:</p>
+<pre class="copy">interface g0/0
+standby version 2
+standby 1 ip 10.0.0.1
+standby 1 priority 200
+standby 1 preempt</pre>
+<p>R2:</p>
+<pre class="copy">interface g0/0
+standby version 2
+standby 1 ip 10.0.0.1</pre>
+<p>במחשב, ה-gateway הוא <code>10.0.0.1</code>. בכיבוי הולכות לאיבוד כמה חבילות, עד שה-hold של 10 שניות נגמר. בלי preempt, ‏R2 נשאר Active גם אחרי ש-R1 חזר.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>HSRP: ‏Cisco, ‏active/standby. ‏VRRP: פתוח, master/backup. ‏GLBP: ‏Cisco, ‏AVG/AVF.</li><li>MAC: ‏<code>0000.0c07.ac</code>, ‏<code>0000.0c9f.f</code>, ‏<code>0000.5e00.01</code>, ‏<code>0007.b400</code>.</li><li>priority ‏100, הגבוהה מנצחת.</li><li>Gratuitous ARP מעדכן את המתגים.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/fhrp.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

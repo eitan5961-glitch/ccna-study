@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>VLAN ופורט Access: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="vlan">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>VLAN ופורט Access</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: כולם שומעים את כולם</h2>
+<p class="lead">מתג אחד הוא broadcast domain אחד. הנהלת חשבונות, אורחים ומצלמות מקבלים את ה-broadcast זה של זה, ויכולים לפנות זה לזה בלי שום מסנן. VLAN מחלק מתג פיזי אחד לכמה מתגים לוגיים.</p>
+<p><strong>LAN</strong> הוא broadcast domain אחד: כל מי שמקבל frame אל <code>FFFF.FFFF.FFFF</code>. <strong>VLAN</strong> הוא LAN וירטואלי שמוגדר <strong>לפי פורט</strong> במתג.</p>
+<p>מה מרוויחים:</p>
+<ul><li><strong>אבטחה</strong>: תעבורה בין VLANs חייבת לעבור נתב, ושם אפשר לסנן.</li><li><strong>ביצועים</strong>: פחות broadcast לכל מחשב.</li><li><strong>גמישות</strong>: המחלקה לא תלויה בקומה. מחליפים VLAN בפקודה, לא בכבל.</li></ul>
+<figure><svg viewBox="0 0 480 300" role="img" aria-label="מתג אחד עם שלושה VLANs. לכל VLAN שני מחשבים ורשת משלו."><defs><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol></defs><rect class="zone" x="324" y="170" width="148" height="115" rx="8"/><text x="334" y="190" class="if"></text><rect class="zone" x="166" y="170" width="148" height="115" rx="8"/><text x="176" y="190" class="if"></text><rect class="zone" x="8" y="170" width="148" height="115" rx="8"/><text x="18" y="190" class="if"></text><path class="wire" d="M240 45L45 210"/><path class="wire" d="M240 45L118 210"/><path class="wire" d="M240 45L203 210"/><path class="wire" d="M240 45L276 210"/><path class="wire" d="M240 45L362 210"/><path class="wire" d="M240 45L435 210"/><use href="#sw" x="210" y="24" width="60" height="42"/><text x="275" y="50" class="b">SW1</text><use href="#pc" x="15" y="189" width="60" height="42"/><text x="45" y="247" text-anchor="middle" class="b">PC1</text><use href="#pc" x="88" y="189" width="60" height="42"/><text x="118" y="247" text-anchor="middle" class="b">PC2</text><use href="#pc" x="173" y="189" width="60" height="42"/><text x="203" y="247" text-anchor="middle" class="b">PC3</text><use href="#pc" x="246" y="189" width="60" height="42"/><text x="276" y="247" text-anchor="middle" class="b">PC4</text><use href="#pc" x="332" y="189" width="60" height="42"/><text x="362" y="247" text-anchor="middle" class="b">PC5</text><use href="#pc" x="405" y="189" width="60" height="42"/><text x="435" y="247" text-anchor="middle" class="b">PC6</text><text x="82" y="276" text-anchor="middle" class="mid">VLAN 10</text><text x="240" y="276" text-anchor="middle" class="mid">VLAN 20</text><text x="398" y="276" text-anchor="middle" class="mid">VLAN 30</text></svg><figcaption>אין דרך לעבור מ-VLAN 10 ל-VLAN 20 בלי נתב, למרות שהם על אותו מתג.</figcaption></figure>
+<p>כלל התכנון: <strong>VLAN אחד = רשת IP אחת</strong>. VLAN 10 הוא <code>10.0.0.0/26</code>, ‏VLAN 20 הוא <code>10.0.0.64/26</code>. ה-VLAN הוא הפרדה בשכבה 2, והרשת היא ההפרדה בשכבה 3, ושתיהן הולכות יחד.</p>
+<p>המתג לא מעביר שום frame בין VLANs, גם לא unicast. ה-MAC table נשמרת לכל VLAN בנפרד.</p>
+<h2>טווחים ו-VLANs מובנים</h2>
+<table><thead><tr><th>VLAN</th><th>מה זה</th></tr></thead><tbody><tr><td>1</td><td>ברירת המחדל. כל הפורטים נמצאים בו. אי אפשר למחוק</td></tr><tr><td>2 עד 1001</td><td>הטווח הרגיל</td></tr><tr><td>1002 עד 1005</td><td>שמורים ל-FDDI ו-Token Ring. אי אפשר למחוק</td></tr><tr><td>1006 עד 4094</td><td>הטווח המורחב</td></tr></tbody></table>
+<p>ה-VLAN ID הוא 12 סיביות, 4096 ערכים. ‏0 ו-4095 שמורים.</p>
+<h2>פורט access</h2>
+<p><strong>Access port</strong> שייך ל-VLAN אחד ומתחבר למחשב, מדפסת או שרת. המחשב לא יודע על ה-VLAN בכלל: ה-frame שהוא מקבל הוא רגיל, <strong>untagged</strong>. פורט שנושא כמה VLANs הוא trunk, והוא ב<a href="trunk.html">פרק 18, Trunk, ‏802.1Q ו-Native VLAN</a>.</p>
+<pre class="cli">SW1(config)# <b>vlan 10</b>
+SW1(config-vlan)# <b>name ENGINEERING</b>
+SW1(config-vlan)# <b>vlan 20</b>
+SW1(config-vlan)# <b>name HR</b>
+SW1(config-vlan)# <b>exit</b>
+SW1(config)# <b>interface range g0/1 - 3</b>
+SW1(config-if-range)# <b>switchport mode access</b>
+SW1(config-if-range)# <b>switchport access vlan 10</b></pre>
+<ul><li><code>switchport mode access</code> קובעת שהפורט תמיד access. בלי הפקודה, הפורט עלול לנהל משא ומתן ולהפוך ל-trunk.</li><li>אם ה-VLAN לא קיים, הקצאת הפורט <strong>יוצרת אותו לבד</strong>: <code>% Access VLAN does not exist. Creating vlan 30</code>.</li></ul>
+<h2>אימות</h2>
+<pre class="cli">SW1# <b>show vlan brief</b>
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi1/2, Gi1/3
+<mark>10   ENGINEERING                      active    Gi0/1, Gi0/2, Gi0/3</mark>
+20   HR                               active    Gi1/0, Gi1/1
+1002 fddi-default                     act/unsup
+1003 token-ring-default               act/unsup
+1004 fddinet-default                  act/unsup
+1005 trnet-default                    act/unsup</pre>
+<p><strong>פורטים של trunk לא מופיעים כאן.</strong> אם פורט חסר ברשימה, בדוק <code>show interfaces trunk</code>.</p>
+<pre class="cli">SW1# <b>show interfaces g0/1 switchport</b>
+Name: Gi0/1
+Switchport: Enabled
+<mark>Administrative Mode: static access</mark>
+<mark>Operational Mode: static access</mark>
+Access Mode VLAN: 10 (ENGINEERING)
+Voice VLAN: none</pre>
+<p>ה-VLANs נשמרים בקובץ <code>vlan.dat</code> ב-flash, <strong>לא</strong> ב-running-config (במצב VTP server או client). לכן <code>write erase</code> לבדה לא מוחקת אותם. צריך גם <code>delete flash:vlan.dat</code>.</p>
+<h2>Voice VLAN</h2>
+<p>לטלפון IP יש מתג קטן בפנים: פורט אחד למתג, פורט אחד למחשב. כך שניהם משתמשים בכבל אחד. רוצים שהקול יהיה ב-VLAN נפרד, כדי לתת לו עדיפות.</p>
+<figure><svg viewBox="0 0 480 140" role="img" aria-label="מחשב מחובר לטלפון, והטלפון למתג בכבל אחד. הנתונים ב-VLAN 10 בלי תג, והקול ב-VLAN 11 עם תג."><defs><symbol id="ph" viewBox="0 0 64 44"><rect x="14" y="6" width="36" height="34" rx="4" fill="#0a3a45"/><rect x="28" y="11" width="17" height="10" fill="#94d3ec"/><path d="M20 11v24" stroke="#94d3ec" stroke-width="5" stroke-linecap="round"/><path d="M30 27h13M30 33h13" stroke="#fff" stroke-width="2.5" stroke-dasharray="3 2"/></symbol></defs><path class="wire" d="M70 60L240 60"/><path class="wire" d="M240 60L410 60"/><use href="#pc" x="40" y="39" width="60" height="42"/><text x="70" y="97" text-anchor="middle" class="b">PC</text><text x="70" y="114" text-anchor="middle" class="if">untagged</text><use href="#ph" x="210" y="39" width="60" height="42"/><text x="240" y="97" text-anchor="middle" class="b">IP phone</text><text x="240" y="114" text-anchor="middle" class="if">tagged, VLAN 11</text><use href="#sw" x="380" y="39" width="60" height="42"/><text x="410" y="97" text-anchor="middle" class="b">SW1</text><text x="410" y="114" text-anchor="middle" class="if">g0/1</text><text x="325" y="80" text-anchor="middle" class="mid">one cable</text></svg></figure>
+<pre class="cli">SW1(config)# <b>interface g0/1</b>
+SW1(config-if)# <b>switchport mode access</b>
+SW1(config-if)# <b>switchport access vlan 10</b>
+SW1(config-if)# <b>switchport voice vlan 11</b></pre>
+<p>המתג אומר לטלפון ב-<strong>CDP</strong> (או LLDP) באיזה VLAN לתייג. הפורט נושא שני VLANs, אבל הוא עדיין נחשב <strong>access port</strong> ולא trunk.</p>
+<div class="note exam"><strong>לבחינה</strong><p>פורט access נושא VLAN נתונים אחד, ובנוסף אפשר voice VLAN אחד. תעבורת המחשב לא מתויגת, ותעבורת הקול מתויגת ב-802.1Q.</p></div>
+<h2>תקלות</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה</th><th>תיקון</th></tr></thead><tbody><tr><td>שני מחשבים באותה רשת IP לא מתקשרים</td><td>פורטים ב-VLANs שונים</td><td><code>show vlan brief</code>, ולתקן</td></tr><tr><td>הפורט ירוק ואין תקשורת</td><td>ה-VLAN נמחק. הפורטים שלו לא חוזרים ל-1 לבד</td><td>ליצור מחדש את ה-VLAN</td></tr><tr><td>ה-VLAN במצב <code>act/lshut</code></td><td>הופעל <code>shutdown</code> ב-VLAN</td><td><code>no shutdown</code> תחת ה-VLAN</td></tr></tbody></table>
+<div class="note trap"><strong>מלכודת</strong><p>מחקת VLAN 10 עם <code>no vlan 10</code>. הפורטים שלו <strong>לא</strong> עוברים ל-VLAN 1. הם נשארים משויכים ל-VLAN שלא קיים, לא מופיעים ב-<code>show vlan brief</code>, ולא מעבירים תעבורה.</p></div>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>מתג אחד ושישה מחשבים. צור <code>VLAN 10 ENGINEERING</code>, ‏<code>VLAN 20 HR</code>, ‏<code>VLAN 30 SALES</code>, שני פורטים לכל אחד. ודא שיש ping בתוך VLAN ואין בין VLANs. ב-Simulation, שלח broadcast ממחשב ב-VLAN 10.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">vlan 10
+name ENGINEERING
+vlan 20
+name HR
+vlan 30
+name SALES
+exit
+interface range f0/1 - 2
+switchport mode access
+switchport access vlan 10
+interface range f0/3 - 4
+switchport mode access
+switchport access vlan 20
+interface range f0/5 - 6
+switchport mode access
+switchport access vlan 30
+end
+show vlan brief</pre>
+<p>ה-broadcast מגיע רק למחשב השני ב-VLAN 10.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>VLAN הוא broadcast domain, ורשת IP אחת.</li><li>1 ו-1002 עד 1005 קיימים תמיד.</li><li><code>switchport voice vlan</code>: עדיין access port.</li><li>מחיקת VLAN משאירה פורטים מושבתים.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/vlan.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

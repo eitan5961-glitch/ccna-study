@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>SSH: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="ssh">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>SSH</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: Telnet שולח את הסיסמה כמו שהיא</h2>
+<p class="lead">מי שלוכד תעבורה ברשת קורא סיסמת Telnet אות אחר אות. SSH נותן בדיוק אותה גישה, מוצפנת. זו אחת ההגדרות שהבחינה מבקשת לבצע בפועל.</p>
+<table><thead><tr><th></th><th>Telnet</th><th>SSH</th></tr></thead><tbody><tr><td>פורט</td><td>TCP <strong>23</strong></td><td>TCP <strong>22</strong></td></tr><tr><td>הצפנה</td><td>אין</td><td>יש</td></tr><tr><td>זיהוי</td><td>סיסמת קו או משתמש</td><td><strong>משתמש</strong> תמיד</td></tr></tbody></table>
+<p><strong>גרסה 2</strong> היא התקן. גרסה 1 חלשה. כשכתוב <code>version 1.99</code>, ההתקן תומך בשתיהן.</p>
+<h2>ההגדרה, צעד אחר צעד</h2>
+<pre class="cli">SW1(config)# <b>hostname SW1</b>
+SW1(config)# <b>ip domain name lab.local</b>
+SW1(config)# <b>crypto key generate rsa general-keys modulus 2048</b>
+%SSH-5-ENABLED: SSH 1.99 has been enabled
+SW1(config)# <b>ip ssh version 2</b>
+SW1(config)# <b>username admin secret Str0ng-Pass</b>
+SW1(config)# <b>enable secret An0ther-Pass</b>
+SW1(config)# <b>line vty 0 15</b>
+SW1(config-line)# <b>login local</b>
+SW1(config-line)# <b>transport input ssh</b>
+SW1(config-line)# <b>exec-timeout 5 0</b></pre>
+<table><thead><tr><th>צעד</th><th>למה הוא חייב להיות</th></tr></thead><tbody><tr><td><strong>hostname</strong></td><td>שם המפתח הוא hostname ועוד domain. ‏IOS מסרבת עם שם ברירת המחדל <code>Router</code> או <code>Switch</code></td></tr><tr><td><strong>ip domain name</strong></td><td>אותה סיבה</td></tr><tr><td><strong>crypto key</strong></td><td>מפתח RSA. ‏<strong>יצירת המפתח היא שמפעילה את SSH</strong></td></tr><tr><td><strong>ip ssh version 2</strong></td><td>דורש מפתח של <strong>768 סיביות לפחות</strong>. נהוג 2048</td></tr><tr><td><strong>username</strong></td><td>SSH דורש משתמש</td></tr><tr><td><strong>login local</strong></td><td>לבדוק מול המשתמשים המקומיים</td></tr><tr><td><strong>transport input ssh</strong></td><td>לחסום Telnet</td></tr></tbody></table>
+<p><code>enable secret</code> לא נדרשת ל-SSH עצמו, אבל בלעדיה אי אפשר לעבור ל-privileged EXEC בחיבור מרחוק.</p>
+<div class="note trap"><strong>מלכודת</strong><p><code>login</code> במקום <code>login local</code>: ‏SSH לא עובד עם סיסמת קו בלבד.</p></div>
+<h3>מתג צריך גם כתובת</h3>
+<pre class="cli">SW1(config)# <b>interface vlan 99</b>
+SW1(config-if)# <b>ip address 192.168.99.11 255.255.255.0</b>
+SW1(config-if)# <b>no shutdown</b>
+SW1(config)# <b>ip default-gateway 192.168.99.1</b></pre>
+<h3>להגביל מי מתחבר</h3>
+<pre class="cli">SW1(config)# <b>access-list 5 permit 192.168.10.0 0.0.0.255</b>
+SW1(config)# <b>line vty 0 15</b>
+SW1(config-line)# <b>access-class 5 in</b></pre>
+<p>על קווי VTY משתמשים ב-<strong>access-class</strong>, על ממשק ב-<code>ip access-group</code>. עוד על כך ב<a href="acl-standard.html">פרק 49, ACL סטנדרטי</a>.</p>
+<h2>התחברות</h2>
+<pre class="cli">R1# <b>ssh -l admin 192.168.99.11</b>
+C:\&gt; <b>ssh -l admin 192.168.99.11</b>
+$ <b>ssh admin@192.168.99.11</b></pre>
+<h2>אימות</h2>
+<pre class="cli">SW1# <b>show ip ssh</b>
+<mark>SSH Enabled - version 2.0</mark>
+Authentication timeout: 120 secs; Authentication retries: 3
+SW1# <b>show ssh</b>
+Connection Version Mode Encryption  Hmac         State            Username
+1          2.0     IN   aes256-cbc  hmac-sha1    Session started  admin
+SW1# <b>show users</b>
+SW1# <b>show version</b></pre>
+<p>הראשונה: האם SSH פעיל. השנייה: מי מחובר עכשיו. ב-<code>show version</code> שם הקובץ צריך לכלול <strong>k9</strong>, כלומר תמיכה בהצפנה.</p>
+<p>ביטול SSH: ‏<code>crypto key zeroize rsa</code>.</p>
+<h2>תקלות</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה</th></tr></thead><tbody><tr><td><code>% Please define a hostname other than Router.</code></td><td>חסר hostname</td></tr><tr><td><code>% Please define a domain-name first.</code></td><td>חסר domain</td></tr><tr><td><code>Please create RSA keys to enable SSH</code></td><td>לא נוצר מפתח</td></tr><tr><td><code>Connection refused</code></td><td><code>transport input</code> לא כוללת ssh, או access-class</td></tr><tr><td>נכנס, ו-<code>enable</code> עונה <code>% No password set</code></td><td>חסרה <code>enable secret</code></td></tr><tr><td>אין תגובה בכלל</td><td>ניתוב, או חסר <code>ip default-gateway</code></td></tr></tbody></table>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>הגדר SSH במתג, כך שרק ‏<code>192.168.10.0/24</code> תוכל להתחבר, ו-Telnet חסום. בדוק משני מחשבים ברשתות שונות.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">hostname SW1
+ip domain-name lab.local
+crypto key generate rsa</pre>
+<p>כשנשאל על האורך, הקלד <code>2048</code>. ‏Packet Tracer לא מקבל את האורך באותה שורה בכל הגרסאות.</p>
+<pre class="copy">ip ssh version 2
+username admin secret ccna
+enable secret ccna
+access-list 5 permit 192.168.10.0 0.0.0.255
+line vty 0 15
+login local
+transport input ssh
+access-class 5 in</pre>
+<p>מהמחשב: <code>ssh -l admin 192.168.99.11</code>. מהרשת השנייה החיבור נדחה.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>hostname, ‏domain, ‏crypto key, ‏username, ‏login local, ‏transport input ssh.</li><li>מפתח 768 ומעלה ל-v2.</li><li>TCP 22.</li><li>access-class ב-VTY.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/ssh.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

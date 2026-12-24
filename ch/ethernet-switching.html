@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>מיתוג Ethernet וטבלת MAC: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="ethernet-switching">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>מיתוג Ethernet וטבלת MAC</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: לשלוח רק למי שצריך</h2>
+<p class="lead">רכזת שולחת כל frame לכולם. מתג לומד מי נמצא איפה, ושולח רק לפורט הנכון. כל הפרק הזה הוא התשובה לשאלה איך הוא לומד.</p>
+<figure><svg viewBox="0 0 480 300" role="img" aria-label="ארבעה מחשבים על שני מתגים. PC1 ו-PC2 על SW1, PC3 ו-PC4 על SW2, והמתגים מחוברים ביניהם."><defs><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol></defs><path class="wire" d="M130 140L78 40"/><path class="wire" d="M130 140L60 240"/><path class="wire" d="M130 140L350 140"/><path class="wire" d="M350 140L402 40"/><path class="wire" d="M350 140L420 240"/><use href="#sw" x="100" y="119" width="60" height="42"/><text x="95" y="145" text-anchor="end" class="b">SW1</text><use href="#sw" x="320" y="119" width="60" height="42"/><text x="385" y="145" class="b">SW2</text><use href="#pc" x="48" y="19" width="60" height="42"/><text x="43" y="45" text-anchor="end" class="b">PC1</text><use href="#pc" x="30" y="219" width="60" height="42"/><text x="60" y="277" text-anchor="middle" class="b">PC2</text><text x="60" y="294" text-anchor="middle" class="if">.2 / BBBB</text><use href="#pc" x="372" y="19" width="60" height="42"/><text x="437" y="45" class="b">PC3</text><use href="#pc" x="390" y="219" width="60" height="42"/><text x="420" y="277" text-anchor="middle" class="b">PC4</text><text x="420" y="294" text-anchor="middle" class="if">.4 / DDDD</text><text x="121" y="113" class="if">F0/1</text><text x="117" y="174" class="if">F0/2</text><text x="178" y="132" text-anchor="middle" class="if">F0/3</text><text x="302" y="132" text-anchor="middle" class="if">F0/3</text><text x="375" y="113" class="if">F0/1</text><text x="379" y="174" class="if">F0/2</text><text x="168" y="25" text-anchor="middle" class="mid">.1 / AAAA</text><text x="318" y="25" text-anchor="middle" class="mid">.3 / CCCC</text></svg><figcaption>הרשת של הפרק. כל הכתובות ב-192.168.1.0/24, וה-MAC מקוצר לארבעת התווים האחרונים.</figcaption></figure>
+<h2>ה-Ethernet frame</h2>
+<figure class="bits" role="group" aria-label="מבנה Ethernet frame"><div><div class="r"><div style="flex:1.2 1 0"><b>Preamble</b><span>7 bytes</span></div><div style="flex:.6 1 0"><b>SFD</b><span>1</span></div><div style="flex:1.1 1 0" class=hot><b>Destination</b><span>6</span></div><div style="flex:1 1 0" class=hot><b>Source</b><span>6</span></div><div style="flex:.7 1 0" class=hot><b>Type</b><span>2</span></div><div style="flex:1.8 1 0"><b>Payload</b><span>46-1500</span></div><div style="flex:.7 1 0" class=hot><b>FCS</b><span>4</span></div></div></div></figure>
+<table><thead><tr><th>שדה</th><th>גודל</th><th>תפקיד</th></tr></thead><tbody><tr><td>Preamble</td><td>7</td><td>סנכרון שעונים, 10101010 שבע פעמים</td></tr><tr><td>SFD</td><td>1</td><td>סימון תחילת ה-frame, ‏10101011</td></tr><tr><td>Destination</td><td>6</td><td>MAC היעד. ראשון, כדי שהמתג יוכל להחליט מהר</td></tr><tr><td>Source</td><td>6</td><td>MAC המקור</td></tr><tr><td>Type / Length</td><td>2</td><td>ערך 1536 ומעלה הוא סוג: <code>0x0800</code> IPv4, ‏<code>0x86DD</code> IPv6, ‏<code>0x0806</code> ARP. ערך עד 1500 הוא אורך</td></tr><tr><td>FCS</td><td>4</td><td>בדיקת CRC. לא תואם? ה-frame נזרק</td></tr></tbody></table>
+<p>ה-header וה-trailer הם <strong>18 בתים</strong> (14 ועוד 4), בלי Preamble ו-SFD. גודל frame מינימלי הוא <strong>64 בתים</strong>, ולכן ה-payload המינימלי הוא 46. אם המידע קצר יותר, מוסיפים <strong>padding</strong> של אפסים.</p>
+<h2>כתובת MAC</h2>
+<ul><li>48 סיביות, 12 ספרות הקסדצימליות, למשל <code>0C1A.6F00.AAAA</code>.</li><li>נצרבת בייצור, ולכן נקראת גם <strong>BIA</strong> (burned-in address).</li><li>24 הסיביות הראשונות הן <strong>OUI</strong> ומזהות את היצרן. 24 האחרונות ייחודיות להתקן.</li><li><code>FFFF.FFFF.FFFF</code> היא כתובת <strong>broadcast</strong>.</li></ul>
+<h2>איך מתג לומד ומעביר</h2>
+<p>שתי פעולות על כל frame שמגיע: 1. <strong>לימוד, לפי כתובת המקור.</strong> המתג רושם: ה-MAC הזה נמצא מאחורי הפורט הזה, ב-VLAN הזה. 2. <strong>העברה, לפי כתובת היעד.</strong></p>
+<table><thead><tr><th>היעד</th><th>שם</th><th>פעולה</th></tr></thead><tbody><tr><td>מופיע בטבלה</td><td>known unicast</td><td><strong>forward</strong>: רק לפורט שלו</td></tr><tr><td>לא מופיע</td><td>unknown unicast</td><td><strong>flood</strong>: לכל הפורטים חוץ מזה שממנו הגיע</td></tr><tr><td><code>FFFF.FFFF.FFFF</code></td><td>broadcast</td><td><strong>flood</strong></td></tr><tr><td>מופיע, באותו פורט שממנו הגיע</td><td></td><td><strong>filter</strong>: ה-frame נזרק</td></tr></tbody></table>
+<div class="note exam"><strong>לבחינה</strong><p>המתג לומד מכתובת ה<strong>מקור</strong> ומעביר לפי כתובת ה<strong>יעד</strong>. flooding הוא רק בתוך אותו VLAN, ולעולם לא חוזר לפורט שממנו ה-frame הגיע.</p></div>
+<p>רשומה שנלמדה כך היא <strong>dynamic</strong>. היא נמחקת אחרי <strong>5 דקות</strong> (300 שניות) בלי תעבורה מאותה כתובת. זה נקרא <strong>aging</strong>.</p>
+<h3>מה בדיוק קורה: PC1 שולח ל-PC3</h3>
+<p>הטבלאות ריקות, ו-PC1 כבר יודע את ה-MAC של PC3. 1. SW1 מקבל ב-F0/1, לומד <code>AAAA</code> ב-F0/1. היעד <code>CCCC</code> לא מוכר, ולכן flood ל-F0/2 ול-F0/3. 2. PC2 מקבל, רואה שהיעד לא הוא, וזורק. 3. SW2 מקבל ב-F0/3, לומד <code>AAAA</code> ב-<strong>F0/3</strong>, ועושה flood ל-F0/1 ול-F0/2. 4. PC3 עונה. SW2 לומד <code>CCCC</code> ב-F0/1. היעד <code>AAAA</code> כבר מוכר, ולכן forward רק ל-F0/3. 5. SW1 לומד <code>CCCC</code> ב-F0/3 ומעביר רק ל-F0/1.</p>
+<p>שים לב: מבחינת SW1, גם <code>CCCC</code> וגם <code>DDDD</code> יהיו מאחורי F0/3. פורט אחד יכול להחזיק הרבה כתובות.</p>
+<h2>ARP: מ-IP ל-MAC</h2>
+<p>המשתמש יודע IP. ה-frame צריך MAC. <strong>ARP</strong> (Address Resolution Protocol) מגשר ביניהם:</p>
+<figure><svg viewBox="0 0 480 296" role="img" aria-label="בקשת ARP ותשובה בין PC1 ל-PC3"><path class="life" d="M70 40V288"/><rect class="net" x="4" y="8" width="132" height="32" rx="5"/><text x="70" y="29" text-anchor="middle" class="b">PC1</text><path class="life" d="M410 40V288"/><rect class="net" x="344" y="8" width="132" height="32" rx="5"/><text x="410" y="29" text-anchor="middle" class="b">PC3</text><text x="240" y="62" text-anchor="middle" class="if">ARP Request, to FFFF.FFFF.FFFF</text><path class="wire arr" d="M70 71H410m-9 -5l9 5l-9 5"/><text x="240.0" y="110" text-anchor="middle" class="mid he" direction="rtl">מי זה ⁦192.168.1.3⁩?</text><text x="240" y="138" text-anchor="middle" class="if">ARP Reply, to AAAA</text><path class="wire arr" d="M410 147H70m9 -5l-9 5l9 5"/><text x="240.0" y="186" text-anchor="middle" class="mid he" direction="rtl">אני, וה-⁦MAC⁩ שלי ⁦CCCC⁩</text><text x="240" y="214" text-anchor="middle" class="if">ICMP Echo Request, to CCCC</text><path class="wire arr" d="M70 223H410m-9 -5l9 5l-9 5"/><text x="240" y="258" text-anchor="middle" class="if">ICMP Echo Reply, to AAAA</text><path class="wire arr" d="M410 267H70m9 -5l-9 5l9 5"/></svg></figure>
+<ul><li><strong>ARP Request</strong> נשלח ב-<strong>broadcast</strong>, כי עוד לא יודעים את ה-MAC.</li><li><strong>ARP Reply</strong> נשלח ב-<strong>unicast</strong>.</li><li>התוצאה נשמרת ב-<strong>ARP table</strong> של המחשב או הנתב.</li></ul>
+<p>אם היעד ברשת אחרת, המחשב שואל על ה-MAC של <strong>ה-default gateway</strong>, לא של היעד הסופי.</p>
+<pre class="cli">C:\&gt; <b>arp -a</b>
+  Internet Address      Physical Address      Type
+  192.168.1.3           0c-1a-6f-00-cc-cc     dynamic
+R1# <b>show arp</b>
+Protocol  Address          Age (min)  Hardware Addr   Type   Interface
+Internet  192.168.1.1             2   0c1a.6f00.aaaa  ARPA   GigabitEthernet0/0
+Internet  192.168.1.254           -   0c1a.6f00.0001  ARPA   GigabitEthernet0/0</pre>
+<p>מקף בעמודת Age אומר שזו הכתובת של הנתב עצמו.</p>
+<h3>ping</h3>
+<p><code>ping</code> משתמש ב-ICMP Echo Request ו-Echo Reply. ב-IOS נשלחות 5 בקשות של 100 בתים. הסימן <code>!</code> הוא תשובה, ו-<code>.</code> הוא timeout. הראשונה נכשלת לפעמים (<code>.!!!!</code>) כי ARP עוד לא הסתיים.</p>
+<h2>הטבלה בפועל</h2>
+<pre class="cli">SW1# <b>show mac address-table</b>
+          Mac Address Table
+-------------------------------------------
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+<mark>   1    0c1a.6f00.aaaa    DYNAMIC     Fa0/1</mark>
+   1    0c1a.6f00.bbbb    DYNAMIC     Fa0/2
+   1    0c1a.6f00.cccc    DYNAMIC     Fa0/3
+   1    0c1a.6f00.dddd    DYNAMIC     Fa0/3
+Total Mac Addresses for this criterion: 4</pre>
+<pre class="cli">SW1# <b>show mac address-table dynamic interface f0/1</b>
+SW1# <b>show mac address-table address 0c1a.6f00.aaaa</b>
+SW1# <b>clear mac address-table dynamic</b>
+SW1# <b>clear mac address-table dynamic address 0c1a.6f00.aaaa</b>
+SW1# <b>clear mac address-table dynamic interface f0/3</b>
+SW1(config)# <b>mac address-table aging-time 600</b></pre>
+<h2>איפה נופלים</h2>
+<ul><li><strong>ARP table מול MAC table.</strong> הראשונה ממפה IP ל-MAC ונמצאת במחשבים ובנתבים. השנייה ממפה MAC לפורט ונמצאת במתגים.</li><li><strong>המתג לא שולח ARP</strong> כדי ללמוד. הוא לומד רק מ-frames שעוברים דרכו.</li><li><strong>unknown unicast אינו broadcast.</strong> שניהם עוברים flood, אבל ב-unknown unicast כתובת היעד היא של מחשב אחד.</li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>בנה את הרשת שבתרשים. לפני כל ping, רשום על דף מה יהיה ב-MAC table של כל מתג. בצע ping מ-PC1 ל-PC3 ובדוק.</p>
+<details class="sol"><summary>פתרון</summary><p>אחרי ping אחד בין PC1 ל-PC3, ב-SW1 יופיעו <code>AAAA</code> ב-F0/1 ו-<code>CCCC</code> ב-F0/3. ב-SW2 יופיעו <code>AAAA</code> ב-F0/3 ו-<code>CCCC</code> ב-F0/1. הכתובות של PC2 ו-PC4 לא יופיעו: הם קיבלו את ה-ARP Request, אבל לא שלחו כלום. ייתכן שתראה גם את ה-MAC של פורט המתג השני, בגלל CDP ו-STP.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>לומד ממקור, מעביר לפי יעד. לא מוכר: flood.</li><li>aging: ‏300 שניות.</li><li>ARP Request הוא broadcast, ‏Reply הוא unicast.</li><li>frame מינימלי 64 בתים, payload מינימלי 46.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/ethernet-switching.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

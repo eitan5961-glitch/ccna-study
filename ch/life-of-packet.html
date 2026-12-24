@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>כותרת IPv4 ומסלול החבילה: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="life-of-packet">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>כותרת IPv4 ומסלול החבילה</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: מה באמת קורה בין לחיצה לתשובה</h2>
+<p class="lead">למדת מתג, ARP, כתובות ו-gateway בנפרד. כאן כולם עובדים יחד. מי שיודע לספר את מסלול החבילה צעד אחר צעד יודע גם לאתר תקלות.</p>
+<h2>כותרת IPv4</h2>
+<figure class="bits" role="group" aria-label="כותרת IPv4, חמש שורות של 32 סיביות"><div><div class="r"><div style="flex:4 1 0"><b>Version</b><span>4 bits</span></div><div style="flex:4 1 0"><b>IHL</b><span>4</span></div><div style="flex:6 1 0"><b>DSCP</b><span>6</span></div><div style="flex:3 1 0"><b>ECN</b><span>2</span></div><div style="flex:16 1 0"><b>Total Length</b><span>16</span></div></div><div class="r"><div style="flex:16 1 0"><b>Identification</b><span>16 bits</span></div><div style="flex:4 1 0"><b>Flags</b><span>3</span></div><div style="flex:13 1 0"><b>Fragment Offset</b><span>13</span></div></div><div class="r"><div style="flex:8 1 0" class=hot><b>TTL</b><span>8 bits</span></div><div style="flex:8 1 0" class=hot><b>Protocol</b><span>8</span></div><div style="flex:16 1 0"><b>Header Checksum</b><span>16</span></div></div><div class="r"><div style="flex:1 1 0" class=hot><b>Source IP address</b><span>32 bits</span></div></div><div class="r"><div style="flex:1 1 0" class=hot><b>Destination IP address</b><span>32 bits</span></div></div></div></figure>
+<p>הגודל המינימלי הוא <strong>20 בתים</strong>, והמקסימלי 60 (עם Options). לא צריך לשנן כל סיבית, אבל כן מה כל שדה עושה:</p>
+<table><thead><tr><th>שדה</th><th>תפקיד</th></tr></thead><tbody><tr><td>Version</td><td>4 או 6</td></tr><tr><td>IHL</td><td>אורך הכותרת, ביחידות של 4 בתים. מינימום 5, כלומר 20 בתים</td></tr><tr><td>DSCP</td><td>סימון עדיפות ל-<a href="qos.html">פרק 44, QoS</a></td></tr><tr><td>ECN</td><td>הודעה על עומס בלי לזרוק חבילות</td></tr><tr><td>Total Length</td><td>אורך ה-packet כולו, כותרת ומידע</td></tr><tr><td>Identification, Flags, Offset</td><td>פיצול (fragmentation) והרכבה מחדש</td></tr><tr><td><strong>TTL</strong></td><td>מונה שיורד ב-1 בכל נתב. ב-0 החבילה נזרקת</td></tr><tr><td><strong>Protocol</strong></td><td>מה בפנים: <strong>1</strong> ICMP, ‏<strong>6</strong> TCP, ‏<strong>17</strong> UDP, ‏<strong>89</strong> OSPF</td></tr><tr><td>Header Checksum</td><td>בדיקת שגיאות של הכותרת בלבד</td></tr></tbody></table>
+<h3>TTL ו-traceroute</h3>
+<p>אם שני נתבים מצביעים זה על זה בטעות, חבילה תסתובב לנצח. ה-TTL עוצר את זה. נתב שהוריד ל-0 זורק את החבילה ושולח למקור <strong>ICMP Time Exceeded</strong>.</p>
+<p><code>traceroute</code> מנצל את זה: הוא שולח חבילות עם TTL של 1, אחר כך 2, אחר כך 3, וכל נתב בדרך מזדהה כשהוא מחזיר את השגיאה. ב-Windows הפקודה היא <code>tracert</code>.</p>
+<h3>MTU ופיצול</h3>
+<p><strong>MTU</strong> הוא הגודל המרבי של packet בממשק, בדרך כלל <strong>1500</strong> בתים. packet גדול יותר מפוצל, והמחשב המקבל מרכיב אותו. אם הדגל <strong>DF</strong> (Don't Fragment) דלוק, הנתב זורק במקום לפצל:</p>
+<pre class="cli">R1# <b>ping 192.168.4.1 size 10000 df-bit</b></pre>
+<h2>המסלול המלא</h2>
+<p>PC1 שולח ל-PC4. הנתבים מוגדרים, וכל טבלאות ה-ARP ריקות.</p>
+<figure><svg viewBox="0 0 480 330" role="img" aria-label="PC1 מחובר דרך מתג ל-R1, R1 ל-R2, R2 ל-R4, ו-R4 דרך מתג ל-PC4."><defs><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol></defs><path class="wire" d="M60 60L240 60"/><path class="wire" d="M240 60L420 60"/><path class="wire" d="M420 60L420 250"/><path class="wire" d="M420 250L60 250"/><use href="#pc" x="30" y="39" width="60" height="42"/><text x="60" y="97" text-anchor="middle" class="b">PC1</text><text x="60" y="114" text-anchor="middle" class="if">192.168.1.1</text><use href="#rt" x="210" y="39" width="60" height="42"/><text x="240" y="97" text-anchor="middle" class="b">R1</text><text x="240" y="114" text-anchor="middle" class="if">192.168.1.254</text><use href="#rt" x="390" y="39" width="60" height="42"/><text x="455" y="65" class="b">R2</text><use href="#rt" x="390" y="229" width="60" height="42"/><text x="455" y="255" class="b">R4</text><use href="#pc" x="30" y="229" width="60" height="42"/><text x="60" y="287" text-anchor="middle" class="b">PC4</text><text x="60" y="304" text-anchor="middle" class="if">192.168.4.1</text><text x="150" y="80" text-anchor="middle" class="mid">192.168.1.0/24</text><text x="330" y="80" text-anchor="middle" class="mid">.12.0/30</text><text x="412" y="160" text-anchor="end" class="mid">.24.0/30</text><text x="240" y="270" text-anchor="middle" class="mid">192.168.4.0/24</text></svg><figcaption>לכל ממשק MAC משלו. נעקוב אחרי הכתובות בכל קטע.</figcaption></figure>
+<h3>קטע 1: PC1 אל R1</h3>
+<ol><li>PC1 משווה את היעד <code>192.168.4.1</code> למסכה שלו. היעד <strong>ברשת אחרת</strong>, ולכן שולחים ל-<strong>default gateway</strong>, ‏<code>192.168.1.254</code>.</li><li>PC1 צריך את ה-MAC של R1. הוא שולח ARP Request ב-broadcast, ו-R1 עונה.</li><li>PC1 בונה frame: ‏MAC יעד של <strong>R1</strong>, אבל IP יעד של <strong>PC4</strong>.</li></ol>
+<h3>קטע 2: R1 אל R2</h3>
+<ol><li>R1 מקבל frame שמיועד ל-MAC שלו. הוא בודק FCS ומסיר את כותרת ה-Ethernet.</li><li>הוא מחפש את <code>192.168.4.1</code> בטבלת הניתוב, ומוצא next hop: ‏R2.</li><li>הוא מוריד TTL ב-1 ומחשב מחדש את ה-checksum.</li><li>ARP ל-R2 אם צריך, ואז frame <strong>חדש</strong>: מקור R1, יעד R2.</li></ol>
+<h3>קטעים 3 ו-4</h3>
+<ol><li>R2 חוזר על אותם צעדים מול R4.</li><li>ב-R4 הרשת <code>192.168.4.0/24</code> <strong>מחוברת ישירות</strong>. לכן הוא שולח ARP על PC4 עצמו, ומוסר לו את ה-frame.</li></ol>
+<h3>הטבלה שמסכמת הכול</h3>
+<table><thead><tr><th>קטע</th><th>MAC מקור</th><th>MAC יעד</th><th>IP מקור</th><th>IP יעד</th><th>TTL</th></tr></thead><tbody><tr><td>PC1 אל R1</td><td>PC1</td><td>R1</td><td>PC1</td><td>PC4</td><td>128</td></tr><tr><td>R1 אל R2</td><td>R1</td><td>R2</td><td>PC1</td><td>PC4</td><td>127</td></tr><tr><td>R2 אל R4</td><td>R2</td><td>R4</td><td>PC1</td><td>PC4</td><td>126</td></tr><tr><td>R4 אל PC4</td><td>R4</td><td>PC4</td><td>PC1</td><td>PC4</td><td>125</td></tr></tbody></table>
+<div class="note exam"><strong>לבחינה</strong><p>ה-IP לא משתנה לאורך הדרך (בלי NAT). ה-MAC משתנה בכל נתב. מתג בדרך לא משנה כלום. זו אחת השאלות הנפוצות ביותר.</p></div>
+<h3>הדרך חזרה</h3>
+<p>התשובה של PC4 היא חבילה עצמאית. כל נתב מחפש מחדש, הפעם את <code>192.168.1.1</code>. אם ל-R4 או ל-R2 אין route חזרה, ה-ping נכשל, <strong>למרות שהבקשה הגיעה ליעד</strong>. כשבודקים תקלה, בודקים את שני הכיוונים. ה-ARP כבר מלא, ולכן הדרך חזרה מהירה יותר.</p>
+<h2>אבחון לפי המסלול</h2>
+<table><thead><tr><th>סימן</th><th>איפה לחפש</th></tr></thead><tbody><tr><td>ping ל-gateway נכשל</td><td>המחשב, הכבל, ה-VLAN או הכתובת</td></tr><tr><td>ping ל-gateway עובד, ליעד לא</td><td>ניתוב, באחד משני הכיוונים</td></tr><tr><td>traceroute נעצר אחרי נתב מסוים</td><td>הנתב הזה או הבא אחריו</td></tr><tr><td>traceroute חוזר בין שני נתבים</td><td><strong>routing loop</strong></td></tr><tr><td>רק ה-ping הראשון נכשל</td><td>תקין, ARP</td></tr></tbody></table>
+<h2>איפה נופלים</h2>
+<ul><li><strong>"PC1 שולח ARP על PC4."</strong> ARP הוא broadcast, ונתב לא מעביר broadcast. שואלים רק על ה-gateway.</li><li><strong>"כתובת ה-IP של היעד היא הנתב."</strong> ה-MAC של הנתב, ה-IP של היעד הסופי.</li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>בנה את הרשת, עם routes סטטיים בשני הכיוונים. במצב Simulation שלח ping מ-PC1 ל-PC4 ורשום את ה-MAC וה-IP בכל קטע.</p>
+<details class="sol"><summary>מה בודקים</summary><p>בכל נתב, השווה בין Inbound PDU Details ל-Outbound PDU Details. כותרת ה-Ethernet שונה לגמרי. בכותרת ה-IP השתנו רק ה-TTL וה-checksum. הפקודות שמאשרות: <code>show arp</code> בנתבים, <code>arp -a</code> במחשב, <code>show interfaces g0/0</code> כדי לראות את ה-MAC של הממשק.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>Protocol: ‏1, 6, 17, 89.</li><li>TTL יורד בכל נתב, לא במתג.</li><li>MAC לפי קטע, IP מקצה לקצה.</li><li>ping דורש route בשני הכיוונים.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/life-of-packet.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

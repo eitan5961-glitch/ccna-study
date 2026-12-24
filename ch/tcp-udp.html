@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>TCP מול UDP: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="tcp-udp">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>TCP מול UDP</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: החבילה הגיעה למחשב, ומה עכשיו?</h2>
+<p class="lead">IP מביא חבילה עד למחשב הנכון. במחשב רצים דפדפן, דוא"ל וזום בו זמנית. שכבת התעבורה מחליטה לאיזה מהם המידע שייך, והאם לדאוג שהוא יגיע שלם.</p>
+<h2>פורטים</h2>
+<p><strong>Port number</strong> מזהה יישום בתוך המחשב. לכל segment יש פורט מקור ופורט יעד.</p>
+<ul><li><strong>פורט יעד</strong>: השירות שפונים אליו, למשל 443.</li><li><strong>פורט מקור</strong>: מספר אקראי שהלקוח בחר, ואליו תחזור התשובה.</li></ul>
+<p>כך מחשב אחד יכול לפתוח עשרה חיבורים לאותו אתר, וכל אחד יקבל את התשובות שלו. זה נקרא <strong>session multiplexing</strong>.</p>
+<table><thead><tr><th>טווח</th><th>שם</th></tr></thead><tbody><tr><td>0 עד 1023</td><td>Well-known</td></tr><tr><td>1024 עד 49151</td><td>Registered</td></tr><tr><td>49152 עד 65535</td><td>Ephemeral (זמניים, לפורט מקור)</td></tr></tbody></table>
+<figure><svg viewBox="0 0 480 130" role="img" aria-label="PC1 פונה לשרת. מ-PC1 פורט מקור 50000 ליעד 443, ובתשובה הפורטים מתחלפים."><defs><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol><symbol id="srv" viewBox="0 0 64 44"><rect x="18" y="1" width="28" height="42" rx="3" fill="#0a3a45"/><path d="M23 9h18M23 16h18M23 23h18" stroke="#94d3ec" stroke-width="3"/><circle cx="40" cy="35" r="2.5" fill="#35d782"/></symbol></defs><path class="wire" d="M70 55L410 55"/><use href="#pc" x="40" y="34" width="60" height="42"/><text x="70" y="92" text-anchor="middle" class="b">PC1</text><text x="70" y="109" text-anchor="middle" class="if">10.0.0.10</text><use href="#srv" x="380" y="34" width="60" height="42"/><text x="410" y="92" text-anchor="middle" class="b">SRV1</text><text x="410" y="109" text-anchor="middle" class="if">10.0.0.80</text><text x="240" y="75" text-anchor="middle" class="mid">reply: src 443, dst 50000</text><text x="240" y="35" text-anchor="middle" class="mid">request: src 50000, dst 443</text></svg></figure>
+<h3>הפורטים שצריך לדעת</h3>
+<table><thead><tr><th>פורט</th><th>פרוטוקול</th><th>תעבורה</th></tr></thead><tbody><tr><td>20, 21</td><td>FTP: מידע, שליטה</td><td>TCP</td></tr><tr><td>22</td><td>SSH</td><td>TCP</td></tr><tr><td>23</td><td>Telnet</td><td>TCP</td></tr><tr><td>25</td><td>SMTP</td><td>TCP</td></tr><tr><td>53</td><td>DNS</td><td><strong>UDP וגם TCP</strong></td></tr><tr><td>67, 68</td><td>DHCP: שרת, לקוח</td><td>UDP</td></tr><tr><td>69</td><td>TFTP</td><td>UDP</td></tr><tr><td>80</td><td>HTTP</td><td>TCP</td></tr><tr><td>110</td><td>POP3</td><td>TCP</td></tr><tr><td>123</td><td>NTP</td><td>UDP</td></tr><tr><td>161, 162</td><td>SNMP: ‏agent, ‏manager</td><td>UDP</td></tr><tr><td>443</td><td>HTTPS</td><td>TCP</td></tr><tr><td>514</td><td>Syslog</td><td>UDP</td></tr></tbody></table>
+<p>DNS משתמש ב-UDP לשאילתות רגילות, וב-TCP כשהתשובה גדולה או בהעתקת zone בין שרתים.</p>
+<h2>TCP: אמין</h2>
+<h3>פתיחת חיבור, three-way handshake</h3>
+<figure><svg viewBox="0 0 480 220" role="img" aria-label="לחיצת יד משולשת בין לקוח לשרת"><path class="life" d="M70 40V212"/><rect class="net" x="4" y="8" width="132" height="32" rx="5"/><text x="70" y="29" text-anchor="middle" class="b">Client</text><path class="life" d="M410 40V212"/><rect class="net" x="344" y="8" width="132" height="32" rx="5"/><text x="410" y="29" text-anchor="middle" class="b">Server</text><text x="240" y="62" text-anchor="middle" class="if">SYN, seq 100</text><path class="wire arr" d="M70 71H410m-9 -5l9 5l-9 5"/><text x="240" y="106" text-anchor="middle" class="if">SYN-ACK, seq 300, ack 101</text><path class="wire arr" d="M410 115H70m9 -5l-9 5l9 5"/><text x="240" y="150" text-anchor="middle" class="if">ACK, seq 101, ack 301</text><path class="wire arr" d="M70 159H410m-9 -5l9 5l-9 5"/><text x="240.0" y="198" text-anchor="middle" class="mid he" direction="rtl">החיבור פתוח</text></svg></figure>
+<p><strong>SYN, SYN-ACK, ACK.</strong> רק אחר כך עובר מידע. לכן TCP הוא <strong>connection-oriented</strong>.</p>
+<h3>סגירה</h3>
+<p>ארבעה צעדים: <strong>FIN, ACK, FIN, ACK</strong>. כל צד סוגר את הכיוון שלו.</p>
+<h3>אמינות: sequence ו-acknowledgment</h3>
+<p>כל בית ממוספר. המקבל מאשר במספר של הבית <strong>הבא שהוא מצפה לו</strong>. זה נקרא <strong>forward acknowledgment</strong>. ‏<code>ack 301</code> אומר "קיבלתי הכול עד 300, שלח מ-301".</p>
+<p>אם אישור לא מגיע בזמן, השולח משדר שוב, <strong>retransmission</strong>. אם segments הגיעו בסדר הפוך, המקבל מסדר אותם לפי ה-sequence number.</p>
+<h3>בקרת זרימה, flow control</h3>
+<p>המקבל מודיע בשדה <strong>window size</strong> כמה בתים מותר לשלוח לפני שמחכים לאישור. הערך משתנה תוך כדי שידור, <strong>sliding window</strong>: גדל כשהכול זורם, וקטן כשיש אובדן.</p>
+<h2>UDP: מהיר ורזה</h2>
+<p>UDP שולח וזהו. אין חיבור, אין אישורים, אין סדר, אין בקרת זרימה. הוא <strong>connectionless</strong> ו-<strong>best-effort</strong>. יש לו checksum לזיהוי שגיאות, אבל datagram פגום פשוט נזרק.</p>
+<p>למה שמישהו ירצה את זה?</p>
+<ul><li><strong>קול ווידאו חי</strong>: חבילה שתגיע מאוחר כבר לא שווה כלום. עדיף לדלג.</li><li><strong>שאילתה קצרה</strong> כמו DNS: שאלה אחת, תשובה אחת. handshake היה מכפיל את הזמן.</li><li><strong>יישום שדואג לעצמו</strong>: ב-TFTP האמינות נמצאת ביישום.</li></ul>
+<h2>השוואה</h2>
+<table><thead><tr><th></th><th>TCP</th><th>UDP</th></tr></thead><tbody><tr><td>חיבור</td><td>connection-oriented</td><td>connectionless</td></tr><tr><td>אמינות</td><td>אישורים ושידור חוזר</td><td>אין</td></tr><tr><td>סדר</td><td>לפי sequence numbers</td><td>אין</td></tr><tr><td>בקרת זרימה</td><td>window size</td><td>אין</td></tr><tr><td>כותרת</td><td>20 בתים לפחות</td><td><strong>8 בתים</strong></td></tr><tr><td>מתאים ל</td><td>קבצים, web, דוא"ל, SSH</td><td>קול, וידאו, DNS, DHCP</td></tr></tbody></table>
+<figure class="bits" role="group" aria-label="כותרת UDP"><div><div class="r"><div style="flex:1 1 0"><b>Source port</b><span>16 bits</span></div><div style="flex:1 1 0"><b>Destination port</b><span>16</span></div><div style="flex:1 1 0"><b>Length</b><span>16</span></div><div style="flex:1 1 0"><b>Checksum</b><span>16</span></div></div></div></figure>
+<div class="note exam"><strong>לבחינה</strong><p>שני הפרוטוקולים נותנים <strong>פורטים</strong> ו-<strong>checksum</strong>. ההבדל הוא באמינות, בסדר ובבקרת הזרימה. "איזה יתרון ל-UDP על TCP?" התשובה היא <strong>תקורה נמוכה</strong>, ולא אמינות.</p></div>
+<h2>תרחיש אבחון</h2>
+<p>משתמש לא מצליח לגלוש, ו-ping לשרת עובד. בלכידה רואים SYN יוצא ושום SYN-ACK לא חוזר.</p>
+<ul><li>ה-ping מוכיח ששכבה 3 תקינה.</li><li>SYN בלי תשובה: חומת אש או ACL חוסמת את הפורט.</li><li>אם היה חוזר <strong>RST</strong>, המשמעות היא שהשרת נגיש אבל שום שירות לא מאזין בפורט הזה.</li></ul>
+<h2>איפה נופלים</h2>
+<ul><li><strong>ACK הוא "קיבלתי את מספר X"</strong>: לא. זה המספר הבא שמצפים לו.</li><li><strong>DHCP server הוא 68</strong>: לא. השרת 67, הלקוח 68.</li><li><strong>SSH ו-Telnet</strong>: ‏22 מוצפן, 23 גלוי.</li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>חבר מחשב לשרת עם HTTP ו-DNS. במצב Simulation סנן רק TCP, ‏HTTP ו-DNS, וגלוש לשרת לפי שם.</p>
+<details class="sol"><summary>מה אמורים לראות</summary><ol><li>שאילתת DNS אחת ב-UDP ותשובה אחת, בלי handshake.</li><li>שלושה segments של TCP: ‏SYN, ‏SYN-ACK, ‏ACK.</li><li>בקשת HTTP ותשובה.</li><li>סגירה עם FIN ו-ACK.</li></ol>
+<p>לחץ על כל אחד ובדוק את פורט המקור והיעד. שים לב שהם מתחלפים בתשובה.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>SYN, SYN-ACK, ACK. סגירה: FIN, ACK, FIN, ACK.</li><li>ack הוא הבית הבא שמצפים לו.</li><li>כותרת: TCP ‏20, ‏UDP ‏8.</li><li>טבלת הפורטים, כולל TCP או UDP.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/tcp-udp.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

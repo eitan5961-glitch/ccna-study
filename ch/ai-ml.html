@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>AI ולמידת מכונה ברשת: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="ai-ml">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>AI ולמידת מכונה ברשת</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: יותר נתונים ממה שאדם יכול לקרוא</h2>
+<p class="lead">רשת של 5,000 התקנים מייצרת מיליוני מדידות ביום. התקלה של מחר מסתתרת בהן היום. מודל שלמד איך הרשת נראית כשהיא תקינה יכול להבחין בסטייה לפני שמשתמש מתלונן.</p>
+<p>סעיף 6.4 חדש ב-v1.1. צריך <strong>להסביר</strong> את המושגים, בלי מתמטיקה.</p>
+<h2>מי בתוך מי</h2>
+<table><thead><tr><th>מושג</th><th>משמעות</th></tr></thead><tbody><tr><td><strong>AI</strong></td><td>מחשב שמבצע משימות שדורשות בדרך כלל חשיבה אנושית</td></tr><tr><td><strong>Machine learning</strong></td><td>תת-תחום: המחשב <strong>לומד מנתונים</strong>, בלי שכתבו לו כל כלל</td></tr><tr><td><strong>Deep learning</strong></td><td>תת-תחום של ML, עם <strong>רשתות נוירונים</strong> בהרבה שכבות</td></tr></tbody></table>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="שלושה מלבנים זה בתוך זה: AI, בתוכו Machine learning, ובתוכו Deep learning."><rect class="zone" x="140" y="95" width="200" height="70" rx="8"/><text x="150" y="115" class="if">Deep learning</text><rect class="zone" x="80" y="55" width="320" height="125" rx="8"/><text x="90" y="75" class="if">Machine learning</text><rect class="zone" x="20" y="15" width="440" height="180" rx="8"/><text x="30" y="35" class="if">Artificial intelligence</text></svg></figure>
+<h2>סוגי למידה</h2>
+<table><thead><tr><th>סוג</th><th>נתונים</th><th>מתאים ל</th><th>דוגמה ברשת</th></tr></thead><tbody><tr><td><strong>Supervised</strong></td><td><strong>מתויגים</strong>: לכל דוגמה התשובה הנכונה</td><td>סיווג, חיזוי ערך</td><td>תעבורה שסומנה "תקינה" או "התקפה"</td></tr><tr><td><strong>Unsupervised</strong></td><td><strong>לא מתויגים</strong></td><td>למצוא קבוצות ודפוסים</td><td>לגלות התקנים שמתנהגים אחרת מכולם</td></tr><tr><td><strong>Reinforcement</strong></td><td>פרסים ועונשים על פעולות</td><td>החלטות ברצף</td><td>בחירת ערוץ ועוצמה ל-AP</td></tr><tr><td><strong>Deep</strong></td><td>הרבה מאוד נתונים</td><td>תמונה, קול, שפה</td><td>זיהוי יישום מתוך תעבורה מוצפנת</td></tr></tbody></table>
+<p>deep learning הוא <strong>שיטה</strong>, ולכן אפשר לשלב אותו עם כל אחד מהשלושה.</p>
+<h2>Predictive מול Generative</h2>
+<table><thead><tr><th></th><th><strong>Predictive</strong></th><th><strong>Generative</strong></th></tr></thead><tbody><tr><td>מה עושה</td><td><strong>חוזה</strong> ערך או אירוע מנתוני עבר</td><td><strong>יוצר</strong> תוכן חדש</td></tr><tr><td>קלט ופלט</td><td>מדדים, ואז תחזית או התראה</td><td>בקשה בשפה חופשית, ואז טקסט, קוד או תמונה</td></tr><tr><td>ברשת</td><td>תחזית עומס, כשל צפוי, <strong>anomaly detection</strong></td><td>כתיבת הגדרות, סקריפטים, תיעוד, סיכום לוגים</td></tr><tr><td>סיכון</td><td>תחזית שגויה אם הנתונים חלקיים</td><td><strong>Hallucination</strong>: תשובה בטוחה ושגויה</td></tr></tbody></table>
+<p>‏<strong>LLM</strong> (Large Language Model), כמו Claude, ‏ChatGPT או Gemini, הוא generative.</p>
+<div class="note exam"><strong>לבחינה</strong><p>"תחזה מתי הקישור יתמלא" הוא <strong>predictive</strong>. "כתוב לי ACL שחוסמת Telnet" הוא <strong>generative</strong>.</p></div>
+<h2>שימושים ברשת</h2>
+<table><thead><tr><th>תחום</th><th>איך</th></tr></thead><tbody><tr><td><strong>ניטור</strong></td><td>לומדים <strong>baseline</strong>, ומתריעים רק על סטייה ממנו</td></tr><tr><td><strong>תכנון קיבולת</strong></td><td>תחזית מתי צריך להרחיב קישור</td></tr><tr><td><strong>תחזוקה</strong></td><td>לזהות ספק כוח או סיב שעומד להיכשל</td></tr><tr><td><strong>אבטחה</strong></td><td>התנהגות חריגה, גם בהתקפה לא מוכרת</td></tr><tr><td><strong>אלחוט</strong></td><td>כוונון ערוצים ועוצמה</td></tr><tr><td><strong>תקלות</strong></td><td>לחבר הרבה התראות לסיבה אחת</td></tr><tr><td><strong>הגדרות</strong></td><td>טיוטות וסקריפטים</td></tr></tbody></table>
+<p>ב-<strong>Cisco Catalyst Center</strong> יש יכולות כאלה: ‏<strong>AI Network Analytics</strong> (baseline וחריגות), ‏<strong>Machine Reasoning Engine</strong> (אבחון ותיקון לפי ידע של מומחים), ‏<strong>AI Endpoint Analytics</strong> (זיהוי סוג ההתקן), ו-<strong>AI-Enhanced RRM</strong> לאלחוט.</p>
+<h3>היתרון על סף קבוע</h3>
+<p>סף קבוע, למשל "80% מעבד", מתריע כל לילה בזמן הגיבוי, ושותק כשבשלוש בצהריים יש 60% במקום 10%. ‏baseline יודע מה רגיל <strong>לשעה הזו</strong>.</p>
+<h2>מגבלות</h2>
+<ul><li><strong>איכות הנתונים</strong>: מודל שלמד מנתונים שגויים יטעה.</li><li><strong>Hallucination</strong>: פקודה שנראית אמיתית ולא קיימת. <strong>תמיד בודקים</strong> לפני שמכניסים לרשת פעילה.</li><li><strong>פרטיות</strong>: לא מדביקים בכלי ציבורי הגדרות עם סיסמאות וכתובות.</li><li><strong>הסבר</strong>: לא תמיד ברור למה המודל החליט כך.</li></ul>
+<h2>איפה נופלים</h2>
+<ul><li><strong>unsupervised לא מקבל תוויות.</strong> ‏supervised כן.</li><li><strong>generative לא "חוזה כשל"</strong>, אלא יוצר תוכן.</li><li><strong>כל ML הוא AI</strong>, אבל לא כל AI הוא ML.</li></ul>
+<h2>תרגיל</h2>
+<p>סווג: (א) מודל שלמד מ-10,000 מיילים שסומנו "ספאם" או "תקין". (ב) תוכנה שמחלקת התקנים לקבוצות לפי תעבורה, בלי שאמרו לה אילו. (ג) כלי שמסכם 500 שורות לוג לפסקה. (ד) התראה שהקישור יתמלא בעוד שישה שבועות.</p>
+<details class="sol"><summary>פתרון</summary><p>(א) supervised. (ב) unsupervised. (ג) generative. (ד) predictive.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>supervised: מתויג. ‏unsupervised: דפוסים. ‏reinforcement: פרסים.</li><li>predictive חוזה, generative יוצר.</li><li>hallucination: בודקים כל פלט.</li><li>baseline ו-anomaly detection.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/ai-ml.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

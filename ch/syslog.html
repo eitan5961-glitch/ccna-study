@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Syslog: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="syslog">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>Syslog</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: מה קרה ב-03:12?</h2>
+<p class="lead">הנתב כתב הודעה כשהממשק נפל, אבל אף אחד לא היה מחובר, והאתחול מחק את הזיכרון. Syslog קובע את מבנה ההודעות, את דרגת החומרה, ולאן הן נשלחות.</p>
+<h2>מבנה ההודעה</h2>
+<pre class="cli">*Dec 24 14:02:11.345: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/1, changed state to down</pre>
+<table><thead><tr><th>חלק</th><th>בדוגמה</th><th></th></tr></thead><tbody><tr><td>Sequence</td><td>לא מוצג כאן</td><td>אופציונלי</td></tr><tr><td>Timestamp</td><td><code>Dec 24 14:02:11.345</code></td><td>אופציונלי</td></tr><tr><td><strong>Facility</strong></td><td><code>LINEPROTO</code></td><td>איזה תהליך כתב</td></tr><tr><td><strong>Severity</strong></td><td><code>5</code></td><td>כמה חמור</td></tr><tr><td><strong>Mnemonic</strong></td><td><code>UPDOWN</code></td><td>קוד קצר לסוג האירוע</td></tr><tr><td>Description</td><td><code>Line protocol on...</code></td><td>הפירוט</td></tr></tbody></table>
+<h2>שמונה דרגות</h2>
+<p><strong>המספר הנמוך הוא החמור ביותר.</strong></p>
+<table><thead><tr><th>רמה</th><th>שם</th><th>משמעות</th></tr></thead><tbody><tr><td><strong>0</strong></td><td>Emergency</td><td>המערכת לא שמישה</td></tr><tr><td><strong>1</strong></td><td>Alert</td><td>נדרש טיפול מיידי</td></tr><tr><td><strong>2</strong></td><td>Critical</td><td>מצב קריטי</td></tr><tr><td><strong>3</strong></td><td>Error</td><td>שגיאה</td></tr><tr><td><strong>4</strong></td><td>Warning</td><td>אזהרה</td></tr><tr><td><strong>5</strong></td><td>Notification</td><td>תקין אבל חשוב</td></tr><tr><td><strong>6</strong></td><td>Informational</td><td>מידע</td></tr><tr><td><strong>7</strong></td><td>Debugging</td><td>פלט debug</td></tr></tbody></table>
+<p>משפט לזיכרון: <strong>E</strong>very <strong>A</strong>wesome <strong>C</strong>isco <strong>E</strong>ngineer <strong>W</strong>ill <strong>N</strong>eed <strong>I</strong>ce cream <strong>D</strong>aily.</p>
+<p>כבל שנותק: ‏<code>%LINK-3-UPDOWN</code> ואחריו <code>%LINEPROTO-5-UPDOWN</code>. שינוי הגדרה: ‏<code>%SYS-5-CONFIG_I</code>.</p>
+<div class="note exam"><strong>לבחינה</strong><p>הגדרת רמה כוללת <strong>אותה ואת כל מה שחמור ממנה</strong>. ‏<code>logging trap 4</code> שולחת 0, 1, 2, 3 ו-4.</p></div>
+<h2>לאן ההודעות הולכות</h2>
+<table><thead><tr><th>יעד</th><th>פקודה</th><th>ברירת מחדל</th></tr></thead><tbody><tr><td><strong>Console</strong></td><td><code>logging console 6</code></td><td>פעיל, רמה 7</td></tr><tr><td><strong>VTY</strong> (‏SSH, ‏Telnet)</td><td><code>logging monitor 6</code> ואז <code>terminal monitor</code></td><td>לא מוצג עד <code>terminal monitor</code></td></tr><tr><td><strong>Buffer</strong> (RAM)</td><td><code>logging buffered 16384 6</code></td><td>פעיל ברוב הגרסאות</td></tr><tr><td><strong>שרת</strong></td><td><code>logging host 192.168.1.100</code></td><td>כבוי. רמה 6</td></tr></tbody></table>
+<pre class="cli">R1(config)# <b>logging buffered 16384 informational</b>
+R1(config)# <b>logging host 192.168.1.100</b>
+R1(config)# <b>logging trap debugging</b>
+R1# <b>terminal monitor</b>
+R1# <b>show logging</b></pre>
+<ul><li>השרת מאזין ב-<strong>UDP 514</strong>.</li><li><code>logging trap</code> קובעת את הרמה שנשלחת ל<strong>שרת</strong>. השם מבלבל, זה לא SNMP trap.</li><li><code>terminal monitor</code> נדרשת <strong>בכל חיבור מחדש</strong>. בלעדיה, ב-SSH לא רואים הודעות, גם לא debug.</li><li>ה-buffer ב-RAM, ונמחק באתחול. לכן צריך שרת.</li></ul>
+<h2>נוחות וזמן</h2>
+<pre class="cli">R1(config)# <b>line console 0</b>
+R1(config-line)# <b>logging synchronous</b>
+R1(config)# <b>service timestamps log datetime msec</b>
+R1(config)# <b>service sequence-numbers</b></pre>
+<p><code>logging synchronous</code> מונעת מהודעה לשבור פקודה באמצע ההקלדה: השורה מודפסת מחדש.</p>
+<p>חותמת זמן שווה משהו רק אם השעון נכון. לכן <a href="ntp.html">פרק 37, NTP</a>.</p>
+<h2>Syslog מול SNMP</h2>
+<table><thead><tr><th></th><th>Syslog</th><th>SNMP</th></tr></thead><tbody><tr><td>מי יוזם</td><td>ההתקן בלבד</td><td>שני הצדדים</td></tr><tr><td>תוכן</td><td>הודעות טקסט על אירועים</td><td>ערכי משתנים, והתראות</td></tr><tr><td>אפשר לשנות הגדרה</td><td>לא</td><td>כן, Set</td></tr><tr><td>פורט</td><td>UDP 514</td><td>UDP 161, 162</td></tr></tbody></table>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>הוסף שרת עם שירות SYSLOG. שלח אליו הודעות מהנתב, עם חותמת זמן, כבה ממשק, ובדוק מה התקבל.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">service timestamps log datetime msec
+logging host 192.168.1.100
+logging trap debugging
+interface g0/1
+shutdown
+no shutdown
+end
+show logging</pre>
+<p>בשרת: ‏Services, אז SYSLOG. אמורות להופיע הודעות <code>LINK</code> ו-<code>LINEPROTO</code>. אם אין, בדוק ping מהנתב לשרת.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>0 Emergency עד 7 Debugging. נמוך הוא חמור.</li><li><code>logging trap N</code>: מ-0 עד N, לשרת, UDP 514.</li><li><code>terminal monitor</code> ל-SSH.</li><li>מבנה: facility, severity, mnemonic.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/syslog.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

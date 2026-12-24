@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>DNS: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="dns">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>DNS</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: אף אחד לא זוכר מספרים</h2>
+<p class="lead">אנשים זוכרים <code>cisco.com</code>. חבילות צריכות כתובת IP. DNS מתרגם בין השניים, וכשהוא לא עובד, משתמשים אומרים "האינטרנט נפל".</p>
+<p><strong>DNS</strong> (Domain Name System) הוא מאגר מבוזר. אף שרת לא מכיר את הכול, אבל כל אחד יודע את מי לשאול.</p>
+<ul><li><strong>UDP 53</strong> לרוב השאילתות.</li><li><strong>TCP 53</strong> לתשובה גדולה מ-512 בתים, ולהעתקת מאגר בין שרתים (<strong>zone transfer</strong>).</li></ul>
+<h2>מה קורה כשכותבים כתובת</h2>
+<figure><svg viewBox="0 0 480 408" role="img" aria-label="מחשב שואל את שרת ה-DNS המקומי, והוא שואל את שרתי השורש, ה-TLD והשרת הסמכותי."><path class="life" d="M70 40V400"/><rect class="net" x="4" y="8" width="132" height="32" rx="5"/><text x="70" y="29" text-anchor="middle" class="b">PC</text><path class="life" d="M240 40V400"/><rect class="net" x="174" y="8" width="132" height="32" rx="5"/><text x="240" y="29" text-anchor="middle" class="b">Resolver</text><path class="life" d="M410 40V400"/><rect class="net" x="344" y="8" width="132" height="32" rx="5"/><text x="410" y="29" text-anchor="middle" class="b">DNS servers</text><text x="155" y="62" text-anchor="middle" class="if">A record for www.example.com?</text><path class="wire arr" d="M70 71H240m-9 -5l9 5l-9 5"/><text x="325" y="106" text-anchor="middle" class="if">ask root</text><path class="wire arr" d="M240 115H410m-9 -5l9 5l-9 5"/><text x="325" y="150" text-anchor="middle" class="if">try the .com servers</text><path class="wire arr" d="M410 159H240m9 -5l-9 5l9 5"/><text x="325" y="194" text-anchor="middle" class="if">ask .com</text><path class="wire arr" d="M240 203H410m-9 -5l9 5l-9 5"/><text x="325" y="238" text-anchor="middle" class="if">try ns.example.com</text><path class="wire arr" d="M410 247H240m9 -5l-9 5l9 5"/><text x="325" y="282" text-anchor="middle" class="if">ask ns.example.com</text><path class="wire arr" d="M240 291H410m-9 -5l9 5l-9 5"/><text x="325" y="326" text-anchor="middle" class="if">192.0.2.80</text><path class="wire arr" d="M410 335H240m9 -5l-9 5l9 5"/><text x="155" y="370" text-anchor="middle" class="if">192.0.2.80</text><path class="wire arr" d="M240 379H70m9 -5l-9 5l9 5"/></svg></figure>
+<ol><li>המחשב בודק ב-<strong>cache</strong> שלו ובקובץ <strong>hosts</strong>.</li><li>שואל את שרת ה-DNS שלו (מה-DHCP). זו שאילתה <strong>recursive</strong>: "תביא לי תשובה סופית".</li><li>אם השרת לא יודע, הוא שואל בעצמו שלב אחר שלב, <strong>iterative</strong>: שרתי root, אז TLD (<code>.com</code>), ואז השרת ה-<strong>authoritative</strong> של הדומיין.</li><li>התשובה נשמרת ב-cache לפי ה-<strong>TTL</strong> שלה.</li></ol>
+<p>השם נקרא מימין לשמאל: ‏<code>www.example.com.</code>, הנקודה האחרונה היא ה-root. שם מלא נקרא <strong>FQDN</strong>.</p>
+<h2>סוגי רשומות</h2>
+<table><thead><tr><th>רשומה</th><th>תפקיד</th></tr></thead><tbody><tr><td><strong>A</strong></td><td>שם ל-IPv4</td></tr><tr><td><strong>AAAA</strong></td><td>שם ל-IPv6</td></tr><tr><td><strong>CNAME</strong></td><td>שם נוסף לשם אחר</td></tr><tr><td><strong>MX</strong></td><td>שרת הדואר של הדומיין</td></tr><tr><td><strong>NS</strong></td><td>השרת הסמכותי של הדומיין</td></tr><tr><td><strong>PTR</strong></td><td>כתובת לשם, הפוך</td></tr></tbody></table>
+<h2>לבדוק במחשב</h2>
+<pre class="cli">C:\&gt; <b>nslookup www.example.com</b>
+C:\&gt; <b>ipconfig /all</b>
+C:\&gt; <b>ipconfig /displaydns</b>
+C:\&gt; <b>ipconfig /flushdns</b>
+C:\&gt; <b>ping www.example.com</b>
+$ <b>dig www.example.com</b></pre>
+<div class="note exam"><strong>לבחינה</strong><p><code>ping 8.8.8.8</code> עובד ו-<code>ping www.example.com</code> נכשל: הניתוב תקין, ו-<strong>DNS</strong> הוא התקלה.</p></div>
+<h2>DNS והנתב</h2>
+<p>נתב <strong>לא צריך</strong> הגדרת DNS כדי להעביר את השאילתות של המחשבים. מבחינתו אלה חבילות רגילות.</p>
+<h3>הנתב כלקוח</h3>
+<pre class="cli">R1(config)# <b>ip domain lookup</b>
+R1(config)# <b>ip name-server 8.8.8.8</b>
+R1(config)# <b>ip domain name example.com</b>
+R1# <b>ping www.example.com</b></pre>
+<ul><li><code>ip domain lookup</code> פעילה כברירת מחדל. זו הסיבה שטעות הקלדה גורמת לנתב לחשוב דקה: הוא מחפש שם כזה ב-DNS. במעבדה מכבים ב-<code>no ip domain lookup</code>.</li><li><code>ip domain name</code> מוסיפה סיומת לשם קצר, ונדרשת גם ל-SSH. בגרסאות ישנות כותבים <code>ip domain-name</code>.</li></ul>
+<h3>הנתב כשרת (הרחבה)</h3>
+<pre class="cli">R1(config)# <b>ip dns server</b>
+R1(config)# <b>ip host SRV1 192.168.1.10</b>
+R1(config)# <b>ip host SW1 192.168.1.2</b>
+R1(config)# <b>ip name-server 8.8.8.8</b>
+R1# <b>show hosts</b></pre>
+<p>הנתב עונה על שמות שהוא מכיר, ואת השאר שואל ב-<code>8.8.8.8</code>.</p>
+<h2>תקלות</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה</th></tr></thead><tbody><tr><td>ping לכתובת עובד, לשם לא</td><td>שרת DNS שגוי או לא נגיש</td></tr><tr><td>שם אחד בלבד לא נפתח</td><td>רשומה חסרה, או cache ישן. <code>ipconfig /flushdns</code></td></tr><tr><td><code>Translating "shwo"...</code> בנתב</td><td>טעות הקלדה עם <code>ip domain lookup</code></td></tr><tr><td>DNS עובד ב-ping ולא בגלישה</td><td>לא DNS. ‏HTTP חסום</td></tr></tbody></table>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>הוסף שרת עם DNS ו-HTTP. צור רשומת A ל-<code>www.lab.local</code>. הגדר במחשב את כתובת ה-DNS וגלוש לפי שם. אחר כך שנה את כתובת ה-DNS לשגויה ואבחן.</p>
+<details class="sol"><summary>פתרון</summary><p>בשרת: ‏Services, אז DNS, מצב On. שם <code>www.lab.local</code>, סוג A Record, כתובת השרת, Add. במחשב: ‏Desktop, אז IP Configuration, שדה DNS Server. בדיקה ב-Command Prompt:</p>
+<pre class="copy">nslookup www.lab.local
+ping www.lab.local</pre>
+<p>עם DNS שגוי, ping לכתובת מצליח ו-ping לשם נכשל עם <code>could not find host</code>.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>UDP 53 בדרך כלל, TCP 53 לתשובות גדולות.</li><li>A הוא IPv4, ‏AAAA הוא IPv6, ‏CNAME הוא כינוי.</li><li>הנתב לא צריך DNS כדי להעביר DNS.</li><li>כתובת עובדת ושם לא: DNS.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/dns.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

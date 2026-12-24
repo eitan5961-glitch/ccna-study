@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>OSPF 1: אזורים, Router ID והגדרה: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="ospf-basics">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>OSPF 1: אזורים, Router ID והגדרה</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: כל נתב צריך את כל המפה</h2>
+<p class="lead">ב-RIP כל נתב יודע רק מה השכן סיפר לו. ב-OSPF כל נתב מחזיק את <strong>כל המפה</strong> ומחשב לבד את הדרך הקצרה. זה פרוטוקול הניתוב היחיד שמגדירים בבחינה, ולו שלושה פרקים.</p>
+<p><strong>OSPF</strong> (Open Shortest Path First) הוא link state, תקן פתוח, ומשתמש באלגוריתם <strong>SPF</strong> של <strong>Dijkstra</strong>. ב-IPv4 משתמשים בגרסה <strong>2</strong>, ול-IPv6 נוצרה גרסה <strong>3</strong>.</p>
+<h2>איך זה עובד</h2>
+<ol><li><strong>שכנות</strong>: נתבים על אותו קישור מכירים זה את זה בהודעות Hello.</li><li><strong>החלפת LSA</strong>: כל נתב מתאר את עצמו ואת הקישורים שלו ב-<strong>LSA</strong> (Link State Advertisement), וה-LSA מופץ לכולם (<strong>flooding</strong>).</li><li><strong>LSDB</strong>: אוסף כל ה-LSAs. <strong>זהה בכל הנתבים באזור.</strong> זו המפה.</li><li><strong>SPF</strong>: כל נתב מחשב על המפה את הדרך הזולה ביותר מ<strong>עצמו</strong> לכל רשת.</li></ol>
+<p>LSA מתחדש כל 30 דקות, גם אם לא השתנה דבר.</p>
+<p>OSPF הוא פרוטוקול בתוך IP: מספר <strong>89</strong>. אין לו פורט TCP או UDP.</p>
+<h2>אזורים</h2>
+<p>ברשת גדולה, מפה אחת לכולם עולה הרבה זיכרון, וכל שינוי קטן גורר חישוב מחדש אצל כולם. לכן מחלקים ל-<strong>areas</strong>.</p>
+<figure><svg viewBox="0 0 480 330" role="img" aria-label="אזור 0 במרכז עם R1 ו-R2. R1 מחבר לאזור 1, R2 מחבר לאזור 2."><defs><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol></defs><rect class="zone" x="270" y="190" width="190" height="120" rx="8"/><text x="280" y="210" class="if">Area 2</text><rect class="zone" x="20" y="190" width="190" height="120" rx="8"/><text x="30" y="210" class="if">Area 1</text><rect class="zone" x="120" y="40" width="240" height="100" rx="8"/><text x="130" y="60" class="if">Area 0 (backbone)</text><path class="wire" d="M185 95L295 95"/><path class="wire" d="M185 95L115 245"/><path class="wire" d="M295 95L365 245"/><use href="#rt" x="155" y="74" width="60" height="42"/><text x="150" y="100" text-anchor="end" class="b">R1</text><use href="#rt" x="265" y="74" width="60" height="42"/><text x="330" y="100" class="b">R2</text><use href="#rt" x="85" y="224" width="60" height="42"/><text x="115" y="282" text-anchor="middle" class="b">R3</text><use href="#rt" x="335" y="224" width="60" height="42"/><text x="365" y="282" text-anchor="middle" class="b">R4</text></svg><figcaption>R1 ו-R2 הם ABR: יש להם ממשק ב-area 0 וממשק באזור אחר.</figcaption></figure>
+<table><thead><tr><th>מונח</th><th>משמעות</th></tr></thead><tbody><tr><td><strong>Area 0</strong></td><td>ה-backbone. כל אזור אחר חייב להתחבר אליו</td></tr><tr><td><strong>Internal router</strong></td><td>כל הממשקים באותו אזור</td></tr><tr><td><strong>ABR</strong> (Area Border Router)</td><td>ממשקים בכמה אזורים</td></tr><tr><td><strong>Backbone router</strong></td><td>לפחות ממשק אחד ב-area 0</td></tr><tr><td><strong>ASBR</strong></td><td>מחבר את OSPF לעולם שמחוץ לו, למשל לאינטרנט</td></tr><tr><td><strong>Intra-area route</strong></td><td>יעד באותו אזור, <code>O</code></td></tr><tr><td><strong>Inter-area route</strong></td><td>יעד באזור אחר, <code>O IA</code></td></tr></tbody></table>
+<p>הכללים: אזור חייב להיות רציף, לכל אזור צריך ABR שמחובר ל-area 0, ושכנים חייבים להיות באותו אזור.</p>
+<div class="note exam"><strong>לבחינה</strong><p>הבחינה דורשת הגדרה של <strong>single-area</strong> בלבד: כל הממשקים ב-area 0. את המונחים של ריבוי אזורים צריך להכיר.</p></div>
+<h2>הגדרה עם network</h2>
+<pre class="cli">R1(config)# <b>router ospf 1</b>
+R1(config-router)# <b>router-id 1.1.1.1</b>
+R1(config-router)# <b>network 10.0.12.0 0.0.0.3 area 0</b>
+R1(config-router)# <b>network 192.168.1.0 0.0.0.255 area 0</b>
+R1(config-router)# <b>passive-interface g0/2</b></pre>
+<ul><li><strong>Process ID</strong> (כאן 1) הוא <strong>מקומי</strong>. לא חייב להתאים בין נתבים.</li><li><code>network</code> משתמשת ב-<strong>wildcard mask</strong>: ‏0 הוא "חייב להתאים", 255 הוא "לא משנה". ‏⁦/30⁩ הוא <code>0.0.0.3</code>, ‏⁦/24⁩ הוא <code>0.0.0.255</code>.</li><li>הפקודה מפעילה OSPF על כל <strong>ממשק שכתובתו בטווח</strong>, ומפרסמת את הרשת שלו.</li></ul>
+<p><code>network 0.0.0.0 255.255.255.255 area 0</code> מפעילה על כל הממשקים. ‏<code>network 10.0.12.1 0.0.0.0 area 0</code> מפעילה על ממשק אחד בדיוק.</p>
+<div class="note trap"><strong>מלכודת</strong><p>לכתוב subnet mask במקום wildcard: ‏<code>network 10.0.12.0 255.255.255.252 area 0</code>. ‏IOS הופכת אותה לבד לרוב, אבל בבחינה התשובה הנכונה היא עם wildcard.</p></div>
+<h2>הגדרה ישירות על הממשק</h2>
+<pre class="cli">R1(config)# <b>interface g0/0</b>
+R1(config-if)# <b>ip ospf 1 area 0</b></pre>
+<p>אותה תוצאה, בלי לחשב wildcard. אם שתי השיטות מוגדרות על אותו ממשק, ההגדרה שבממשק גוברת.</p>
+<h2>Router ID</h2>
+<p>מזהה של הנתב ב-OSPF, בצורה של כתובת IPv4. חייב להיות <strong>ייחודי</strong>. סדר הבחירה: 1. הוגדר ידנית ב-<code>router-id</code>. 2. הכתובת הגבוהה ביותר על ממשק <strong>loopback</strong>. 3. הכתובת הגבוהה ביותר על ממשק פיזי.</p>
+<p>נבחר <strong>כשהתהליך עולה</strong>. לכן שינוי דורש אתחול של OSPF:</p>
+<pre class="cli">R1(config-router)# <b>router-id 1.1.1.1</b>
+% OSPF: Reload or use "clear ip ospf process" command, for this to take effect
+R1# <b>clear ip ospf process</b>
+Reset ALL OSPF processes? [no]: yes</pre>
+<p>הפקודה מנתקת את כל השכנויות. ברשת פעילה בוחרים זמן.</p>
+<h3>למה loopback</h3>
+<p>ממשק וירטואלי שלא נופל אלא אם הנתב כולו נופל. לכן הוא כתובת יציבה לניהול ולזיהוי:</p>
+<pre class="cli">R1(config)# <b>interface loopback 0</b>
+R1(config-if)# <b>ip address 1.1.1.1 255.255.255.255</b></pre>
+<h2>Passive interface</h2>
+<pre class="cli">R1(config-router)# <b>passive-interface g0/2</b>
+R1(config-router)# <b>passive-interface default</b>
+R1(config-router)# <b>no passive-interface g0/0</b></pre>
+<p>מפסיקה Hello בממשק של משתמשים, וממשיכה לפרסם את הרשת. הצורה השנייה הופכת הכול ל-passive, ואז פותחים רק את מה שצריך.</p>
+<h2>להפיץ default route</h2>
+<pre class="cli">R1(config)# <b>ip route 0.0.0.0 0.0.0.0 203.0.113.1</b>
+R1(config)# <b>router ospf 1</b>
+R1(config-router)# <b>default-information originate</b></pre>
+<p>R1 הופך ל-<strong>ASBR</strong>, וכל האחרים מקבלים:</p>
+<pre class="cli">R3# <b>show ip route ospf</b>
+<mark>O*E2  0.0.0.0/0 [110/1] via 10.0.13.1, 00:00:41, GigabitEthernet0/0</mark></pre>
+<p>R1 מפרסם רק אם יש לו עצמו default route. כדי לפרסם תמיד: <code>default-information originate always</code>.</p>
+<h2>אימות</h2>
+<pre class="cli">R1# <b>show ip protocols</b>
+Routing Protocol is "ospf 1"
+  Router ID 1.1.1.1
+<mark>  It is an autonomous system boundary router</mark>
+  Number of areas in this router is 1. 1 normal 0 stub 0 nssa
+  Maximum path: 4
+  Routing for Networks:
+    10.0.12.0 0.0.0.3 area 0
+    192.168.1.0 0.0.0.255 area 0
+  Passive Interface(s):
+    GigabitEthernet0/2
+  Distance: (default is 110)
+R1# <b>show ip ospf neighbor</b>
+R1# <b>show ip ospf interface brief</b>
+R1# <b>show ip ospf database</b>
+R1# <b>show ip route ospf</b></pre>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>שלושה נתבים במשולש, loopback לכל אחד, ורשת משתמשים מאחורי R1 ו-R3. הגדר OSPF באזור 0. ב-R1 בשיטת network, וב-R2 ו-R3 על הממשקים. הפץ default route מ-R1.</p>
+<details class="sol"><summary>פתרון</summary><p>ב-R1:</p>
+<pre class="copy">interface loopback 0
+ip address 1.1.1.1 255.255.255.255
+router ospf 1
+network 10.0.12.0 0.0.0.3 area 0
+network 10.0.13.0 0.0.0.3 area 0
+network 192.168.1.0 0.0.0.255 area 0
+network 1.1.1.1 0.0.0.0 area 0
+passive-interface g0/2
+exit
+ip route 0.0.0.0 0.0.0.0 203.0.113.1
+router ospf 1
+default-information originate</pre>
+<p>ב-R2 וב-R3, בכל ממשק לכיוון נתב:</p>
+<pre class="copy">ip ospf 1 area 0</pre>
+<p>בדיקה: ‏<code>show ip ospf neighbor</code> מציגה שני שכנים בכל נתב, ו-<code>show ip route</code> ב-R3 מציגה <code>O*E2</code>. בממשק לאינטרנט צריך להיות משהו מחובר ו-up, אחרת ה-static לא נכנס לטבלה ולא מופץ.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>LSA, ‏LSDB זהה, ‏SPF של Dijkstra.</li><li>Process ID מקומי. Area חייב להתאים.</li><li>Router ID: ידני, loopback גבוה, פיזי גבוה. שינוי דורש <code>clear ip ospf process</code>.</li><li>wildcard ב-network.</li><li><code>default-information originate</code> יוצרת <code>O*E2</code>.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/ospf-basics.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

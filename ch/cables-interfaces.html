@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>כבלים, ממשקים, PoE ותקלות ממשק: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="cables-interfaces">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>כבלים, ממשקים, PoE ותקלות ממשק</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: הסיביות צריכות דרך פיזית</h2>
+<p class="lead">לפני כתובות וניתוב, משהו צריך להעביר 0 ו-1 ממקום למקום. הבחירה בין נחושת לסיב, והגדרת המהירות, קובעות אם הקישור יעבוד בכלל.</p>
+<p>רוב התקלות בעולם האמיתי מתחילות כאן: כבל לא נכון, סיב מסוג לא מתאים, או שני צדדים שלא הסכימו על duplex.</p>
+<h2>נחושת: UTP</h2>
+<p><strong>UTP</strong> (Unshielded Twisted Pair) הוא כבל עם ארבעה זוגות חוטים שזורים. השזירה מפחיתה הפרעות חשמליות (<strong>EMI</strong>). המחבר הוא <strong>RJ-45</strong>, עם 8 פינים. המרחק המרבי הוא <strong>100 מטר</strong>.</p>
+<table><thead><tr><th>מהירות</th><th>שם נפוץ</th><th>תקן</th><th>שם טכני</th><th>זוגות בשימוש</th></tr></thead><tbody><tr><td>10 Mbps</td><td>Ethernet</td><td>802.3i</td><td>10BASE-T</td><td>2</td></tr><tr><td>100 Mbps</td><td>Fast Ethernet</td><td>802.3u</td><td>100BASE-T</td><td>2</td></tr><tr><td>1 Gbps</td><td>Gigabit Ethernet</td><td>802.3ab</td><td>1000BASE-T</td><td>4</td></tr><tr><td>10 Gbps</td><td>10 Gig Ethernet</td><td>802.3an</td><td>10GBASE-T</td><td>4</td></tr></tbody></table>
+<p>קריאת השם <code>1000BASE-T</code>: המהירות במגה-ביט, BASE הוא baseband, ו-T הוא Twisted pair. מהירות רשת נמדדת ב<strong>סיביות</strong> לשנייה, וקבצים ב<strong>בתים</strong>. לכן קישור של 1 Gbps מעביר לכל היותר 125 מגה-בייט בשנייה.</p>
+<h3>ישר או מוצלב</h3>
+<p>ב-10/100 כל התקן משדר על זוג אחד ומקבל על זוג אחר:</p>
+<table><thead><tr><th>התקן</th><th>משדר על פינים</th><th>מקבל על פינים</th></tr></thead><tbody><tr><td>נתב, מחשב, שרת, חומת אש</td><td>1, 2</td><td>3, 6</td></tr><tr><td>מתג, רכזת</td><td>3, 6</td><td>1, 2</td></tr></tbody></table>
+<ul><li><strong>התקנים מקבוצות שונות</strong> (מחשב למתג, נתב למתג): כבל <strong>straight-through</strong>. פין 1 לפין 1.</li><li><strong>התקנים מאותה קבוצה</strong> (מתג למתג, נתב לנתב, מחשב למחשב, <strong>מחשב לנתב</strong>): כבל <strong>crossover</strong>. פין 1 לפין 3, ופין 2 לפין 6.</li></ul>
+<p><strong>Auto MDI-X</strong> מזהה לבד איזה זוג משדר ומתאים את עצמו, ולכן בציוד מודרני כל כבל יעבוד. ב-1000BASE-T כל ארבעת הזוגות משדרים ומקבלים יחד.</p>
+<div class="note exam"><strong>לבחינה</strong><p>מחשב ונתב נמצאים באותה קבוצה. חיבור ישיר ביניהם דורש crossover, אם אין Auto MDI-X.</p></div>
+<h2>סיב אופטי</h2>
+<p>סיב מעביר אור במקום חשמל. לכן אין הפרעות EMI, אין זליגת אות שאפשר לצותת לה, והמרחקים גדולים בהרבה. מחברים אותו דרך <strong>SFP</strong>, מודול שנכנס לחריץ במתג או בנתב. לכל קישור יש שני סיבים: אחד לשידור ואחד לקליטה, ולכן ה-Tx של צד אחד מתחבר ל-Rx של הצד השני.</p>
+<table><thead><tr><th></th><th>Multimode (MMF)</th><th>Single-mode (SMF)</th></tr></thead><tbody><tr><td>קוטר הליבה</td><td>רחב, 50 או 62.5 מיקרון</td><td>צר, כ-9 מיקרון</td></tr><tr><td>מקור אור</td><td>LED או לייזר VCSEL</td><td>לייזר</td></tr><tr><td>איך האור נע</td><td>בכמה זוויות (modes)</td><td>בזווית אחת</td></tr><tr><td>מרחק</td><td>עד כמה מאות מטרים</td><td>קילומטרים רבים</td></tr><tr><td>מחיר המשדר</td><td>זול יותר</td><td>יקר יותר</td></tr></tbody></table>
+<table><thead><tr><th>תקן</th><th>סוג</th><th>מרחק מרבי</th></tr></thead><tbody><tr><td>1000BASE-LX (802.3z)</td><td>MMF או SMF</td><td>550 מ' ב-MMF, ‏5 ק"מ ב-SMF</td></tr><tr><td>10GBASE-SR (802.3ae)</td><td>MMF</td><td>400 מ'</td></tr><tr><td>10GBASE-LR (802.3ae)</td><td>SMF</td><td>10 ק"מ</td></tr><tr><td>10GBASE-ER (802.3ae)</td><td>SMF</td><td>40 ק"מ</td></tr></tbody></table>
+<p>עוזר לזכור: S הוא Short, ‏L הוא Long, ‏E הוא Extended.</p>
+<h3>איך בוחרים</h3>
+<ul><li>עמדת עבודה עד 100 מטר: UTP.</li><li>בין קומות או מבנים קרובים, או ליד מנועים ומכשירי חשמל: MMF.</li><li>בין אתרים מרוחקים: SMF.</li></ul>
+<p>סיב משני סוגים, או SFP שונה בכל צד, הוא <strong>mismatch</strong>: הקישור לא עולה, או עולה עם שגיאות.</p>
+<h2>חיבור משותף וחיבור נקודה לנקודה</h2>
+<p><strong>Shared media</strong>: ברכזת (hub) או ברשת אלחוטית, כל ההתקנים חולקים ערוץ אחד. רק אחד יכול לשדר בכל רגע. זה <strong>half duplex</strong>, וכל הפורטים הם <strong>collision domain</strong> אחד. התקנים ב-half duplex משתמשים ב-<strong>CSMA/CD</strong>: מקשיבים, משדרים אם שקט, ואם יש התנגשות עוצרים, מחכים זמן אקראי ומנסים שוב.</p>
+<p><strong>Point-to-point</strong>: כל פורט של מתג הוא קישור נפרד. שני הצדדים משדרים ומקבלים יחד, <strong>full duplex</strong>, ואין התנגשויות. כל פורט מתג הוא collision domain נפרד.</p>
+<h2>מהירות ו-duplex</h2>
+<pre class="cli">SW1(config)# <b>interface range f0/1 - 12</b>
+SW1(config-if-range)# <b>description ## end hosts ##</b>
+SW1(config-if-range)# <b>speed auto</b>
+SW1(config-if-range)# <b>duplex auto</b>
+SW1(config)# <b>interface range f0/13 - 24</b>
+SW1(config-if-range)# <b>description ## not in use ##</b>
+SW1(config-if-range)# <b>shutdown</b></pre>
+<p>ברירת המחדל היא <code>auto</code> לשניהם: הצדדים מודיעים מה הם יודעים, ובוחרים את הטוב ביותר המשותף. מה קורה כשצד אחד מוגדר ידנית והשני ב-auto?</p>
+<ul><li><strong>מהירות</strong>: ה-auto מזהה את המהירות מהאות. אם נכשל, הוא בוחר את הנמוכה ביותר.</li><li><strong>Duplex</strong>: אי אפשר לזהות. לכן ב-10 או 100 Mbps הוא בוחר <strong>half</strong>, וב-1000 ומעלה <strong>full</strong>.</li></ul>
+<div class="note trap"><strong>מלכודת</strong><p>צד אחד ידני על <code>speed 100</code> ו-<code>duplex full</code>, והשני ב-auto. השני יזהה 100 אבל יבחר half. זה <strong>duplex mismatch</strong>: הקישור up/up, פינג עובד, והרשת איטית עם collisions ו-late collisions.</p></div>
+<p>הפתרון: שני הצדדים auto, או שני הצדדים ידני עם אותם ערכים.</p>
+<h2>מצב הממשק</h2>
+<pre class="cli">SW1# <b>show interfaces status</b>
+Port      Name               Status       Vlan       Duplex  Speed Type
+Fa0/1     ## to R1 ##        connected    trunk      a-full  a-100 10/100BaseTX
+Fa0/2                        connected    1          a-half  a-100 10/100BaseTX
+Fa0/3     ## not in use ##   disabled     1            auto   auto 10/100BaseTX
+Fa0/4                        notconnect   1            auto   auto 10/100BaseTX</pre>
+<p>האות <code>a</code> לפני הערך אומרת שהוא נקבע במשא ומתן.</p>
+<table><thead><tr><th>Status / Protocol</th><th>המשמעות</th></tr></thead><tbody><tr><td>up / up</td><td>תקין</td></tr><tr><td>down / down</td><td>אין כבל, הצד השני כבוי, או אי התאמת מהירות</td></tr><tr><td>administratively down / down</td><td>הוגדר <code>shutdown</code></td></tr><tr><td>up / down</td><td>שכבה 1 תקינה ושכבה 2 לא, למשל אי התאמת encapsulation</td></tr><tr><td>down / down (err-disabled)</td><td>המתג כיבה את הפורט בעצמו, למשל בגלל Port Security</td></tr></tbody></table>
+<p>ממשקי <strong>נתב</strong> מתחילים ב-<code>shutdown</code>, וצריך <code>no shutdown</code>. ממשקי <strong>מתג</strong> פעילים כברירת מחדל.</p>
+<h2>שגיאות ממשק</h2>
+<pre class="cli">SW1# <b>show interfaces f0/2</b>
+FastEthernet0/2 is up, line protocol is up (connected)
+<mark>  Half-duplex, 100Mb/s, media type is 10/100BaseTX</mark>
+     269 packets input, 71059 bytes, 0 no buffer
+     7 runts, 0 giants, 0 throttles
+<mark>     40 input errors, 33 CRC, 0 frame, 0 overrun, 0 ignored</mark>
+     7290 packets output, 429075 bytes, 0 underruns
+<mark>     0 output errors, 151 collisions, 3 interface resets</mark>
+<mark>     0 babbles, 58 late collision, 0 deferred</mark></pre>
+<table><thead><tr><th>מונה</th><th>מה זה</th><th>סיבה אופיינית</th></tr></thead><tbody><tr><td>runts</td><td>קטן מ-64 בתים</td><td>התנגשויות</td></tr><tr><td>giants</td><td>גדול מ-1518 בתים</td><td>הגדרת MTU לא תואמת</td></tr><tr><td>CRC</td><td>ה-FCS לא תואם לתוכן</td><td>כבל פגום, הפרעות</td></tr><tr><td>input errors</td><td>סך כל שגיאות הקבלה</td><td>כולל את כל אלה שמעל</td></tr><tr><td>collisions</td><td>התנגשויות</td><td>תקין רק ב-half duplex</td></tr><tr><td>late collisions</td><td>התנגשות אחרי 64 בתים</td><td><strong>duplex mismatch</strong> או כבל ארוך מדי</td></tr></tbody></table>
+<p>כלל אבחון: <strong>CRC עולה בלי collisions</strong>: כבל או הפרעה. <strong>late collisions</strong>: duplex mismatch.</p>
+<h2>PoE</h2>
+<p><strong>Power over Ethernet</strong>: התקן <strong>PSE</strong> (המתג) מזין התקן <strong>PD</strong> (טלפון, AP, מצלמה) דרך כבל הרשת. לפני שהמתג נותן חשמל, הוא בודק שההתקן באמת מבקש, כדי לא לשרוף מחשב רגיל. אחר כך הוא מסווג כמה הספק נדרש.</p>
+<table><thead><tr><th>שם</th><th>תקן</th><th>הספק בפורט המתג</th><th>זוגות</th></tr></thead><tbody><tr><td>Cisco Inline Power</td><td>קנייני</td><td>7W</td><td>2</td></tr><tr><td>PoE, Type 1</td><td>802.3af</td><td>15.4W</td><td>2</td></tr><tr><td>PoE+‎, Type 2</td><td>802.3at</td><td>30W</td><td>2</td></tr><tr><td>UPoE, Type 3</td><td>802.3bt</td><td>60W</td><td>4</td></tr><tr><td>UPoE+‎, Type 4</td><td>802.3bt</td><td>100W</td><td>4</td></tr></tbody></table>
+<p><strong>Power policing</strong> מגן על המתג מצרכן שלוקח יותר מהמותר:</p>
+<pre class="cli">SW1(config-if)# <b>power inline police</b>
+SW1(config-if)# <b>power inline police action log</b>
+SW1# <b>show power inline police g0/0</b></pre>
+<p>ברירת המחדל של <code>power inline police</code> היא להעביר את הפורט ל-<strong>err-disabled</strong> ולשלוח הודעת syslog. עם <code>action log</code> הממשק מאותחל ונשלחת הודעה, אבל הוא לא נשאר כבוי.</p>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>חבר שני מתגים. בצד אחד הגדר <code>speed 100</code> ו-<code>duplex full</code>, ובצד השני <code>duplex half</code>. בדוק מה קורה, ותקן.</p>
+<details class="sol"><summary>פתרון</summary><pre class="cli">SW2# <b>show interfaces status</b>
+SW2# <b>configure terminal</b>
+SW2(config)# <b>interface f0/1</b>
+SW2(config-if)# <b>speed 100</b>
+SW2(config-if)# <b>duplex full</b>
+SW2(config-if)# <b>end</b>
+SW2# <b>show interfaces f0/1</b></pre>
+<p>ב-Packet Tracer אי התאמת duplex בדרך כלל מפילה את הקישור (line protocol down). בציוד אמיתי הקישור נשאר up/up ורק נעשה איטי, ולכן שם קשה יותר לגלות אותה. CDP יכול לדווח עליה בהודעת <code>%CDP-4-DUPLEX_MISMATCH</code>.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>UTP: ‏100 מטר. MMF: מאות מטרים, זול. SMF: קילומטרים, יקר.</li><li>auto מול ידני ב-100 Mbps: ה-auto הולך ל-half.</li><li>late collisions הם duplex mismatch. CRC הוא כבל או הפרעה.</li><li>PoE: ‏15.4W, ‏30W, ‏60W, ‏100W.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/cables-interfaces.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

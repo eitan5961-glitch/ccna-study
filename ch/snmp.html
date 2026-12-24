@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>SNMP: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="snmp">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>SNMP</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: לגלות תקלה לפני שמתקשרים</h2>
+<p class="lead">200 התקנים. אי אפשר להתחבר לכל אחד כל בוקר ולבדוק אם המעבד עמוס. SNMP מאפשר לשרת אחד לשאול את כולם, ולהם להתריע לבד כשמשהו נופל.</p>
+<p><strong>SNMP</strong> (Simple Network Management Protocol) מגדיר שני צדדים:</p>
+<table><thead><tr><th>צד</th><th>מה זה</th><th>פורט</th></tr></thead><tbody><tr><td><strong>NMS / Manager</strong></td><td>שרת הניטור</td><td>מאזין ב-<strong>UDP 162</strong></td></tr><tr><td><strong>Agent</strong></td><td>תוכנה בתוך ההתקן המנוהל</td><td>מאזין ב-<strong>UDP 161</strong></td></tr></tbody></table>
+<figure><svg viewBox="0 0 480 230" role="img" aria-label="שרת NMS שולח Get ו-Set לנתב בפורט 161. הנתב שולח Trap ו-Inform לשרת בפורט 162."><defs><symbol id="srv" viewBox="0 0 64 44"><rect x="18" y="1" width="28" height="42" rx="3" fill="#0a3a45"/><path d="M23 9h18M23 16h18M23 23h18" stroke="#94d3ec" stroke-width="3"/><circle cx="40" cy="35" r="2.5" fill="#35d782"/></symbol><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol></defs><path class="wire" d="M90 100L390 100"/><use href="#srv" x="60" y="79" width="60" height="42"/><text x="90" y="137" text-anchor="middle" class="b">NMS</text><text x="90" y="154" text-anchor="middle" class="if">listens on 162</text><use href="#rt" x="360" y="79" width="60" height="42"/><text x="390" y="137" text-anchor="middle" class="b">R1, agent</text><text x="390" y="154" text-anchor="middle" class="if">listens on 161</text><text x="240" y="60" text-anchor="middle" class="mid">Get / Set  to 161</text><text x="240" y="135" text-anchor="middle" class="mid">Trap / Inform  to 162</text><text x="390" y="190" text-anchor="middle" class="mid">MIB: OIDs and values</text></svg></figure>
+<h2>MIB ו-OID</h2>
+<p>ה-agent מחזיק <strong>MIB</strong> (Management Information Base): רשימת המשתנים שאפשר לשאול עליהם, כמו מצב ממשק או עומס מעבד. לכל משתנה מזהה, <strong>OID</strong>, במבנה של עץ:</p>
+<p><code>1.3.6.1.2.1.1.5</code> הוא sysName, שם ההתקן. כל מספר הוא ענף.</p>
+<h2>ההודעות</h2>
+<table><thead><tr><th>הודעה</th><th>כיוון</th><th>תפקיד</th></tr></thead><tbody><tr><td><strong>Get</strong></td><td>NMS ל-agent</td><td>קריאת ערך</td></tr><tr><td><strong>GetNext</strong></td><td>NMS ל-agent</td><td>הערך הבא בעץ, לגילוי מה קיים</td></tr><tr><td><strong>GetBulk</strong></td><td>NMS ל-agent</td><td>הרבה ערכים בבת אחת. מ-v2</td></tr><tr><td><strong>Set</strong></td><td>NMS ל-agent</td><td><strong>שינוי</strong> ערך</td></tr><tr><td><strong>Trap</strong></td><td>agent ל-NMS</td><td>התראה <strong>בלי אישור</strong></td></tr><tr><td><strong>Inform</strong></td><td>agent ל-NMS</td><td>התראה <strong>עם אישור</strong>. מ-v2</td></tr><tr><td><strong>Response</strong></td><td>תשובה</td><td>עונה ל-Get, ל-Set ול-Inform</td></tr></tbody></table>
+<div class="note exam"><strong>לבחינה</strong><p><strong>Trap מול Inform</strong>: שתיהן התראות יזומות מההתקן. ‏Trap נשלחת פעם אחת ונשכחת. ‏Inform נשלחת שוב עד שמגיע אישור.</p></div>
+<h2>גרסאות</h2>
+<table><thead><tr><th>גרסה</th><th>אימות</th><th>הצפנה</th></tr></thead><tbody><tr><td><strong>v1</strong></td><td>community string גלוי</td><td>אין</td></tr><tr><td><strong>v2c</strong></td><td>community string גלוי</td><td>אין</td></tr><tr><td><strong>v3</strong></td><td>שם משתמש וסיסמה (hash)</td><td><strong>יש</strong></td></tr></tbody></table>
+<p>‏<strong>Community string</strong> הוא סיסמה בטקסט גלוי: ‏<strong>RO</strong> (read-only) מאפשרת Get, ‏<strong>RW</strong> (read-write) מאפשרת גם Set. ברירות המחדל הנפוצות <code>public</code> ו-<code>private</code> הן הדבר הראשון שתוקף ינסה.</p>
+<p>רמות האבטחה של v3:</p>
+<table><thead><tr><th>רמה</th><th>אימות</th><th>הצפנה</th></tr></thead><tbody><tr><td>noAuthNoPriv</td><td>לא</td><td>לא</td></tr><tr><td>authNoPriv</td><td>כן</td><td>לא</td></tr><tr><td><strong>authPriv</strong></td><td>כן</td><td>כן</td></tr></tbody></table>
+<h2>הגדרת v2c (הרחבה)</h2>
+<pre class="cli">R1(config)# <b>snmp-server contact noc</b>
+R1(config)# <b>snmp-server location rack-3</b>
+R1(config)# <b>snmp-server community N0c-Read ro</b>
+R1(config)# <b>snmp-server community N0c-Write rw</b>
+R1(config)# <b>snmp-server host 192.168.1.50 version 2c N0c-Read</b>
+R1(config)# <b>snmp-server enable traps snmp linkdown linkup</b>
+R1(config)# <b>snmp-server enable traps config</b>
+R1# <b>show snmp</b></pre>
+<h2>איפה נופלים</h2>
+<ul><li><strong>161 מול 162</strong>: ל-agent ‏161, ל-manager ‏162.</li><li><strong>"SNMP רק קורא"</strong>: ‏Set גם משנה.</li><li><strong>v2c מאובטחת יותר מ-v1?</strong> לא. ה-c היא community, גלויה כמו ב-v1.</li><li><strong>SNMP מול Syslog</strong>: ‏SNMP גם נשאל וגם מתריע. ‏<a href="syslog.html">פרק 41, Syslog</a> רק שולח הודעות.</li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>הגדר community לקריאה בנתב. במחשב פתח Desktop, אז MIB Browser. קרא את שם הנתב, ואז נסה לשנות אותו עם ה-community של הקריאה.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">snmp-server community N0c-Read ro
+snmp-server community N0c-Write rw</pre>
+<p>ב-MIB Browser: ‏Advanced, הכנס את כתובת הנתב ואת שתי ה-communities. בעץ: ‏<code>mgmt</code>, ‏<code>mib-2</code>, ‏<code>system</code>, ‏<code>sysName</code>, ופעולה Get. פעולת Set עובדת רק כשה-Write Community נכון.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>Agent ב-161, manager ב-162, ‏UDP.</li><li>Trap בלי אישור, Inform עם.</li><li>v3 היחידה עם הצפנה.</li><li>MIB הוא המאגר, OID הוא המזהה.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/snmp.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

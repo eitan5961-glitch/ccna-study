@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>DTP ו-VTP (הרחבה): CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="dtp-vtp">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>DTP ו-VTP (הרחבה)</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>למה הפרק הזה כאן</h2>
+<p class="lead">שני הפרוטוקולים לא מופיעים במפורש ברשימת הנושאים הרשמית, אבל הם פעילים כברירת מחדל במתגי Cisco, ומסבירים תקלות שכן תפגוש: trunk שלא עלה, או VLANs שנעלמו.</p>
+<p>שניהם <strong>קנייניים של Cisco</strong>, ובשניהם ההמלצה היא <strong>לא להשתמש</strong> ולהגדיר ידנית.</p>
+<h2>DTP: ‏trunk במשא ומתן</h2>
+<p><strong>Dynamic Trunking Protocol</strong> מאפשר לשני מתגים להחליט לבד אם הקישור יהיה trunk.</p>
+<table><thead><tr><th>מצב</th><th>התנהגות</th></tr></thead><tbody><tr><td><code>switchport mode access</code></td><td>תמיד access</td></tr><tr><td><code>switchport mode trunk</code></td><td>תמיד trunk, ועדיין שולח DTP</td></tr><tr><td><code>switchport mode dynamic desirable</code></td><td><strong>מנסה באופן פעיל</strong> ליצור trunk</td></tr><tr><td><code>switchport mode dynamic auto</code></td><td><strong>מחכה</strong>. הופך ל-trunk רק אם הצד השני מבקש</td></tr></tbody></table>
+<p>מה יוצא מכל צירוף:</p>
+<table><thead><tr><th></th><th>trunk</th><th>desirable</th><th>auto</th><th>access</th></tr></thead><tbody><tr><td><strong>trunk</strong></td><td>trunk</td><td>trunk</td><td>trunk</td><td>תקלה</td></tr><tr><td><strong>desirable</strong></td><td>trunk</td><td>trunk</td><td>trunk</td><td>access</td></tr><tr><td><strong>auto</strong></td><td>trunk</td><td>trunk</td><td><strong>access</strong></td><td>access</td></tr><tr><td><strong>access</strong></td><td>תקלה</td><td>access</td><td>access</td><td>access</td></tr></tbody></table>
+<div class="note exam"><strong>לבחינה</strong><p><strong>auto מול auto נשאר access.</strong> שניהם מחכים, ואף אחד לא מבקש. ברירת המחדל במתגים חדשים היא <code>dynamic auto</code>, ולכן חיבור של שני מתגים חדשים לא יוצר trunk לבד.</p></div>
+<p>כיבוי, מטעמי אבטחה. תוקף שמחבר מחשב ושולח DTP עלול לקבל trunk וגישה לכל ה-VLANs:</p>
+<pre class="cli">SW1(config-if)# <b>switchport mode access</b>
+SW1(config-if)# <b>switchport nonegotiate</b></pre>
+<p><code>switchport mode access</code> מפסיקה לשלוח DTP. ב-trunk צריך להוסיף <code>switchport nonegotiate</code>.</p>
+<pre class="cli">SW1# <b>show interfaces g0/0 switchport</b>
+Name: Gi0/0
+Switchport: Enabled
+<mark>Administrative Mode: dynamic auto</mark>
+<mark>Operational Mode: static access</mark>
+Administrative Trunking Encapsulation: negotiate
+Negotiation of Trunking: On</pre>
+<p><strong>Administrative</strong> הוא מה שהוגדר. <strong>Operational</strong> הוא מה שקורה בפועל.</p>
+<h2>VTP: סנכרון VLANs</h2>
+<p><strong>VLAN Trunking Protocol</strong>: יוצרים VLAN במתג אחד, והוא מופיע בכל המתגים. עובר רק ב-<strong>trunk</strong>.</p>
+<table><thead><tr><th>מצב</th><th>יוצר VLANs</th><th>מסתנכרן</th><th>מעביר הודעות הלאה</th></tr></thead><tbody><tr><td><strong>Server</strong> (ברירת מחדל)</td><td>כן</td><td>כן</td><td>כן</td></tr><tr><td><strong>Client</strong></td><td>לא</td><td>כן</td><td>כן</td></tr><tr><td><strong>Transparent</strong></td><td>כן, מקומיים בלבד</td><td>לא</td><td>כן, אם אותו domain</td></tr><tr><td><strong>Off</strong> (גרסה 3)</td><td>כן, מקומיים</td><td>לא</td><td>לא</td></tr></tbody></table>
+<p>כל שינוי מעלה את ה-<strong>revision number</strong> ב-1. מתג שמקבל הודעה עם מספר <strong>גבוה יותר</strong> מעתיק את כל מסד ה-VLANs ומוחק את שלו.</p>
+<div class="note trap"><strong>מלכודת</strong><p>חיברת לרשת מתג ישן מהמחסן. ה-domain זהה, וה-revision שלו גבוה יותר. כל המתגים ברשת מוחקים את ה-VLANs שלהם ומעתיקים את שלו, וכל המשתמשים מתנתקים. <strong>גם מתג במצב client יכול לגרום לזה.</strong></p></div>
+<p>איפוס ה-revision ל-0 לפני חיבור מתג: מעבירים ל-<code>transparent</code>, או משנים את ה-domain לשם אחר.</p>
+<pre class="cli">SW1(config)# <b>vtp domain cisco</b>
+SW1(config)# <b>vtp mode transparent</b>
+SW1# <b>show vtp status</b>
+VTP Version capable             : 1 to 3
+VTP version running             : 1
+VTP Domain Name                 : cisco
+<mark>VTP Operating Mode                : Transparent</mark>
+Number of existing VLANs          : 5
+<mark>Configuration Revision            : 0</mark></pre>
+<ul><li>מתג עם domain ריק מצטרף לבד ל-domain של ההודעה הראשונה שהוא מקבל.</li><li>גרסאות 1 ו-2 מסנכרנות VLANs ‏1 עד 1005 בלבד. גרסה 3 תומכת גם בטווח המורחב, ודורשת לבחור primary server.</li></ul>
+<h2>מה עושים בפועל</h2>
+<pre class="copy">vtp mode transparent
+interface g0/1
+switchport mode trunk
+switchport nonegotiate
+interface range f0/1 - 24
+switchport mode access
+switchport nonegotiate</pre>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>שלושה מתגים בשרשרת. הגדר SW1 ‏server ו-SW3 ‏client ב-domain ‏<code>cisco</code>, ו-SW2 ‏transparent. צור VLAN 10 ב-SW1.</p>
+<details class="sol"><summary>מה אמורים לראות</summary><p>VLAN 10 מופיע ב-SW3 ולא ב-SW2. ‏SW2 העביר את ההודעה הלאה בלי ליישם אותה. ב-<code>show vtp status</code> ה-revision ב-SW1 וב-SW3 זהה, וב-SW2 הוא 0. ניסיון ליצור VLAN ב-SW3 ייכשל, כי הוא client.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>auto ו-auto: ‏access. ‏desirable עם כל דבר חוץ מ-access: ‏trunk.</li><li><code>switchport nonegotiate</code> מכבה DTP.</li><li>VTP: ‏revision גבוה מנצח ומוחק.</li><li>transparent: ‏revision 0, לא מסתנכרן.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/dtp-vtp.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

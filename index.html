@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>CCNA 200-301: אתר לימוד</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="bar"><div class="wrap"><a href="index.html">CCNA 200-301</a><a href="#todo">הפרקים</a><a href="exam.html">סימולציות</a><a href="subnet.html">Subnetting</a><a href="commands.html">פקודות</a><a href="review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap">
+<h1>60 פורטים עד ה-CCNA</h1>
+<p id="sum"></p>
+<a class="go" id="go" href="#todo">לרשימת הפרקים</a>
+<div class="rack" id="rack"></div>
+<p class="key"><span style="--c:var(--led)">למדתי</span><span style="--c:var(--amber)">יש טעויות לחזרה</span><span style="--c:#4b7a86">עוד לא</span></p>
+</div></header>
+<main>
+<div class="wrap" id="todo"><div id="list"></div></div>
+<section class="move"><div class="wrap">
+<h2>העברת ההתקדמות למכשיר אחר</h2>
+<p>הסימונים נשמרים בדפדפן הזה בלבד. כדי להמשיך בטלפון או במחשב אחר, העתק את הקוד כאן וטען אותו שם.</p>
+<div class="row"><button type="button" id="out">העתקת הקוד</button><button type="button" id="in">טעינת הקוד</button></div>
+<textarea id="code" aria-label="קוד העברה" spellcheck="false"></textarea>
+<p id="msg" role="status"></p>
+<h2>תרגול של Cisco</h2>
+<p><a href="https://learningnetwork.cisco.com/s/study-materials/a1c3i0000007q2fAAA/ccna-prep-program-practice-quiz" target="_blank" rel="noopener">שאלון תרגול של Cisco Learning Network</a> ו<a href="https://learningcontent.cisco.com/documents/marketing/exam-topics/200-301-CCNA-v1.1.pdf" target="_blank" rel="noopener">רשימת הנושאים הרשמית ל-v1.1</a>.</p>
+</div></section>
+</main>
+<script src="data/chapters.js"></script>
+<script src="assets/store.js"></script>
+<script src="assets/home.js"></script>
+</body>
+</html>

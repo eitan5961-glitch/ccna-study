@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>NTP: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="ntp">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>NTP</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: שלושה לוגים, שלוש שעות</h2>
+<p class="lead">תקלה עברה דרך שלושה נתבים. באחד השעון מראה 14:02, בשני 13:47 ובשלישי 2002. אי אפשר לדעת מה קרה קודם. שעון נכון נחוץ גם לתעודות דיגיטליות ולהזדהות.</p>
+<p>לכל התקן יש שעון פנימי, אבל הוא <strong>סוטה</strong> עם הזמן. <strong>NTP</strong> (Network Time Protocol) מסנכרן את כולם עם מקור אחד, ב-<strong>UDP 123</strong>. הדיוק: כמילי-שנייה ברשת מקומית, ועד כ-50 באינטרנט.</p>
+<h2>השעון הידני, בקצרה</h2>
+<pre class="cli">R1# <b>clock set 14:30:00 24 Dec 2026</b>
+R1# <b>show clock detail</b>
+14:30:04.123 UTC Thu Dec 24 2026
+<mark>Time source is user configuration</mark>
+R1(config)# <b>clock timezone IST 2</b>
+R1(config)# <b>clock summer-time IDT recurring last Fri Mar 2:00 last Sun Oct 2:00</b></pre>
+<ul><li>כוכבית לפני השעה (<code>*14:30:04</code>): השעון <strong>לא נחשב אמין</strong>.</li><li>יש שני שעונים: ‏<strong>clock</strong> בתוכנה ו-<strong>calendar</strong> בחומרה, ששורד אתחול. ‏<code>clock update-calendar</code> מעתיקה מהתוכנה לחומרה, ו-<code>clock read-calendar</code> להפך.</li></ul>
+<div class="note trap"><strong>מלכודת</strong><p>NTP מעביר רק <strong>UTC</strong>. ‏timezone ושעון קיץ מגדירים בכל התקן בנפרד. אם השעה שגויה בדיוק בשעתיים, הבעיה היא timezone, לא NTP.</p></div>
+<h2>Stratum</h2>
+<p>המרחק ממקור השעון. <strong>נמוך הוא טוב</strong>.</p>
+<figure><svg viewBox="0 0 480 330" role="img" aria-label="שעון אטומי בראש, מתחתיו שרת stratum 1, מתחתיו שני נתבים stratum 2, ומתחתיהם stratum 3."><defs><symbol id="cloud" viewBox="0 0 64 44"><path d="M16 38a12 12 0 0 1-1-24 17 17 0 0 1 32-3 13 13 0 0 1 3 27z" fill="#1f7488"/></symbol><symbol id="srv" viewBox="0 0 64 44"><rect x="18" y="1" width="28" height="42" rx="3" fill="#0a3a45"/><path d="M23 9h18M23 16h18M23 23h18" stroke="#94d3ec" stroke-width="3"/><circle cx="40" cy="35" r="2.5" fill="#35d782"/></symbol><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol></defs><path class="wire" d="M240 40L240 120"/><path class="wire" d="M240 120L130 210"/><path class="wire" d="M240 120L350 210"/><path class="wire" d="M130 210L130 295"/><path class="wire" d="M350 210L350 295"/><path class="wire dash" d="M130 210L350 210"/><use href="#cloud" x="210" y="19" width="60" height="42"/><text x="275" y="37" class="b">Reference clock</text><text x="275" y="54" class="if">stratum 0</text><use href="#srv" x="210" y="99" width="60" height="42"/><text x="275" y="117" class="b">Primary server</text><text x="275" y="134" class="if">stratum 1</text><use href="#rt" x="100" y="189" width="60" height="42"/><text x="95" y="207" text-anchor="end" class="b">R1</text><text x="95" y="224" text-anchor="end" class="if">stratum 2</text><use href="#rt" x="320" y="189" width="60" height="42"/><text x="385" y="207" class="b">R2</text><text x="385" y="224" class="if">stratum 2</text><use href="#sw" x="100" y="274" width="60" height="42"/><text x="95" y="292" text-anchor="end" class="b">SW1</text><text x="95" y="309" text-anchor="end" class="if">stratum 3</text><use href="#sw" x="320" y="274" width="60" height="42"/><text x="385" y="292" class="b">SW2</text><text x="385" y="309" class="if">stratum 3</text><text x="240" y="230" text-anchor="middle" class="mid">peer</text></svg></figure>
+<ul><li><strong>0</strong>: השעון עצמו, אטומי או GPS. לא ברשת.</li><li><strong>1</strong>: ‏<strong>primary server</strong>, מחובר ישירות לשעון.</li><li><strong>2 ומעלה</strong>: ‏<strong>secondary servers</strong>. מסונכרנים מ-NTP.</li><li><strong>15</strong> הוא המקסימום. <strong>16</strong> אומר לא מסונכרן.</li></ul>
+<p>לקוח של stratum N הופך ל-stratum <strong>N+1</strong>, ויכול לשמש שרת לאחרים. התקן יכול להיות server ו-client בו זמנית.</p>
+<p><strong>Peer</strong> (symmetric active): שני התקנים באותה רמה שמגבים זה את זה.</p>
+<h2>הגדרה</h2>
+<h3>Client</h3>
+<pre class="cli">R1(config)# <b>ntp server 203.0.113.50 prefer</b>
+R1(config)# <b>ntp server 203.0.113.51</b></pre>
+<p>כמה שרתים ליתירות. ‏<code>prefer</code> מעדיפה אחד.</p>
+<h3>Server פנימי</h3>
+<pre class="cli">SW1(config)# <b>ntp server 10.1.1.1</b>
+R1(config)# <b>ntp source loopback 0</b></pre>
+<p>R1 מסונכרן מבחוץ, וכל השאר ממנו. לא צריך פקודה מיוחדת: מי שמסונכרן, עונה. ‏<code>ntp source loopback 0</code> קובעת שההודעות יוצאות מכתובת ה-loopback, שלא נופלת.</p>
+<h3>Server בלי אינטרנט</h3>
+<pre class="cli">R1(config)# <b>ntp master</b>
+R1(config)# <b>ntp master 5</b></pre>
+<p>R1 משתמש בשעון של עצמו כמקור. ברירת המחדל היא stratum <strong>8</strong>.</p>
+<h3>Peer</h3>
+<pre class="cli">R1(config)# <b>ntp peer 10.0.0.2</b></pre>
+<h3>Authentication (הרחבה)</h3>
+<pre class="cli">R1(config)# <b>ntp authenticate</b>
+R1(config)# <b>ntp authentication-key 1 md5 S3cretKey</b>
+R1(config)# <b>ntp trusted-key 1</b>
+R1(config)# <b>ntp server 10.1.1.1 key 1</b></pre>
+<p>הלקוח מוודא שהשעה מגיעה מהשרת הנכון. בשרת לא צריך את השורה האחרונה.</p>
+<h2>אימות</h2>
+<pre class="cli">R1# <b>show ntp associations</b>
+  address         ref clock       st   when   poll reach  delay  offset   disp
+<mark>*~203.0.113.50   .GPS.            1     41     64   377  9.021   1.214  0.985</mark>
++~203.0.113.51   203.0.113.50     2     12     64   377 11.310   2.007  1.102
+ * sys.peer, # selected, + candidate, - outlyer, x falseticker, ~ configured
+R1# <b>show ntp status</b>
+<mark>Clock is synchronized, stratum 2, reference is 203.0.113.50</mark></pre>
+<ul><li><code>*</code> הוא השרת שממנו מסונכרנים <strong>עכשיו</strong>. ‏<code>+</code> מועמד. ‏<code>~</code> הוגדר ידנית.</li><li><code>st</code> הוא ה-stratum של <strong>השרת</strong>. ה-stratum שלי מופיע ב-<code>show ntp status</code>.</li><li>סנכרון ראשון לוקח כמה דקות. עד אז כתוב <code>unsynchronized, stratum 16</code>.</li></ul>
+<h2>תקלות</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה</th></tr></thead><tbody><tr><td><code>unsynchronized, stratum 16</code></td><td>אין הגעה לשרת, ACL חוסם UDP 123, או שפשוט צריך לחכות</td></tr><tr><td>השעה מסונכרנת ושגויה בכמה שעות</td><td>‏timezone</td></tr><tr><td><code>reach 0</code></td><td>אף תשובה לא הגיעה</td></tr></tbody></table>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>שלושה נתבים בשורה. R1 הוא המקור, stratum 5. ‏R2 מסונכרן מ-R1, ו-R3 מ-R2. איזה stratum יהיה ל-R3?</p>
+<details class="sol"><summary>פתרון</summary><p>R1:</p>
+<pre class="copy">ntp master 5</pre>
+<p>R2:</p>
+<pre class="copy">ntp server 10.0.12.1</pre>
+<p>R3:</p>
+<pre class="copy">ntp server 10.0.23.2
+end
+show ntp status</pre>
+<p>R3 יהיה <strong>stratum 7</strong>: ‏R1 הוא 5, ‏R2 הוא 6. הסנכרון יכול לקחת כמה דקות, גם בסימולטור.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>UDP 123. נמוך הוא טוב. ‏1 עד 15, ‏16 לא מסונכרן.</li><li><code>ntp server</code> מגדירה <strong>client</strong>. ‏<code>ntp master</code> הופכת לשרת, stratum 8.</li><li>UTC בלבד. ‏<code>*</code> הוא השרת הנבחר.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/ntp.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

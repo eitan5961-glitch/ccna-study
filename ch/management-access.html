@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>גישת ניהול להתקנים וממשק ה-WLC: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="management-access">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>גישת ניהול להתקנים וממשק ה-WLC</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: המתג בארון נעול בקומה 4</h2>
+<p class="lead">אף אחד לא הולך לארון עם כבל console בשביל כל שינוי. מגדירים גישה מרחוק, ובוחרים שיטה שלא חושפת את הסיסמה לכל מי שמאזין.</p>
+<h2>שיטות הגישה</h2>
+<table><thead><tr><th>שיטה</th><th>פורט</th><th>מוצפן?</th><th>למה</th></tr></thead><tbody><tr><td><strong>Console</strong></td><td>כבל</td><td>לא רלוונטי</td><td>התקנה ראשונה, שחזור</td></tr><tr><td><strong>Telnet</strong></td><td>TCP 23</td><td><strong>לא</strong></td><td>רק במעבדה</td></tr><tr><td><strong>SSH</strong></td><td>TCP 22</td><td>כן</td><td>ברירת המחדל לניהול</td></tr><tr><td><strong>HTTP</strong></td><td>TCP 80</td><td><strong>לא</strong></td><td>להימנע</td></tr><tr><td><strong>HTTPS</strong></td><td>TCP 443</td><td>כן</td><td>ממשק גרפי, WLC</td></tr><tr><td><strong>TACACS+‎ / RADIUS</strong></td><td>TCP 49 / UDP 1812-1813</td><td>חלקי או מלא</td><td>אימות מרכזי, לא דרך כניסה. <a href="aaa.html">פרק 47, AAA: ‏RADIUS ו-TACACS+‎</a></td></tr><tr><td><strong>Cloud managed</strong></td><td>HTTPS</td><td>כן</td><td>‏Meraki, ניהול בדפדפן מכל מקום</td></tr></tbody></table>
+<p><strong>In-band</strong>: ניהול דרך הרשת הרגילה. <strong>Out-of-band</strong>: דרך רשת או כבל נפרדים, למשל console או פורט ניהול ייעודי. כשהרשת נופלת, רק out-of-band עובד.</p>
+<figure><svg viewBox="0 0 480 220" role="img" aria-label="מנהל מתחבר בשני נתיבים: דרך הרשת ב-SSH, ודרך כבל console ישיר."><defs><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol></defs><path class="wire" d="M60 60L240 60"/><path class="wire" d="M240 60L400 60"/><path class="wire dash" d="M400 170L400 60"/><use href="#pc" x="30" y="39" width="60" height="42"/><text x="60" y="97" text-anchor="middle" class="b">Admin</text><use href="#sw" x="210" y="39" width="60" height="42"/><text x="240" y="97" text-anchor="middle" class="b">Network</text><use href="#sw" x="370" y="39" width="60" height="42"/><text x="435" y="65" class="b">SW1</text><use href="#pc" x="370" y="149" width="60" height="42"/><text x="365" y="175" text-anchor="end" class="b">Laptop</text><text x="150" y="80" text-anchor="middle" class="mid">SSH</text><text x="392" y="120" text-anchor="end" class="mid">console</text></svg></figure>
+<h2>מתג שכבה 2 צריך כתובת</h2>
+<p>למתג אין כתובת, כי הוא לא מנתב. בשביל ניהול נותנים לו SVI אחד ו-default gateway:</p>
+<pre class="cli">SW1(config)# <b>interface vlan 99</b>
+SW1(config-if)# <b>ip address 192.168.99.11 255.255.255.0</b>
+SW1(config-if)# <b>no shutdown</b>
+SW1(config-if)# <b>exit</b>
+SW1(config)# <b>ip default-gateway 192.168.99.1</b></pre>
+<div class="note trap"><strong>מלכודת</strong><p>בלי <code>ip default-gateway</code> אפשר לנהל את המתג רק מאותה רשת. משתמשים עדיין גולשים כרגיל, כי המתג לא מנתב אותם. במתג L3 עם <code>ip routing</code>, הפקודה הזו לא משפיעה, וצריך <code>ip route 0.0.0.0 0.0.0.0</code>.</p></div>
+<h2>קווי הגישה</h2>
+<pre class="cli">SW1(config)# <b>line console 0</b>
+SW1(config-line)# <b>password cisco</b>
+SW1(config-line)# <b>login</b>
+SW1(config)# <b>line vty 0 15</b>
+SW1(config-line)# <b>login local</b>
+SW1(config-line)# <b>transport input ssh</b>
+SW1(config-line)# <b>exec-timeout 5 0</b></pre>
+<ul><li><strong>VTY</strong> הם 16 קווים וירטואליים, 0 עד 15, כלומר עד 16 חיבורים יחד.</li><li><code>login</code> דורשת את סיסמת הקו. <code>login local</code> דורשת שם משתמש וסיסמה מהמסד המקומי. ‏<code>no login</code> נכנס בלי סיסמה.</li><li><code>transport input</code>: ‏<code>ssh</code>, ‏<code>telnet</code>, ‏<code>all</code>, ‏<code>none</code>.</li></ul>
+<p>ההגדרה המלאה של SSH ב<a href="ssh.html">פרק 42, SSH</a>.</p>
+<h2>ניהול בדפדפן</h2>
+<pre class="cli">R1(config)# <b>ip http server</b>
+R1(config)# <b>ip http secure-server</b>
+R1(config)# <b>ip http authentication local</b></pre>
+<p>מכבים את הראשונה ומשאירים רק את ה-HTTPS.</p>
+<h2>גישה ל-WLC</h2>
+<ul><li><strong>GUI</strong> ב-HTTPS לכתובת ה-management interface. זו הדרך הרגילה.</li><li><strong>CLI</strong> ב-SSH או ב-console.</li><li><strong>WLAN Express</strong>: הגדרה ראשונית בדפדפן.</li><li>כברירת מחדל <strong>אי אפשר</strong> לנהל מתוך לקוח אלחוטי. מאפשרים ב-Management Via Wireless.</li></ul>
+<p>הגבלת גישה ל-WLC נעשית ב-<strong>CPU ACL</strong>: ‏ACL שמוחלת על תעבורה שמיועדת ל-WLC עצמו.</p>
+<h2>לקרוא את ממשק ה-WLC</h2>
+<p>הבחינה מציגה צילום מסך ושואלת איפה לשנות. זה המבנה בממשק הקלאסי (AireOS):</p>
+<table><thead><tr><th>לשונית</th><th>מה יש שם</th></tr></thead><tbody><tr><td><strong>Monitor</strong></td><td>תמונת מצב: ‏APs, לקוחות, ‏rogue APs</td></tr><tr><td><strong>WLANs</strong></td><td>יצירת WLAN: ‏SSID, אבטחה, QoS</td></tr><tr><td><strong>Controller</strong></td><td>ממשקים (dynamic interfaces), ‏LAG, ‏DHCP, ‏NTP, ‏mobility</td></tr><tr><td><strong>Wireless</strong></td><td>הגדרות APs: מצב, ערוצים, עוצמה</td></tr><tr><td><strong>Security</strong></td><td>שרתי RADIUS ו-TACACS+‎, ‏ACL, סינון MAC</td></tr><tr><td><strong>Management</strong></td><td>HTTP/HTTPS, ‏SSH, ‏SNMP, משתמשים, ‏Management Via Wireless</td></tr><tr><td><strong>Commands</strong></td><td>אתחול, שדרוג, גיבוי</td></tr></tbody></table>
+<p>בתוך הגדרת WLAN יש לשוניות <strong>General, Security, QoS, Policy-Mapping, Advanced</strong>:</p>
+<h3>General</h3>
+<ul><li><strong>Profile Name</strong> ו-<strong>SSID</strong>.</li><li><strong>Status</strong>: ‏Enabled. ברירת המחדל כבויה, וזה מה ששוכחים.</li><li><strong>Interface</strong>: ה-dynamic interface, כלומר ה-VLAN של הלקוחות.</li><li><strong>Broadcast SSID</strong>.</li></ul>
+<h3>Security</h3>
+<ul><li><strong>Layer 2</strong>: ‏WPA+WPA2, ‏PSK או 802.1X. מכאן מגדירים את הסיסמה.</li><li><strong>Layer 3</strong>: ‏<strong>Web Authentication</strong> (דף כניסה), <strong>Web Passthrough</strong> (אישור תנאים בלי סיסמה).</li><li><strong>AAA Servers</strong>: אילו שרתי RADIUS.</li></ul>
+<h3>QoS</h3>
+<table><thead><tr><th>פרופיל</th><th>שימוש</th></tr></thead><tbody><tr><td><strong>Platinum</strong></td><td>קול</td></tr><tr><td><strong>Gold</strong></td><td>וידאו</td></tr><tr><td><strong>Silver</strong></td><td>best effort, <strong>ברירת המחדל</strong></td></tr><tr><td><strong>Bronze</strong></td><td>רקע, אורחים</td></tr></tbody></table>
+<h3>Advanced</h3>
+<ul><li><strong>Client Load Balancing</strong>: מעביר לקוחות ל-AP פחות עמוס.</li><li><strong>Band Select</strong>: דוחף לקוחות ל-5 GHz.</li><li><strong>P2P Blocking Action</strong>: חוסם תקשורת בין לקוחות באותו WLAN. שימושי לאורחים.</li><li><strong>Session Timeout</strong>, ‏<strong>AAA Override</strong>, ‏<strong>Client Exclusion</strong>.</li><li><strong>FlexConnect Local Switching</strong>.</li></ul>
+<p>הקמה מלאה, צעד אחר צעד, ב<a href="wlan-config.html">פרק 55, הגדרת WLAN עם WPA2 PSK</a>.</p>
+<h2>תקלות</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה</th></tr></thead><tbody><tr><td><code>Connection refused</code></td><td><code>transport input</code> לא מתירה, או SSH לא מוגדר</td></tr><tr><td><code>Password required, but none set</code></td><td>‏<code>login</code> בלי <code>password</code> בקו</td></tr><tr><td>אין גישה למתג מרשת אחרת</td><td>חסר <code>ip default-gateway</code></td></tr><tr><td>WLAN מוגדר ולא נראה</td><td>‏Status הוא Disabled, או Broadcast SSID כבוי</td></tr></tbody></table>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>תן למתג 2960 כתובת ניהול ב-VLAN 99, והתחבר אליו ב-Telnet ממחשב ברשת אחרת דרך נתב. אחר כך חסום Telnet.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">vlan 99
+exit
+interface vlan 99
+ip address 192.168.99.11 255.255.255.0
+no shutdown
+exit
+ip default-gateway 192.168.99.1
+enable secret ccna
+username admin secret ccna
+line vty 0 15
+login local
+transport input telnet</pre>
+<p>לחסימה: <code>transport input ssh</code>. ודא שלפחות פורט אחד ב-VLAN 99 פעיל, אחרת ה-SVI יהיה down.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>Telnet ו-HTTP גלויים. ‏SSH ו-HTTPS מוצפנים.</li><li>מתג שכבה 2: ‏SVI ו-<code>ip default-gateway</code>.</li><li>QoS ב-WLC: ‏Platinum קול, Gold וידאו, Silver ברירת מחדל, Bronze רקע.</li><li>dynamic interfaces בלשונית Controller, שרתי RADIUS בלשונית Security.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/management-access.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

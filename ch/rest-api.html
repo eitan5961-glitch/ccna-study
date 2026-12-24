@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>REST API: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="rest-api">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>REST API</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: תוכנה לא יודעת לקרוא CLI</h2>
+<p class="lead">הפלט של <code>show ip interface brief</code> נוח לאדם. סקריפט צריך לפרק אותו לפי רווחים, ובגרסה הבאה הוא נשבר. API נותן לתוכנה לבקש מידע ולקבל אותו במבנה קבוע.</p>
+<p><strong>API</strong> (Application Programming Interface) הוא ממשק בין שתי תוכנות. ‏<strong>REST</strong> הוא סגנון של API שמשתמש לרוב ב-<strong>HTTP</strong>.</p>
+<h2>CRUD ופעולות HTTP</h2>
+<table><thead><tr><th>CRUD</th><th>HTTP</th><th>משמעות</th></tr></thead><tbody><tr><td><strong>C</strong>reate</td><td><strong>POST</strong></td><td>ליצור חדש</td></tr><tr><td><strong>R</strong>ead</td><td><strong>GET</strong></td><td>לקרוא</td></tr><tr><td><strong>U</strong>pdate</td><td><strong>PUT</strong></td><td>להחליף את כולו</td></tr><tr><td><strong>U</strong>pdate</td><td><strong>PATCH</strong></td><td>לשנות חלק</td></tr><tr><td><strong>D</strong>elete</td><td><strong>DELETE</strong></td><td>למחוק</td></tr></tbody></table>
+<div class="note exam"><strong>לבחינה</strong><p><strong>POST יוצר, PUT מחליף, PATCH משנה חלק.</strong> ‏GET הוא היחיד שלא משנה כלום.</p></div>
+<h2>בקשה ותשובה</h2>
+<figure><svg viewBox="0 0 480 176" role="img" aria-label="לקוח שולח GET לבקר ומקבל 200 OK עם גוף JSON."><path class="life" d="M70 40V168"/><rect class="net" x="4" y="8" width="132" height="32" rx="5"/><text x="70" y="29" text-anchor="middle" class="b">Client</text><path class="life" d="M410 40V168"/><rect class="net" x="344" y="8" width="132" height="32" rx="5"/><text x="410" y="29" text-anchor="middle" class="b">Controller</text><text x="240" y="62" text-anchor="middle" class="if">GET /api/v1/network-device</text><path class="wire arr" d="M70 71H410m-9 -5l9 5l-9 5"/><text x="240.0" y="110" text-anchor="middle" class="mid">URI, headers, optional body</text><text x="240" y="138" text-anchor="middle" class="if">200 OK + JSON</text><path class="wire arr" d="M410 147H70m9 -5l-9 5l9 5"/></svg></figure>
+<h3>ה-URI</h3>
+<p><code>https://sandbox.example.com/dna/intent/api/v1/network-device?hostname=SW1</code></p>
+<table><thead><tr><th>חלק</th><th>בדוגמה</th></tr></thead><tbody><tr><td>Scheme</td><td><code>https</code></td></tr><tr><td>Authority</td><td><code>sandbox.example.com</code></td></tr><tr><td>Path</td><td><code>/dna/intent/api/v1/network-device</code></td></tr><tr><td>Query</td><td><code>hostname=SW1</code></td></tr></tbody></table>
+<h3>Headers</h3>
+<table><thead><tr><th>Header</th><th>תפקיד</th></tr></thead><tbody><tr><td><code>Accept: application/json</code></td><td>באיזה פורמט אני רוצה את <strong>התשובה</strong></td></tr><tr><td><code>Content-Type: application/json</code></td><td>באיזה פורמט <strong>הגוף שאני שולח</strong></td></tr><tr><td><code>Authorization: ...</code></td><td>פרטי האימות</td></tr></tbody></table>
+<h2>קודי תשובה</h2>
+<table><thead><tr><th>טווח</th><th>משמעות</th><th>נפוצים</th></tr></thead><tbody><tr><td><strong>1xx</strong></td><td>מידע</td><td>102 Processing</td></tr><tr><td><strong>2xx</strong></td><td><strong>הצלחה</strong></td><td><strong>200</strong> OK, ‏<strong>201</strong> Created, ‏<strong>204</strong> No Content</td></tr><tr><td><strong>3xx</strong></td><td>הפניה</td><td>301 Moved Permanently</td></tr><tr><td><strong>4xx</strong></td><td><strong>טעות של הלקוח</strong></td><td><strong>400</strong> Bad Request, ‏<strong>401</strong> Unauthorized, ‏<strong>403</strong> Forbidden, ‏<strong>404</strong> Not Found</td></tr><tr><td><strong>5xx</strong></td><td><strong>טעות של השרת</strong></td><td><strong>500</strong> Internal Server Error</td></tr></tbody></table>
+<ul><li><strong>401</strong>: לא הזדהית, או שההזדהות שגויה.</li><li><strong>403</strong>: הזדהית, ואין לך הרשאה.</li></ul>
+<h2>מה הופך API ל-REST</h2>
+<table><thead><tr><th>עיקרון</th><th>משמעות</th></tr></thead><tbody><tr><td><strong>Client-server</strong></td><td>שני הצדדים נפרדים ומתפתחים בנפרד</td></tr><tr><td><strong>Stateless</strong></td><td>השרת <strong>לא זוכר</strong> בקשות קודמות. כל בקשה מכילה הכול, כולל אימות</td></tr><tr><td><strong>Cacheable</strong></td><td>תשובה מסומנת אם מותר לשמור אותה</td></tr><tr><td><strong>Uniform interface</strong></td><td>אותה צורת פנייה לכל משאב</td></tr><tr><td><strong>Layered system</strong></td><td>אפשר לשים שרתים ביניים בדרך</td></tr><tr><td>Code-on-demand</td><td>אופציונלי</td></tr></tbody></table>
+<div class="note trap"><strong>מלכודת</strong><p>HTTP רץ מעל TCP, ו-TCP הוא stateful. זה לא סותר: ‏<strong>stateless</strong> מתאר את ה-API, לא את התעבורה.</p></div>
+<h2>סוגי אימות</h2>
+<table><thead><tr><th>סוג</th><th>איך</th><th>יתרון וחיסרון</th></tr></thead><tbody><tr><td><strong>Basic</strong></td><td>משתמש וסיסמה בכל בקשה, ב-<strong>Base64</strong></td><td>פשוט. Base64 הוא <strong>קידוד, לא הצפנה</strong>. חייבים HTTPS</td></tr><tr><td><strong>Bearer token</strong></td><td>מזדהים פעם אחת, מקבלים <strong>token</strong>, ושולחים אותו</td><td>פג אחרי זמן. מי שמחזיק אותו, משתמש בו</td></tr><tr><td><strong>API key</strong></td><td>מפתח קבוע לכל יישום</td><td>פשוט. לא פג לבד, וצריך להחליף ידנית</td></tr><tr><td><strong>OAuth 2.0</strong></td><td>‏token מוגבל, דרך <strong>צד שלישי</strong></td><td>בלי למסור סיסמה. "התחבר עם Google"</td></tr></tbody></table>
+<pre class="cli">Authorization: Basic YWRtaW46Y2lzY28=
+Authorization: Bearer eyJhbGciOiJIUzI1NiIs...</pre>
+<p>לשים API key ב-URL זה רע: כתובות נשמרות בלוגים.</p>
+<h2>דוגמה מלאה</h2>
+<pre class="cli">$ <b>curl -X POST https://controller.example.com/dna/system/api/v1/auth/token -u admin:secret</b>
+{"Token": "eyJhbGciOi..."}
+$ <b>curl -X GET https://controller.example.com/dna/intent/api/v1/network-device -H "X-Auth-Token: eyJhbGciOi..."</b>
+{"response": [{"hostname": "SW1", "managementIpAddress": "10.10.20.80"}]}</pre>
+<p>קודם token, ואז בקשה איתו.</p>
+<h2>Data encoding</h2>
+<p>הגוף מגיע לרוב ב-<strong>JSON</strong>, ולפעמים ב-XML או ב-YAML. על כך ב<a href="json-data.html">פרק 59, JSON (ובקצרה XML ו-YAML)</a>.</p>
+<h2>תרגיל</h2>
+<p>איזו פעולה ואיזה קוד תשובה צפוי? (א) להוסיף VLAN חדש. (ב) לשנות רק את שם ה-VLAN. (ג) לבקש התקן שלא קיים. (ד) בקשה עם token שפג. (ה) משתמש לקריאה בלבד מנסה למחוק.</p>
+<details class="sol"><summary>פתרון</summary><p>(א) POST, ‏201. (ב) PATCH, ‏200 או 204. (ג) GET, ‏404. (ד) 401. (ה) DELETE, ‏403.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>POST, ‏GET, ‏PUT, ‏PATCH, ‏DELETE.</li><li>2xx הצלחה, 4xx לקוח, 5xx שרת. ‏401 מול 403.</li><li>stateless.</li><li>Basic, ‏Bearer, ‏API key, ‏OAuth.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/rest-api.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

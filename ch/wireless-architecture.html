@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ארכיטקטורות אלחוט, מצבי AP וחיבורי WLC: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="wireless-architecture">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>ארכיטקטורות אלחוט, מצבי AP וחיבורי WLC</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: 300 נקודות גישה</h2>
+<p class="lead">AP אחד מגדירים ידנית. ב-300 APs, שינוי סיסמה הוא שבוע עבודה, ו-APs סמוכים מפריעים זה לזה. שלוש ארכיטקטורות עונות על השאלה: איפה יושב המוח של הרשת האלחוטית?</p>
+<h2>שלוש ארכיטקטורות</h2>
+<h3>Autonomous</h3>
+<p>כל AP עצמאי, מוגדר בנפרד. מתחבר למתג ב-<strong>trunk</strong>, כי הוא מעביר בעצמו כל SSID ל-VLAN שלו. מתאים לרשת קטנה. החיסרון: ה-VLANs נמתחים בכל הרשת, וכל שינוי נעשה ב-AP אחר AP.</p>
+<h3>Lightweight עם WLC</h3>
+<p><strong>Split-MAC</strong>: העבודה מתחלקת.</p>
+<table><thead><tr><th>AP (זמן אמת)</th><th>WLC (ניהול)</th></tr></thead><tbody><tr><td>שידור וקליטה</td><td>ניהול ערוצים ועוצמה, <strong>RRM</strong></td></tr><tr><td>הצפנה ופענוח</td><td>אימות לקוחות</td></tr><tr><td>beacons ו-probes</td><td>roaming</td></tr><tr><td>תעדוף חבילות</td><td>אבטחה ו-QoS</td></tr></tbody></table>
+<p>ה-AP וה-WLC מדברים ב-<strong>CAPWAP</strong>, שתי מנהרות:</p>
+<table><thead><tr><th>מנהרה</th><th>פורט</th><th>מוצפנת?</th></tr></thead><tbody><tr><td><strong>Control</strong></td><td>UDP <strong>5246</strong></td><td><strong>תמיד</strong>, ב-DTLS</td></tr><tr><td><strong>Data</strong></td><td>UDP <strong>5247</strong></td><td>לא כברירת מחדל, אפשר להפעיל</td></tr></tbody></table>
+<figure><svg viewBox="0 0 480 280" role="img" aria-label="AP מחובר בפורט access למתג, ה-WLC מחובר ב-trunk. בין ה-AP ל-WLC מנהרת CAPWAP."><defs><symbol id="ap" viewBox="0 0 64 44"><path d="M12 28h40l5 11H7z" fill="#0a3a45"/><path d="M24 22a11 11 0 0 1 16 0M18 16a19 19 0 0 1 28 0M12 10a28 28 0 0 1 40 0" stroke="#1f7488" stroke-width="3.2" fill="none"/></symbol><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol><symbol id="wlc" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#0a3a45"/><path d="M24 30a11 11 0 0 1 16 0M18 24a20 20 0 0 1 28 0M12 18a29 29 0 0 1 40 0" stroke="#94d3ec" stroke-width="3" fill="none"/></symbol><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol></defs><path class="wire" d="M70 80L240 150"/><path class="wire" d="M240 150L410 80"/><path class="wire hot" d="M70 80L410 80"/><path class="wire dash" d="M70 220L70 80"/><use href="#ap" x="40" y="59" width="60" height="42"/><text x="70" y="53" text-anchor="middle" class="b">AP1</text><use href="#sw" x="210" y="129" width="60" height="42"/><text x="240" y="187" text-anchor="middle" class="b">SW1</text><use href="#wlc" x="380" y="59" width="60" height="42"/><text x="410" y="53" text-anchor="middle" class="b">WLC</text><use href="#pc" x="40" y="199" width="60" height="42"/><text x="70" y="257" text-anchor="middle" class="b">client</text><text x="155" y="135" text-anchor="middle" class="mid">access</text><text x="325" y="135" text-anchor="middle" class="mid">trunk</text><text x="240" y="100" text-anchor="middle" class="mid">CAPWAP</text></svg></figure>
+<p>התוצאה החשובה: <strong>כל</strong> תעבורת הלקוחות עוברת במנהרה ל-WLC, ומשם לרשת. לכן:</p>
+<ul><li>הפורט של ה-<strong>AP</strong> הוא <strong>access</strong>. הוא צריך רק VLAN אחד, לניהול.</li><li>הפורט של ה-<strong>WLC</strong> הוא <strong>trunk</strong>. הוא מוציא כל WLAN ל-VLAN שלו.</li></ul>
+<p>לכל AP ול-WLC יש תעודה דיגיטלית, <strong>X.509</strong>, וכך ‏AP זר לא יכול להצטרף.</p>
+<h3>Cloud-based</h3>
+<p>APs אוטונומיים שמנוהלים מהענן, למשל <strong>Cisco Meraki</strong>. רק תעבורת <strong>ניהול</strong> עולה לענן. נתוני המשתמשים נשארים ברשת המקומית.</p>
+<div class="note exam"><strong>לבחינה</strong><p>AP אוטונומי: ‏trunk. ‏AP ‏lightweight: ‏access. ‏WLC: ‏trunk (בדרך כלל LAG). יוצא דופן: ‏AP במצב FlexConnect, שצריך trunk.</p></div>
+<h2>מצבי AP עם WLC</h2>
+<table><thead><tr><th>מצב</th><th>משרת לקוחות?</th><th>תפקיד</th></tr></thead><tbody><tr><td><strong>Local</strong></td><td>כן</td><td>ברירת המחדל. הכול במנהרה ל-WLC</td></tr><tr><td><strong>FlexConnect</strong></td><td>כן</td><td>כמו local, אבל אם הקשר ל-WLC נופל, ממשיך להעביר תעבורה מקומית. לסניפים</td></tr><tr><td><strong>Sniffer</strong></td><td>לא</td><td>לוכד תעבורת אלחוט ושולח לניתוח, למשל ב-Wireshark</td></tr><tr><td><strong>Monitor</strong></td><td>לא</td><td>סורק ומאתר <strong>rogue APs</strong> והתקפות</td></tr><tr><td><strong>Rogue detector</strong></td><td>לא</td><td>מאזין <strong>בכבל</strong> ל-MAC של לקוחות חשודים. אין רדיו</td></tr><tr><td><strong>SE-Connect</strong></td><td>לא</td><td>ניתוח ספקטרום, מאתר הפרעות</td></tr><tr><td><strong>Bridge / Mesh</strong></td><td>כן</td><td>קישור אלחוטי בין APs או מבנים</td></tr><tr><td><strong>Flex plus Bridge</strong></td><td>כן</td><td>‏mesh עם יכולת FlexConnect</td></tr></tbody></table>
+<h2>איפה יושב ה-WLC</h2>
+<table><thead><tr><th>מודל</th><th>איפה</th><th>גודל בערך</th></tr></thead><tbody><tr><td><strong>Unified</strong></td><td>התקן ייעודי במרכז</td><td>עד כ-6000 APs</td></tr><tr><td><strong>Cloud-based</strong></td><td>VM במרכז נתונים או ענן פרטי</td><td>עד כ-3000</td></tr><tr><td><strong>Embedded</strong></td><td>בתוך מתג</td><td>עד כ-200</td></tr><tr><td><strong>Mobility Express</strong></td><td>בתוך אחד ה-APs</td><td>עד כ-100</td></tr></tbody></table>
+<p>לא לבלבל: WLC ‏cloud-based הוא WLC וירטואלי. ארכיטקטורת cloud-based (Meraki) היא ניהול מהענן בלי WLC מקומי.</p>
+<h2>החיבורים הפיזיים והלוגיים של WLC</h2>
+<h3>פורטים (פיזיים)</h3>
+<table><thead><tr><th>פורט</th><th>תפקיד</th></tr></thead><tbody><tr><td><strong>Service port</strong></td><td>ניהול <strong>out-of-band</strong>, לשחזור. חייב פורט access</td></tr><tr><td><strong>Distribution system port</strong></td><td>תעבורה רגילה, למתג. ‏<strong>trunk</strong>. אפשר לאחד ב-LAG</td></tr><tr><td><strong>Console port</strong></td><td>ניהול מקומי בכבל</td></tr><tr><td><strong>Redundancy port</strong></td><td>חיבור ל-WLC גיבוי, High Availability</td></tr></tbody></table>
+<h3>ממשקים (לוגיים)</h3>
+<table><thead><tr><th>ממשק</th><th>תפקיד</th></tr></thead><tbody><tr><td><strong>Management</strong></td><td>ניהול: ‏HTTPS, ‏SSH, ‏RADIUS, ‏NTP, וגם CAPWAP עם ה-APs</td></tr><tr><td><strong>Redundancy management</strong></td><td>כתובת ניהול של ה-WLC השני</td></tr><tr><td><strong>Virtual</strong></td><td>לתקשורת עם לקוחות: ‏DHCP relay ו-web auth. נהוג <code>192.0.2.1</code>, ולא מנותב</td></tr><tr><td><strong>Service port interface</strong></td><td>הכתובת של ה-service port</td></tr><tr><td><strong>Dynamic</strong></td><td>ממפה <strong>WLAN ל-VLAN</strong>. אחד לכל VLAN של לקוחות</td></tr></tbody></table>
+<div class="note trap"><strong>מלכודת</strong><p><strong>Port</strong> הוא פיזי, <strong>interface</strong> הוא לוגי. ‏"איזה ממשק ממפה WLAN ל-VLAN?" ‏<strong>Dynamic interface</strong>. ‏"איזה פורט מעביר תעבורת לקוחות?" ‏<strong>Distribution system port</strong>.</p></div>
+<h3>LAG</h3>
+<p>ה-WLC תומך ב-<strong>static LAG בלבד</strong>, בלי LACP ובלי PAgP. לכן במתג:</p>
+<pre class="cli">SW1(config)# <b>interface range g0/1 - 2</b>
+SW1(config-if-range)# <b>channel-group 1 mode on</b>
+SW1(config)# <b>interface port-channel 1</b>
+SW1(config-if)# <b>switchport mode trunk</b>
+SW1(config-if)# <b>switchport trunk allowed vlan 10,100,200</b></pre>
+<h2>איך AP מוצא WLC</h2>
+<p>ה-AP מקבל כתובת מ-DHCP, ואז מחפש: ‏broadcast ברשת המקומית, WLC שזכר מהעבר, <strong>DHCP option 43</strong> (כתובת ה-WLC בתשובת ה-DHCP), או DNS לשם <code>CISCO-CAPWAP-CONTROLLER</code>. כשה-WLC ברשת אחרת, ‏option 43 היא הדרך הנפוצה.</p>
+<h2>תרגיל</h2>
+<p>סניף עם 5 APs מחובר למטה ב-WAN לא יציב. ה-WLC במטה. כשה-WAN נופל, הסניף חייב להמשיך לעבוד. באיזה מצב מגדירים את ה-APs, ואיך מגדירים את פורטי המתג?</p>
+<details class="sol"><summary>פתרון</summary><p><strong>FlexConnect</strong> עם local switching. התעבורה יוצאת מה-AP ישר לרשת המקומית, ולכן ה-AP צריך להעביר כמה VLANs, והפורט הוא <strong>trunk</strong>.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>CAPWAP: ‏5246 בקרה (מוצפן), 5247 נתונים.</li><li>AP ‏lightweight ב-access, ‏WLC ב-trunk.</li><li>FlexConnect ממשיך לעבוד בלי WLC.</li><li>Dynamic interface: ‏WLAN ל-VLAN. ‏LAG סטטי בלבד.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/wireless-architecture.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

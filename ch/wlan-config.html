@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>הגדרת WLAN עם WPA2 PSK: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="wlan-config">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>הגדרת WLAN עם WPA2 PSK</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>מה הבחינה רוצה</h2>
+<p class="lead">סעיף 5.10: להגדיר ולאמת WLAN ב-GUI עם WPA2 PSK. תקבל צילום מסך או סימולציה של WLC, ותצטרך לדעת באיזה מסך נמצאת כל אפשרות. נבנה WLAN פנימי אחד מההתחלה.</p>
+<figure><svg viewBox="0 0 480 330" role="img" aria-label="שני APs מחוברים בפורטי access ל-SW1. ה-WLC מחובר ב-LAG. SW1 הוא מתג שכבה 3 ושרת DHCP."><defs><symbol id="wlc" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#0a3a45"/><path d="M24 30a11 11 0 0 1 16 0M18 24a20 20 0 0 1 28 0M12 18a29 29 0 0 1 40 0" stroke="#94d3ec" stroke-width="3" fill="none"/></symbol><symbol id="l3" viewBox="0 0 64 44"><rect x="2" y="4" width="60" height="36" rx="3" fill="#0a3a45"/><circle cx="32" cy="22" r="14" fill="#1f7488"/><path d="M32 18V6m-4 5 4-5 4 5M32 26v12m-4-5 4 5 4-5M28 22H10m5-4-5 4 5 4M36 22h18m-5-4 5 4-5 4" stroke="#fff" stroke-width="2" fill="none"/></symbol><symbol id="ap" viewBox="0 0 64 44"><path d="M12 28h40l5 11H7z" fill="#0a3a45"/><path d="M24 22a11 11 0 0 1 16 0M18 16a19 19 0 0 1 28 0M12 10a28 28 0 0 1 40 0" stroke="#1f7488" stroke-width="3.2" fill="none"/></symbol><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol></defs><path class="wire hot" d="M240 40L240 150"/><path class="wire" d="M240 150L110 250"/><path class="wire" d="M240 150L370 250"/><path class="wire dash" d="M110 250L110 315"/><path class="wire dash" d="M370 250L370 315"/><use href="#wlc" x="210" y="19" width="60" height="42"/><text x="275" y="37" class="b">WLC1</text><text x="275" y="54" class="if">192.168.1.100</text><use href="#l3" x="210" y="129" width="60" height="42"/><text x="275" y="147" class="b">SW1</text><text x="275" y="164" class="if">DHCP, NTP</text><use href="#ap" x="80" y="229" width="60" height="42"/><text x="75" y="255" text-anchor="end" class="b">AP1</text><use href="#ap" x="340" y="229" width="60" height="42"/><text x="405" y="255" class="b">AP2</text><use href="#pc" x="80" y="294" width="60" height="42"/><text x="75" y="320" text-anchor="end" class="b">Internal</text><use href="#pc" x="340" y="294" width="60" height="42"/><text x="405" y="320" class="b">Guest</text><text x="232" y="100" text-anchor="end" class="mid">LAG, trunk</text><text x="95" y="195" text-anchor="middle" class="mid">access VLAN 10</text><text x="385" y="195" text-anchor="middle" class="mid">access VLAN 10</text></svg></figure>
+<table><thead><tr><th>VLAN</th><th>תפקיד</th><th>רשת</th></tr></thead><tbody><tr><td>10</td><td>ניהול: ‏WLC ו-APs</td><td><code>192.168.1.0/24</code></td></tr><tr><td>100</td><td>Internal WLAN</td><td><code>10.0.0.0/24</code></td></tr><tr><td>200</td><td>Guest WLAN</td><td><code>10.1.0.0/24</code></td></tr></tbody></table>
+<h2>שלב 1: המתג</h2>
+<pre class="cli">SW1(config)# <b>vlan 10</b>
+SW1(config-vlan)# <b>name Management</b>
+SW1(config)# <b>vlan 100</b>
+SW1(config-vlan)# <b>name Internal</b>
+SW1(config)# <b>vlan 200</b>
+SW1(config-vlan)# <b>name Guest</b>
+SW1(config)# <b>interface range f0/6 - 8</b>
+SW1(config-if-range)# <b>switchport mode access</b>
+SW1(config-if-range)# <b>switchport access vlan 10</b>
+SW1(config-if-range)# <b>spanning-tree portfast</b>
+SW1(config)# <b>interface range f0/1 - 2</b>
+SW1(config-if-range)# <b>channel-group 1 mode on</b>
+SW1(config)# <b>interface port-channel 1</b>
+SW1(config-if)# <b>switchport mode trunk</b>
+SW1(config-if)# <b>switchport trunk allowed vlan 10,100,200</b></pre>
+<ul><li><strong>APs: ‏access ב-VLAN הניהול</strong>, כי תעבורת הלקוחות עוברת במנהרת CAPWAP.</li><li><strong>WLC: ‏trunk</strong> עם כל ה-VLANs, ו-<strong><code>mode on</code></strong>, כי WLC לא תומך ב-LACP.</li></ul>
+<pre class="cli">SW1(config)# <b>interface vlan 10</b>
+SW1(config-if)# <b>ip address 192.168.1.1 255.255.255.0</b>
+SW1(config)# <b>interface vlan 100</b>
+SW1(config-if)# <b>ip address 10.0.0.1 255.255.255.0</b>
+SW1(config)# <b>interface vlan 200</b>
+SW1(config-if)# <b>ip address 10.1.0.1 255.255.255.0</b>
+SW1(config)# <b>ip dhcp pool VLAN10</b>
+SW1(dhcp-config)# <b>network 192.168.1.0 255.255.255.0</b>
+SW1(dhcp-config)# <b>default-router 192.168.1.1</b>
+SW1(dhcp-config)# <b>option 43 ip 192.168.1.100</b></pre>
+<p><strong>Option 43</strong> מספרת ל-AP איפה ה-WLC. נדרשת כשהם ברשתות שונות. ל-VLAN 100 ו-200 יוצרים pools רגילים.</p>
+<h2>שלב 2: הקמה ראשונית של ה-WLC</h2>
+<p>ב-console, אשף שואל: שם המערכת, משתמש מנהל, ‏LAG, כתובת ה-<strong>management interface</strong>, ה-VLAN, ‏gateway, שרת DHCP, ‏virtual gateway, ‏mobility group, ‏SSID ראשון, שרת RADIUS, קוד מדינה, ו-NTP. אחרי אתחול נכנסים ב-HTTPS ל-<code>192.168.1.100</code>.</p>
+<p>שעון נכון חשוב, כי ה-AP מאומת בתעודה.</p>
+<h2>שלב 3: ‏Dynamic interface</h2>
+<p><strong>Controller, אז Interfaces, אז New.</strong></p>
+<table><thead><tr><th>שדה</th><th>ערך</th></tr></thead><tbody><tr><td>Interface Name</td><td><code>Internal</code></td></tr><tr><td>VLAN Id</td><td><code>100</code></td></tr><tr><td>IP Address</td><td><code>10.0.0.2</code></td></tr><tr><td>Netmask</td><td><code>255.255.255.0</code></td></tr><tr><td>Gateway</td><td><code>10.0.0.1</code></td></tr><tr><td>Primary DHCP Server</td><td><code>10.0.0.1</code></td></tr></tbody></table>
+<p>אותו דבר ל-<code>Guest</code>, ‏VLAN 200. <strong>בלי dynamic interface אין מה לקשר ל-WLAN.</strong></p>
+<h2>שלב 4: ה-WLAN</h2>
+<p><strong>WLANs, אז Create New, אז Go.</strong> ‏Type: ‏WLAN, ‏Profile Name: ‏<code>Internal</code>, ‏SSID: ‏<code>Internal</code>, ‏ID: ‏<code>1</code>. אחרי Apply נפתחות הלשוניות:</p>
+<h3>General</h3>
+<ul><li><strong>Status: Enabled</strong>. כבוי כברירת מחדל.</li><li><strong>Interface/Interface Group: <code>Internal</code></strong>. ברירת המחדל היא <code>management</code>, וזו טעות נפוצה.</li><li><strong>Broadcast SSID</strong>: ‏Enabled.</li></ul>
+<h3>Security, אז Layer 2</h3>
+<table><thead><tr><th>שדה</th><th>ערך</th></tr></thead><tbody><tr><td>Layer 2 Security</td><td><strong>WPA+WPA2</strong></td></tr><tr><td>WPA Policy</td><td>לא מסומן</td></tr><tr><td><strong>WPA2 Policy</strong></td><td>מסומן</td></tr><tr><td><strong>WPA2 Encryption</strong></td><td><strong>AES</strong></td></tr><tr><td>Authentication Key Management</td><td><strong>PSK: Enable</strong></td></tr><tr><td>PSK Format</td><td>ASCII, והסיסמה</td></tr></tbody></table>
+<p>הסיסמה ב-ASCII: ‏<strong>8 עד 63</strong> תווים. ב-HEX: ‏64 ספרות.</p>
+<div class="note trap"><strong>מלכודת</strong><p>ברירת המחדל ב-Authentication Key Management היא <strong>802.1X</strong>. אם שכחת לסמן PSK, אין איפה להכניס סיסמה, וה-WLAN יחפש שרת RADIUS.</p></div>
+<h3>QoS</h3>
+<p>Silver כברירת מחדל. לטלפונים: ‏Platinum. לאורחים: ‏Bronze.</p>
+<h3>Advanced</h3>
+<p>ל-WLAN של אורחים: ‏<strong>P2P Blocking Action: Drop</strong>. לסניף: ‏<strong>FlexConnect Local Switching</strong>.</p>
+<p>בסוף <strong>Apply</strong>, ואז <strong>Save Configuration</strong> למעלה.</p>
+<div class="note exam"><strong>לבחינה</strong><p>סיכום המסלול: ‏<strong>Controller</strong> ליצירת ממשק, ‏<strong>WLANs / General</strong> ל-Status ולממשק, ‏<strong>WLANs / Security / Layer 2</strong> ל-WPA2, ‏AES ו-PSK, ‏<strong>Security</strong> (הלשונית הראשית) לשרתי RADIUS ול-ACL.</p></div>
+<h2>שלב 5: אימות</h2>
+<table><thead><tr><th>איפה</th><th>מה בודקים</th></tr></thead><tbody><tr><td><strong>Monitor, Summary</strong></td><td>כמה APs למעלה, כמה לקוחות</td></tr><tr><td><strong>Wireless, All APs</strong></td><td>ה-APs רשומים, ובאיזה מצב</td></tr><tr><td><strong>Monitor, Clients</strong></td><td>הלקוח, הכתובת שקיבל, ‏SSID, ‏VLAN</td></tr><tr><td>בלקוח</td><td>כתובת מ-<code>10.0.0.0/24</code>, ‏ping ל-gateway</td></tr></tbody></table>
+<h2>תקלות</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה</th></tr></thead><tbody><tr><td>ה-SSID לא נראה</td><td>‏Status Disabled, או Broadcast SSID כבוי</td></tr><tr><td>נראה, והסיסמה נדחית</td><td>‏PSK שונה, או AKM על 802.1X</td></tr><tr><td>מתחבר ומקבל כתובת מ-<code>192.168.1.0/24</code></td><td>ה-WLAN מקושר ל-<code>management</code></td></tr><tr><td>מתחבר ולא מקבל כתובת</td><td>ה-VLAN חסר ב-trunk, או אין DHCP pool</td></tr><tr><td>ה-AP לא מופיע ב-WLC</td><td>אין option 43, אין כתובת ל-AP, או שעון שגוי</td></tr></tbody></table>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>בנה את הרשת עם WLC-3504, שני APs מסוג LAP-PT ומחשב נייד. הקם WLAN אחד עם WPA2 PSK. התחבר ובדוק שהכתובת מ-VLAN 100.</p>
+<details class="sol"><summary>פתרון</summary><ol><li>מתג L3 עם ההגדרות משלב 1. ב-Packet Tracer פשוט יותר להתחיל בלי LAG: כבל אחד ל-WLC, פורט trunk עם native VLAN 10.</li><li>ל-WLC: לשונית Config, אז Management, כתובת <code>192.168.1.100</code>. את האשף הראשוני עושים מדפדפן של מחשב ב-VLAN 10, אל <code>http://192.168.1.100</code>.</li><li>אחרי האתחול, ‏<code>https://192.168.1.100</code>. צור dynamic interface ואז WLAN, כמו בשלבים 3 ו-4.</li><li>ל-LAP-PT צריך להוסיף מתאם חשמל בלשונית Physical.</li><li>במחשב הנייד: ‏Desktop, אז PC Wireless, אז Connect, והכנס את הסיסמה. בדיקה: ‏<code>ipconfig</code> מציג <code>10.0.0.x</code>.</li></ol></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>dynamic interface לפני WLAN.</li><li>General: ‏Status ו-Interface. ‏Security, Layer 2: ‏WPA2, ‏AES, ‏PSK.</li><li>PSK: ‏8 עד 63 תווים ASCII.</li><li>AP ב-access, ‏WLC ב-trunk עם <code>mode on</code>.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/wlan-config.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

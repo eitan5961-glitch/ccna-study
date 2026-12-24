@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>IPv6: ‏NDP, ‏SLAAC ואימות: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="ipv6-ndp-slaac">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>IPv6: ‏NDP, ‏SLAAC ואימות</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: אין broadcast, אז איך מוצאים שכן?</h2>
+<p class="lead">ARP נשען על broadcast, ו-IPv6 ביטל אותו. את המקום של ARP תפס NDP, שיודע גם לגלות נתבים ולתת למחשב כתובת בלי שרת.</p>
+<h2>כותרת IPv6</h2>
+<figure class="bits" role="group" aria-label="כותרת IPv6 הקבועה"><div><div class="r"><div style="flex:4 1 0"><b>Version</b><span>4 bits</span></div><div style="flex:8 1 0"><b>Traffic Class</b><span>8</span></div><div style="flex:20 1 0"><b>Flow Label</b><span>20</span></div></div><div class="r"><div style="flex:16 1 0"><b>Payload Length</b><span>16 bits</span></div><div style="flex:8 1 0" class=hot><b>Next Header</b><span>8</span></div><div style="flex:8 1 0" class=hot><b>Hop Limit</b><span>8</span></div></div><div class="r"><div style="flex:1 1 0" class=hot><b>Source address</b><span>128 bits</span></div></div><div class="r"><div style="flex:1 1 0" class=hot><b>Destination address</b><span>128 bits</span></div></div></div></figure>
+<p>הגודל <strong>קבוע, 40 בתים</strong>, ולכן אין שדה אורך כותרת. ההבדלים מ-IPv4:</p>
+<table><thead><tr><th>IPv4</th><th>IPv6</th></tr></thead><tbody><tr><td>TTL</td><td><strong>Hop Limit</strong></td></tr><tr><td>Protocol</td><td><strong>Next Header</strong></td></tr><tr><td>DSCP ו-ECN</td><td>Traffic Class</td></tr><tr><td>Total Length (כולל כותרת)</td><td>Payload Length (בלי הכותרת)</td></tr><tr><td>Header Checksum</td><td>אין. שכבות 2 ו-4 בודקות</td></tr><tr><td>הנתב מפצל</td><td>רק המחשב השולח מפצל</td></tr></tbody></table>
+<h2>Solicited-node multicast</h2>
+<p>זו הכתובת שמחליפה את ה-broadcast. היא נבנית מ-<code>FF02::1:FF</code> ועוד <strong>6 הספרות האחרונות</strong> של כתובת ה-unicast.</p>
+<p><code>2001:DB8::F2:1234:5678</code> נותנת <code>FF02::1:FF34:5678</code>.</p>
+<p>כל מחשב מקשיב לכתובת ה-solicited-node של עצמו. כשמחפשים אותו, רק הוא (ואולי עוד בודדים עם אותו סיום) מתעורר, ולא כל הרשת.</p>
+<h2>NDP</h2>
+<p><strong>Neighbor Discovery Protocol</strong> משתמש בהודעות <strong>ICMPv6</strong>:</p>
+<table><thead><tr><th>הודעה</th><th>ICMPv6 type</th><th>תפקיד</th></tr></thead><tbody><tr><td>RS, Router Solicitation</td><td>133</td><td>"יש כאן נתב?" ל-<code>FF02::2</code></td></tr><tr><td>RA, Router Advertisement</td><td>134</td><td>"אני הנתב, וזה ה-prefix" ל-<code>FF02::1</code></td></tr><tr><td>NS, Neighbor Solicitation</td><td>135</td><td>"מה ה-MAC שלך?" ל-solicited-node</td></tr><tr><td>NA, Neighbor Advertisement</td><td>136</td><td>"זה ה-MAC שלי"</td></tr></tbody></table>
+<h3>מציאת MAC: ‏NS ו-NA</h3>
+<figure><svg viewBox="0 0 480 208" role="img" aria-label="מציאת כתובת MAC בעזרת NDP"><path class="life" d="M70 40V200"/><rect class="net" x="4" y="8" width="132" height="32" rx="5"/><text x="70" y="29" text-anchor="middle" class="b">R1</text><path class="life" d="M410 40V200"/><rect class="net" x="344" y="8" width="132" height="32" rx="5"/><text x="410" y="29" text-anchor="middle" class="b">R2</text><text x="240" y="62" text-anchor="middle" class="if">NS, to FF02::1:FF78:9ABC</text><path class="wire arr" d="M70 71H410m-9 -5l9 5l-9 5"/><text x="240.0" y="110" text-anchor="middle" class="mid he" direction="rtl">מה ה-⁦MAC⁩ של ⁦2001:DB8::78:9ABC⁩?</text><text x="240" y="138" text-anchor="middle" class="if">NA, to R1 (unicast)</text><path class="wire arr" d="M410 147H70m9 -5l-9 5l9 5"/><text x="240.0" y="186" text-anchor="middle" class="mid he" direction="rtl">זה ה-⁦MAC⁩ שלי</text></svg></figure>
+<p>התוצאה נשמרת ב-<strong>neighbor table</strong>, המקבילה של ARP table:</p>
+<pre class="cli">R1# <b>show ipv6 neighbor</b>
+IPv6 Address                  Age Link-layer Addr State Interface
+2001:DB8::2                     0 0cf8.2236.8500  REACH Gi0/0
+FE80::EF8:22FF:FE36:8500        0 0cf8.2236.8500  REACH Gi0/0</pre>
+<h3>מציאת נתב: ‏RS ו-RA</h3>
+<p>מחשב שעלה לרשת שולח RS, והנתב עונה ב-RA עם ה-prefix, אורכו וכתובת ה-gateway. הנתב שולח RA גם מיוזמתו מדי פעם.</p>
+<h3>DAD: ‏Duplicate Address Detection</h3>
+<p>לפני שמחשב משתמש בכתובת, הוא שולח NS <strong>על הכתובת של עצמו</strong>. אם מישהו עונה ב-NA, הכתובת תפוסה.</p>
+<h2>SLAAC: כתובת בלי שרת</h2>
+<p><strong>Stateless Address Auto-configuration</strong>: 1. המחשב יוצר לעצמו link-local, ובודק ב-DAD. 2. הוא שולח RS. 3. הנתב עונה ב-RA עם ה-prefix, למשל <code>2001:DB8:0:1::/64</code>. 4. המחשב מוסיף interface ID, ב-EUI-64 או אקראי. 5. DAD שוב, ומתחילים לעבוד. ה-gateway הוא ה-<strong>link-local</strong> של הנתב.</p>
+<pre class="cli">R2(config)# <b>interface g0/0</b>
+R2(config-if)# <b>ipv6 address autoconfig</b></pre>
+<h3>SLAAC מול DHCPv6</h3>
+<table><thead><tr><th>שיטה</th><th>כתובת</th><th>DNS ופרטים נוספים</th></tr></thead><tbody><tr><td>SLAAC בלבד</td><td>המחשב יוצר</td><td>RA, אם הנתב והמחשב תומכים</td></tr><tr><td>Stateless DHCPv6</td><td>המחשב יוצר</td><td>משרת DHCPv6</td></tr><tr><td>Stateful DHCPv6</td><td>מהשרת, והשרת רושם</td><td>מהשרת</td></tr></tbody></table>
+<p>בכל שלושתן ה-<strong>default gateway מגיע מה-RA</strong>. ‏DHCPv6 לא מחלק gateway.</p>
+<div class="note exam"><strong>לבחינה</strong><p>SLAAC דורש ⁦/64⁩, כי ה-interface ID הוא 64 סיביות. נתב בלי <code>ipv6 unicast-routing</code> לא שולח RA, ולכן SLAAC לא יעבוד.</p></div>
+<h2>אימות</h2>
+<pre class="cli">R1# <b>show ipv6 interface g0/0</b>
+GigabitEthernet0/0 is up, line protocol is up
+  IPv6 is enabled, link-local address is FE80::EF8:22FF:FE56:A600
+  Global unicast address(es):
+    2001:DB8::1, subnet is 2001:DB8::/64
+  Joined group address(es):
+<mark>    FF02::1</mark>
+<mark>    FF02::2</mark>
+<mark>    FF02::1:FF00:1</mark>
+<mark>    FF02::1:FF56:A600</mark>
+  MTU is 1500 bytes
+  ND DAD is enabled, number of DAD attempts: 1</pre>
+<p>איך קוראים: <code>FF02::1</code> כי הוא התקן IPv6. ‏<code>FF02::2</code> כי הוא נתב (הפקודה <code>ipv6 unicast-routing</code> פעילה). ושתי כתובות solicited-node, אחת לכל כתובת unicast.</p>
+<p>ping ל-link-local מחייב לבחור ממשק:</p>
+<pre class="cli">R1# <b>ping fe80::ef8:22ff:fe36:8500</b>
+Output Interface: GigabitEthernet0/0</pre>
+<h2>תקלות: סדר בדיקה</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה סבירה</th></tr></thead><tbody><tr><td>למחשב יש רק FE80</td><td>לא מגיע RA: חסרה <code>ipv6 unicast-routing</code>, או ש-IPv6 לא מוגדר בממשק</td></tr><tr><td>יש כתובת, אין יציאה מהרשת</td><td>אין gateway, או שאין route חזרה</td></tr><tr><td><code>%IPV6_ND-4-DUPLICATE</code></td><td>שני התקנים עם אותה כתובת. DAD השבית אותה</td></tr></tbody></table>
+<h2>איפה נופלים</h2>
+<ul><li><strong>"NDP הוא ICMPv4"</strong>: לא. ICMPv6. לכן ACL שחוסמת את כל ICMPv6 שוברת את הרשת.</li><li><strong>"NS נשלח ל-FF02::1"</strong>: לא. ל-solicited-node.</li><li><strong>RS ל-::2, ‏RA ל-::1</strong>: המחשב שואל נתבים, והנתב עונה לכולם.</li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>בנתב הגדר <code>2001:db8:0:1::1/64</code>. במחשב בחר IPv6 Automatic. ודא שהמחשב קיבל כתובת ו-gateway. אחר כך הסר את <code>ipv6 unicast-routing</code> וחדש את ההגדרה במחשב.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">ipv6 unicast-routing
+interface g0/0
+ipv6 address 2001:db8:0:1::1/64
+no shutdown</pre>
+<p>במחשב: <code>ipv6config /all</code> מציג כתובת עם הקידומת <code>2001:DB8:0:1</code> ו-gateway שמתחיל ב-<code>FE80</code>. בלי <code>ipv6 unicast-routing</code> הנתב לא שולח RA, והמחשב נשאר עם link-local בלבד.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>RS 133, ‏RA 134, ‏NS 135, ‏NA 136.</li><li>solicited-node: ‏FF02::1:FF ועוד 6 ספרות.</li><li>gateway ב-IPv6 מגיע מ-RA.</li><li>כותרת IPv6: ‏40 בתים קבועים, בלי checksum.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/ipv6-ndp-slaac.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

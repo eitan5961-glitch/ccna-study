@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>עבודה ב-CLI של IOS: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="ios-cli">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>עבודה ב-CLI של IOS</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: אין מסך ואין עכבר</h2>
+<p class="lead">נתב ומתג של Cisco מגיעים בלי מסך. מגדירים אותם בשורת פקודה, ה-CLI. מי ששולט במצבים ובקיצורים מסיים מעבדה בחצי מהזמן, וזה חשוב במיוחד בבחינה.</p>
+<h2>החיבור הראשון</h2>
+<p>התקן חדש אין לו כתובת IP, ולכן מתחברים פיזית לפורט ה-<strong>console</strong>. הכבל הוא <strong>rollover</strong> (פין 1 לפין 8, ‏2 ל-7 וכן הלאה), או USB. בצד המחשב פותחים תוכנת מסוף כמו PuTTY עם הגדרות ברירת המחדל: <strong>9600 baud, ‏8 data bits, ‏1 stop bit, בלי parity, בלי flow control</strong>.</p>
+<h2>המצבים</h2>
+<figure><svg viewBox="0 0 480 400" role="img" aria-label="סולם מצבי ה-CLI: User EXEC, מעליו Privileged EXEC, Global configuration, ומתחתיו מצבי משנה."><path class="wire" d="M240 40L240 140"/><path class="wire" d="M240 140L240 240"/><path class="wire" d="M240 240L70 350"/><path class="wire" d="M240 240L222 350"/><path class="wire" d="M240 240L392 350"/><rect class="net" x="180" y="14" width="120" height="52" rx="5"/><text x="240" y="36" text-anchor="middle" class="b">Router&gt;</text><text x="240" y="56" text-anchor="middle" class="if">User EXEC</text><rect class="net" x="164" y="114" width="153" height="52" rx="5"/><text x="240" y="136" text-anchor="middle" class="b">Router#</text><text x="240" y="156" text-anchor="middle" class="if">Privileged EXEC</text><rect class="net" x="164" y="214" width="153" height="52" rx="5"/><text x="240" y="236" text-anchor="middle" class="b">Router(config)#</text><text x="240" y="256" text-anchor="middle" class="if">Global config</text><rect class="net" x="-2" y="324" width="144" height="52" rx="5"/><text x="70" y="346" text-anchor="middle" class="b">(config-if)#</text><text x="70" y="366" text-anchor="middle" class="if">interface g0/0</text><rect class="net" x="150" y="324" width="144" height="52" rx="5"/><text x="222" y="346" text-anchor="middle" class="b">(config-line)#</text><text x="222" y="366" text-anchor="middle" class="if">line vty 0 15</text><rect class="net" x="311" y="324" width="162" height="52" rx="5"/><text x="392" y="346" text-anchor="middle" class="b">(config-router)#</text><text x="392" y="366" text-anchor="middle" class="if">router ospf 1</text><text x="232" y="95" text-anchor="end" class="mid">enable</text><text x="232" y="195" text-anchor="end" class="mid">configure terminal</text></svg></figure>
+<ul><li><strong>User EXEC</strong> (<code>&gt;</code>): צפייה מוגבלת בלבד.</li><li><strong>Privileged EXEC</strong> (<code>#</code>): כל פקודות הצפייה, שמירה, אתחול.</li><li><strong>Global configuration</strong> (<code>(config)#</code>): שינוי הגדרות.</li></ul>
+<p>חזרה: <code>exit</code> יורד מצב אחד. <code>end</code> או Ctrl+Z קופצים ישר ל-Privileged EXEC. ‏<code>disable</code> חוזר ל-User EXEC.</p>
+<div class="note exam"><strong>לבחינה</strong><p>פקודת <code>show</code> מתוך מצב הגדרה לא עובדת, אלא עם <code>do</code> לפניה: <code>do show ip interface brief</code>. בבחינה זה חוסך הרבה הקלדות.</p></div>
+<h2>עזרה וקיצורים</h2>
+<table><thead><tr><th>מקש או סימן</th><th>פעולה</th></tr></thead><tbody><tr><td><code>?</code></td><td>כל הפקודות האפשריות במצב הנוכחי</td></tr><tr><td><code>e?</code></td><td>הפקודות שמתחילות ב-e</td></tr><tr><td><code>show ?</code></td><td>מה אפשר לכתוב אחרי show</td></tr><tr><td>Tab</td><td>משלים את המילה</td></tr><tr><td>חץ למעלה או Ctrl+P</td><td>הפקודה הקודמת</td></tr><tr><td>Ctrl+A, ‏Ctrl+E</td><td>תחילת השורה, סוף השורה</td></tr><tr><td>Ctrl+C</td><td>עצירה ויציאה</td></tr><tr><td>Ctrl+Shift+6</td><td>עצירת ping, ‏traceroute או חיפוש DNS תקוע</td></tr></tbody></table>
+<p>אפשר לקצר כל פקודה כל עוד הקיצור חד משמעי: <code>conf t</code>, ‏<code>sh ip int br</code>, ‏<code>int g0/1</code>.</p>
+<p>הודעות שגיאה:</p>
+<pre class="cli">Router# <b>sh ip in br</b>
+% Ambiguous command:  "sh ip in br"
+Router# <b>show ip interfaec brief</b>
+                      ^
+% Invalid input detected at '^' marker.
+Router# <b>show ip interface vlan</b>
+% Incomplete command.</pre>
+<ul><li><strong>Ambiguous</strong>: הקיצור מתאים ליותר מפקודה אחת.</li><li><strong>Invalid input</strong>: טעות הקלדה, או מצב לא נכון. הסימן <code>^</code> מראה איפה.</li><li><strong>Incomplete</strong>: חסרה מילה. מוסיפים <code>?</code> בסוף.</li></ul>
+<h2>שני קובצי הגדרות</h2>
+<table><thead><tr><th>קובץ</th><th>איפה</th><th>מתי נטען</th></tr></thead><tbody><tr><td>running-config</td><td>RAM, נמחק בכיבוי</td><td>ההגדרות הפעילות עכשיו</td></tr><tr><td>startup-config</td><td>NVRAM, נשמר</td><td>נטען בהדלקה</td></tr></tbody></table>
+<p>כל פקודה משנה את running-config <strong>מיד</strong>. כדי שתישאר אחרי אתחול, שומרים. שלוש הדרכים זהות:</p>
+<pre class="cli">R1# <b>write</b>
+R1# <b>write memory</b>
+R1# <b>copy running-config startup-config</b></pre>
+<p>מחיקת ההגדרות ואתחול נקי:</p>
+<pre class="cli">R1# <b>write erase</b>
+R1# <b>reload</b></pre>
+<p><code>write erase</code> מוחק את startup-config בלבד. ההגדרות הפעילות נשארות עד <code>reload</code>.</p>
+<p>קובץ ההפעלה של IOS עצמו נמצא ב-<strong>flash</strong>.</p>
+<h2>הגדרה בסיסית</h2>
+<pre class="cli">Router&gt; <b>enable</b>
+Router# <b>configure terminal</b>
+Router(config)# <b>hostname R1</b>
+R1(config)# <b>enable secret Net.work1</b>
+R1(config)# <b>interface g0/0</b>
+R1(config-if)# <b>description ## to SW1 ##</b>
+R1(config-if)# <b>ip address 192.168.1.1 255.255.255.0</b>
+R1(config-if)# <b>no shutdown</b>
+R1(config-if)# <b>end</b>
+R1# <b>write</b></pre>
+<p>ביטול פקודה הוא <code>no</code> לפניה: <code>no hostname</code>, ‏<code>no ip address</code>, ‏<code>no shutdown</code>.</p>
+<p><code>enable password</code> נשמרת כטקסט גלוי. <code>enable secret</code> נשמרת מוצפנת. אם שתיהן מוגדרות, רק ה-secret עובדת. הרחבה ב<a href="local-passwords.html">פרק 46, סיסמאות מקומיות והקשחת גישה</a>.</p>
+<h2>פקודות show שתשתמש בהן כל יום</h2>
+<table><thead><tr><th>פקודה</th><th>מה מקבלים</th></tr></thead><tbody><tr><td><code>show running-config</code></td><td>כל ההגדרות הפעילות</td></tr><tr><td><code>show ip interface brief</code></td><td>ממשקים, כתובות ומצב, שורה לכל אחד</td></tr><tr><td><code>show interfaces</code></td><td>פירוט מלא: מונים, duplex, MAC</td></tr><tr><td><code>show version</code></td><td>גרסת IOS, דגם, זמן פעילות</td></tr></tbody></table>
+<p>סינון פלט ארוך:</p>
+<pre class="cli">R1# <b>show running-config | include hostname</b>
+R1# <b>show running-config | section interface</b>
+R1# <b>show running-config | begin line vty</b>
+R1# <b>show ip interface brief | exclude unassigned</b></pre>
+<h2>נוחות עבודה</h2>
+<pre class="cli">R1(config)# <b>no ip domain-lookup</b>
+R1(config)# <b>line console 0</b>
+R1(config-line)# <b>logging synchronous</b>
+R1(config-line)# <b>exec-timeout 30 0</b></pre>
+<ul><li><code>no ip domain-lookup</code>: מונע המתנה ארוכה כשטועים בפקודה והנתב מנסה לפענח אותה כשם DNS.</li><li><code>logging synchronous</code>: הודעות מערכת לא קוטעות את השורה שאתה מקליד.</li><li><code>exec-timeout 30 0</code>: ניתוק אחרי 30 דקות ללא פעילות. ברירת המחדל היא 10.</li></ul>
+<h2>איפה נופלים</h2>
+<ul><li><strong>שכחת לשמור.</strong> הכול עובד, ואחרי הפסקת חשמל הכול נעלם.</li><li><strong>הקלדה במצב הלא נכון.</strong> <code>ip address</code> נכתבת תחת הממשק ולא ב-global. תמיד מסתכלים על ה-prompt.</li><li><strong><code>exit</code> מ-Privileged EXEC</strong> מתנתק לגמרי.</li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>על נתב חדש: קרא לו <code>R1</code>, הגדר <code>enable secret</code> בערך <code>ccna</code>, כבה חיפוש DNS, תן ל-G0/0 את הכתובת <code>10.0.0.1/24</code> והפעל אותו, ושמור. אתחל ובדוק שהכול נשאר.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">enable
+configure terminal
+hostname R1
+enable secret ccna
+no ip domain-lookup
+interface g0/0
+ip address 10.0.0.1 255.255.255.0
+no shutdown
+end
+write
+reload</pre>
+<p>אחרי העלייה: <code>enable</code>, הסיסמה <code>ccna</code>, ואז <code>show ip interface brief</code>. אם הממשק לא מחובר לכלום, המצב יהיה down/down, אבל הכתובת תישאר.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>prompt אומר באיזה מצב אתה. <code>do</code> מריץ show מתוך config.</li><li>running ב-RAM, ‏startup ב-NVRAM, ‏IOS ב-flash.</li><li>secret גוברת על password.</li><li>console: ‏9600, ‏8, ‏1, ללא parity.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/ios-cli.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

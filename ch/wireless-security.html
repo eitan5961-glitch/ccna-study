@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>אבטחת אלחוט: WPA, ‏WPA2, ‏WPA3: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="wireless-security">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>אבטחת אלחוט: WPA, ‏WPA2, ‏WPA3</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: האוויר ציבורי</h2>
+<p class="lead">בכבל, מי שרוצה להאזין צריך להתחבר. באלחוט מספיק לשבת בחניה. לכן כל frame חייב להיות מוצפן, וצריך לדעת מי משני הצדדים אמיתי.</p>
+<p>שלושה דברים נדרשים:</p>
+<table><thead><tr><th></th><th>השאלה</th></tr></thead><tbody><tr><td><strong>Authentication</strong></td><td>האם הלקוח מורשה? והאם ה-AP אמיתי ולא מתחזה?</td></tr><tr><td><strong>Encryption</strong></td><td>האם מישהו אחר יכול לקרוא?</td></tr><tr><td><strong>Integrity</strong></td><td>האם ה-frame שונה בדרך? ה-<strong>MIC</strong> ‏(Message Integrity Check) בודק</td></tr></tbody></table>
+<p>לכל לקוח מפתח הצפנה משלו. ל-broadcast ול-multicast יש <strong>group key</strong> משותף.</p>
+<h2>שיטות אימות</h2>
+<h3>פתוח ו-WEP</h3>
+<ul><li><strong>Open authentication</strong>: כל בקשה מתקבלת. לפעמים אחריה דף כניסה בדפדפן (<strong>WebAuth</strong>), כמו בבית קפה.</li><li><strong>WEP</strong>: מפתח משותף והצפנת RC4. <strong>שבור. לא משתמשים.</strong></li></ul>
+<h3>EAP ו-802.1X</h3>
+<p><strong>EAP</strong> הוא מסגרת, לא שיטה אחת. ‏<strong>802.1X</strong> חוסם את הלקוח עד שהאימות מצליח. שלושה תפקידים: ‏<strong>supplicant</strong> (הלקוח), ‏<strong>authenticator</strong> (ה-AP או ה-WLC), ‏<strong>authentication server</strong> (RADIUS).</p>
+<figure><svg viewBox="0 0 480 170" role="img" aria-label="לקוח, נקודת גישה או WLC, ושרת RADIUS."><defs><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol><symbol id="ap" viewBox="0 0 64 44"><path d="M12 28h40l5 11H7z" fill="#0a3a45"/><path d="M24 22a11 11 0 0 1 16 0M18 16a19 19 0 0 1 28 0M12 10a28 28 0 0 1 40 0" stroke="#1f7488" stroke-width="3.2" fill="none"/></symbol><symbol id="srv" viewBox="0 0 64 44"><rect x="18" y="1" width="28" height="42" rx="3" fill="#0a3a45"/><path d="M23 9h18M23 16h18M23 23h18" stroke="#94d3ec" stroke-width="3"/><circle cx="40" cy="35" r="2.5" fill="#35d782"/></symbol></defs><path class="wire dash" d="M70 70L240 70"/><path class="wire" d="M240 70L410 70"/><use href="#pc" x="40" y="49" width="60" height="42"/><text x="70" y="107" text-anchor="middle" class="b">Supplicant</text><text x="70" y="124" text-anchor="middle" class="if">client</text><use href="#ap" x="210" y="49" width="60" height="42"/><text x="240" y="107" text-anchor="middle" class="b">Authenticator</text><text x="240" y="124" text-anchor="middle" class="if">AP / WLC</text><use href="#srv" x="380" y="49" width="60" height="42"/><text x="410" y="107" text-anchor="middle" class="b">Auth server</text><text x="410" y="124" text-anchor="middle" class="if">RADIUS</text><text x="155" y="90" text-anchor="middle" class="mid">802.1X / EAP</text><text x="325" y="90" text-anchor="middle" class="mid">RADIUS</text></svg></figure>
+<table><thead><tr><th>שיטה</th><th>תעודה בשרת</th><th>תעודה בלקוח</th><th>הערה</th></tr></thead><tbody><tr><td><strong>LEAP</strong></td><td>לא</td><td>לא</td><td>של Cisco, <strong>פגיעה</strong></td></tr><tr><td><strong>EAP-FAST</strong></td><td>לא, ‏<strong>PAC</strong></td><td>לא</td><td>של Cisco, מנהרת TLS</td></tr><tr><td><strong>PEAP</strong></td><td><strong>כן</strong></td><td>לא</td><td>שם וסיסמה בתוך מנהרת TLS. נפוצה מאוד</td></tr><tr><td><strong>EAP-TLS</strong></td><td><strong>כן</strong></td><td><strong>כן</strong></td><td><strong>הבטוחה ביותר</strong>, וקשה לניהול</td></tr></tbody></table>
+<h2>שיטות הצפנה ושלמות</h2>
+<table><thead><tr><th>שיטה</th><th>אלגוריתם</th><th>מצב</th></tr></thead><tbody><tr><td><strong>TKIP</strong></td><td>RC4 משופר</td><td>ישן, תיקון זמני ל-WEP</td></tr><tr><td><strong>CCMP</strong></td><td><strong>AES</strong> עם CBC-MAC</td><td>בטוח</td></tr><tr><td><strong>GCMP</strong></td><td><strong>AES</strong> עם GMAC</td><td>בטוח ומהיר יותר</td></tr></tbody></table>
+<h2>שלושת התקנים של WPA</h2>
+<table><thead><tr><th></th><th><strong>WPA</strong></th><th><strong>WPA2</strong></th><th><strong>WPA3</strong></th></tr></thead><tbody><tr><td>שנה</td><td>2003</td><td>2004</td><td>2018</td></tr><tr><td>הצפנה</td><td><strong>TKIP</strong></td><td><strong>CCMP</strong> (AES)</td><td><strong>GCMP</strong> (AES)</td></tr><tr><td>אימות Personal</td><td>PSK</td><td>PSK</td><td><strong>SAE</strong></td></tr><tr><td>אימות Enterprise</td><td>802.1X</td><td>802.1X</td><td>802.1X</td></tr><tr><td><strong>PMF</strong></td><td>אין</td><td>אופציונלי</td><td><strong>חובה</strong></td></tr></tbody></table>
+<div class="note exam"><strong>לבחינה</strong><p>WPA עם TKIP. ‏WPA2 עם AES-CCMP. ‏WPA3 עם AES-GCMP ו-<strong>SAE</strong>. בפועל, WPA3-Personal יכול להשתמש גם ב-CCMP, אבל בבחינה GCMP מזהה את WPA3.</p></div>
+<h3>Personal מול Enterprise</h3>
+<table><thead><tr><th></th><th><strong>Personal</strong></th><th><strong>Enterprise</strong></th></tr></thead><tbody><tr><td>זיהוי</td><td>סיסמה אחת לכולם, <strong>PSK</strong></td><td>משתמש לכל אדם, <strong>802.1X</strong></td></tr><tr><td>צריך שרת</td><td>לא</td><td>‏RADIUS</td></tr><tr><td>עובד עזב</td><td>מחליפים סיסמה לכולם</td><td>מוחקים משתמש</td></tr></tbody></table>
+<p>ה-PSK עצמו <strong>לא נשלח באוויר</strong>. שני הצדדים מוכיחים שהם יודעים אותו ב-<strong>four-way handshake</strong>, ומפיקים ממנו מפתחות.</p>
+<h3>מה WPA3 מוסיף</h3>
+<ul><li><strong>SAE</strong> (Simultaneous Authentication of Equals): מגן על ה-handshake. ב-WPA2, תוקף שהקליט אותו יכול לנחש סיסמאות <strong>offline</strong>, כמה שירצה. ב-SAE אי אפשר.</li><li><strong>Forward secrecy</strong>: מי שהשיג את הסיסמה היום, לא יכול לפענח תעבורה שהקליט אתמול.</li><li><strong>PMF</strong> (Protected Management Frames): מגן על הודעות הניהול. בלעדיו תוקף יכול לשלוח <strong>deauthentication</strong> מזויף ולנתק לקוחות.</li></ul>
+<h2>איפה נופלים</h2>
+<ul><li><strong>SAE הוא WPA3</strong>, לא WPA2.</li><li><strong>PEAP מול EAP-TLS</strong>: רק EAP-TLS דורשת תעודה <strong>גם בלקוח</strong>.</li><li><strong>AES הוא אלגוריתם</strong>, ‏CCMP ו-GCMP הם הפרוטוקולים שמשתמשים בו.</li><li><strong>הסתרת SSID או סינון MAC</strong> אינם אבטחה. שניהם נעקפים בקלות.</li></ul>
+<h2>תרגיל</h2>
+<p>מה תבחר: (א) בית עם מחשבים חדשים. (ב) חברה של 400 עובדים עם שרת RADIUS ובלי ניהול תעודות בלקוחות. (ג) בנק שמנהל תעודה בכל מחשב. (ד) מדפסת מ-2010 שתומכת רק ב-WPA2.</p>
+<details class="sol"><summary>פתרון</summary><p>(א) WPA3-Personal, ‏SAE. (ב) WPA2 או WPA3 Enterprise עם PEAP. (ג) Enterprise עם EAP-TLS. (ד) WPA2-PSK עם AES, ורצוי ב-WLAN וב-VLAN נפרדים.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>WPA: ‏TKIP. ‏WPA2: ‏CCMP. ‏WPA3: ‏GCMP, ‏SAE, ‏PMF חובה.</li><li>Personal הוא PSK, ‏Enterprise הוא 802.1X.</li><li>EAP-TLS: תעודה בשני הצדדים.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/wireless-security.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

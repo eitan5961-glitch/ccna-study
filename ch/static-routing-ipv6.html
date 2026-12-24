@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ניתוב סטטי IPv6: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="static-routing-ipv6">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>ניתוב סטטי IPv6</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>מה זהה ומה שונה</h2>
+<p class="lead">אם פרק 29 ברור לך, כאן יש רק ארבעה הבדלים: צריך להפעיל ניתוב, הפקודה היא <code>ipv6 route</code>, אורך ה-prefix נכתב בלוכסן, ו-next hop מסוג link-local דורש לציין גם ממשק.</p>
+<figure><svg viewBox="0 0 480 190" role="img" aria-label="R1 ו-R2 מחוברים ברשת 2001:db8:0:12::/64. מאחורי R1 הרשת 2001:db8:0:1::/64, ומאחורי R2 הרשת 2001:db8:0:3::/64."><defs><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol></defs><path class="wire" d="M90 40L90 140"/><path class="wire" d="M90 140L390 140"/><path class="wire" d="M390 140L390 40"/><rect class="net" x="4" y="14" width="171" height="52" rx="5"/><text x="90" y="36" text-anchor="middle" class="b">LAN 1</text><text x="90" y="56" text-anchor="middle" class="if">2001:db8:0:1::/64</text><use href="#rt" x="60" y="119" width="60" height="42"/><text x="90" y="177" text-anchor="middle" class="b">R1</text><use href="#rt" x="360" y="119" width="60" height="42"/><text x="390" y="177" text-anchor="middle" class="b">R2</text><rect class="net" x="304" y="14" width="171" height="52" rx="5"/><text x="390" y="36" text-anchor="middle" class="b">LAN 3</text><text x="390" y="56" text-anchor="middle" class="if">2001:db8:0:3::/64</text><text x="138" y="132" text-anchor="middle" class="if">g0/0</text><text x="342" y="132" text-anchor="middle" class="if">g0/0</text><text x="240" y="160" text-anchor="middle" class="mid">2001:db8:0:12::/64</text></svg></figure>
+<h2>תנאי ראשון</h2>
+<pre class="cli">R1(config)# <b>ipv6 unicast-routing</b></pre>
+<p>בלי הפקודה הזו, הנתב מקבל ושולח IPv6 בעצמו, אבל <strong>לא מעביר</strong> חבילות של אחרים.</p>
+<h2>הפקודה</h2>
+<pre class="cli">R1(config)# <b>ipv6 route 2001:db8:0:3::/64 2001:db8:0:12::2</b></pre>
+<table><thead><tr><th>צורה</th><th>דוגמה</th></tr></thead><tbody><tr><td>Recursive</td><td><code>ipv6 route 2001:db8:0:3::/64 2001:db8:0:12::2</code></td></tr><tr><td>Fully specified</td><td><code>ipv6 route 2001:db8:0:3::/64 g0/0 2001:db8:0:12::2</code></td></tr><tr><td>Directly attached</td><td><code>ipv6 route 2001:db8:0:3::/64 s0/0/0</code></td></tr></tbody></table>
+<div class="note exam"><strong>לבחינה</strong><p>ב-IPv6, ‏<strong>directly attached</strong> עם ממשק Ethernet <strong>לא עובד</strong>. ה-route נכנס לטבלה, אבל אין Proxy ARP ב-IPv6 והתעבורה לא מגיעה. אפשרי רק ב-serial.</p></div>
+<h3>next hop מסוג link-local</h3>
+<pre class="cli">R1(config)# <b>ipv6 route 2001:db8:0:3::/64 fe80::2</b>
+% Interface has to be specified for a link-local nexthop
+R1(config)# <b>ipv6 route 2001:db8:0:3::/64 g0/0 fe80::2</b></pre>
+<p>אותה כתובת FE80 יכולה להופיע בכל ממשק, ולכן חייבים לומר מאיזה ממשק לצאת.</p>
+<h2>סוגי routes</h2>
+<pre class="cli">R1(config)# <b>ipv6 route ::/0 2001:db8:0:12::2</b>
+R1(config)# <b>ipv6 route 2001:db8:0:3::50/128 2001:db8:0:12::2</b>
+R1(config)# <b>ipv6 route 2001:db8:0:3::/64 2001:db8:0:14::4 200</b></pre>
+<p>לפי הסדר: <strong>default</strong> ‏(<code>::/0</code>), <strong>host</strong> ‏(<code>/128</code>), ו-<strong>floating</strong> (AD בסוף).</p>
+<h2>אימות</h2>
+<pre class="cli">R1# <b>show ipv6 route</b>
+IPv6 Routing Table - default - 7 entries
+Codes: C - Connected, L - Local, S - Static, U - Per-user Static route
+S   ::/0 [1/0]
+     via 2001:DB8:0:12::2
+C   2001:DB8:0:1::/64 [0/0]
+     via GigabitEthernet0/1, directly connected
+L   2001:DB8:0:1::1/128 [0/0]
+     via GigabitEthernet0/1, receive
+<mark>S   2001:DB8:0:3::/64 [1/0]</mark>
+<mark>     via 2001:DB8:0:12::2</mark>
+C   2001:DB8:0:12::/64 [0/0]
+     via GigabitEthernet0/0, directly connected
+L   2001:DB8:0:12::1/128 [0/0]
+     via GigabitEthernet0/0, receive
+L   FF00::/8 [0/0]
+     via Null0, receive</pre>
+<ul><li><strong>L</strong> הוא <code>/128</code>.</li><li>שורת <code>FF00::/8</code> קיימת תמיד, ל-multicast.</li><li>כתובות <strong>link-local לא מופיעות</strong> בטבלה.</li><li>כללי הבחירה זהים: ‏longest prefix, ‏AD, ‏metric.</li></ul>
+<pre class="cli">R1# <b>show ipv6 route static</b>
+R1# <b>ping 2001:db8:0:3::10</b>
+R1# <b>traceroute 2001:db8:0:3::10</b>
+R1# <b>show ipv6 neighbors</b></pre>
+<h2>תקלות</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה</th></tr></thead><tbody><tr><td>ping מהנתב עובד, ומהמחשבים לא</td><td>חסרה <code>ipv6 unicast-routing</code>, או route חזרה</td></tr><tr><td>ה-route בטבלה ואין תקשורת</td><td>‏directly attached ב-Ethernet</td></tr><tr><td><code>% Interface has to be specified</code></td><td>‏link-local בלי ממשק</td></tr><tr><td>ה-route נעלם</td><td>ה-next hop לא נגיש</td></tr></tbody></table>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>הגדר את הרשת שבתרשים, כך ששתי ה-LANs מתקשרות. ב-R1 השתמש ב-next hop גלובלי, וב-R2 ב-link-local.</p>
+<details class="sol"><summary>פתרון</summary><p>R1:</p>
+<pre class="copy">ipv6 unicast-routing
+interface g0/1
+ipv6 address 2001:db8:0:1::1/64
+no shutdown
+interface g0/0
+ipv6 address 2001:db8:0:12::1/64
+ipv6 address fe80::1 link-local
+no shutdown
+exit
+ipv6 route 2001:db8:0:3::/64 2001:db8:0:12::2</pre>
+<p>R2:</p>
+<pre class="copy">ipv6 unicast-routing
+interface g0/1
+ipv6 address 2001:db8:0:3::1/64
+no shutdown
+interface g0/0
+ipv6 address 2001:db8:0:12::2/64
+ipv6 address fe80::2 link-local
+no shutdown
+exit
+ipv6 route 2001:db8:0:1::/64 g0/0 fe80::1</pre>
+<p>בדיקה: ‏<code>show ipv6 route static</code> בשני הנתבים, ו-ping בין המחשבים.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li><code>ipv6 unicast-routing</code> קודם כול.</li><li>default הוא <code>::/0</code>, ‏host הוא <code>/128</code>.</li><li>link-local ‏next hop: חובה ממשק.</li><li>אין directly attached ב-Ethernet.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/static-routing-ipv6.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

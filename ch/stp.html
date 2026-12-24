@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>STP: בחירת Root ותפקידי פורטים: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="stp">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>STP: בחירת Root ותפקידי פורטים</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: יתירות יוצרת לולאה</h2>
+<p class="lead">רוצים שני נתיבים, כדי שכבל אחד שנקרע לא יפיל את הרשת. אבל ל-frame אין TTL. broadcast אחד בלולאה של מתגים יסתובב לנצח.</p>
+<p>שלושה נזקים בלולאה:</p>
+<ul><li><strong>Broadcast storm</strong>: ה-broadcast משתכפל עד שהרשת חנוקה.</li><li><strong>MAC flapping</strong>: אותה כתובת מופיעה כל פעם בפורט אחר, והטבלה לא יציבה.</li><li><strong>עותקים כפולים</strong>: אותו frame מגיע ליעד כמה פעמים.</li></ul>
+<p><strong>STP</strong> (Spanning Tree Protocol, ‏802.1D) משאיר את הכבלים במקומם, אבל <strong>חוסם</strong> פורטים עד שיש נתיב אחד בלבד בין כל שתי נקודות. אם הנתיב הפעיל נופל, פורט חסום נפתח.</p>
+<figure><svg viewBox="0 0 480 320" role="img" aria-label="משולש מתגים. SW1 הוא ה-root. הקישור בין SW2 ל-SW3 חסום בצד של SW3."><defs><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol></defs><path class="wire" d="M240 80L90 240"/><path class="wire" d="M240 80L390 240"/><path class="wire off" d="M90 240L390 240"/><use href="#sw" x="210" y="59" width="60" height="42"/><text x="240" y="36" text-anchor="middle" class="b">SW1, root</text><text x="240" y="53" text-anchor="middle" class="if">32769 / AAAA</text><use href="#sw" x="60" y="219" width="60" height="42"/><text x="90" y="277" text-anchor="middle" class="b">SW2</text><text x="90" y="294" text-anchor="middle" class="if">32769 / BBBB</text><use href="#sw" x="360" y="219" width="60" height="42"/><text x="390" y="277" text-anchor="middle" class="b">SW3</text><text x="390" y="294" text-anchor="middle" class="if">32769 / CCCC</text><text x="223" y="111" class="if">D</text><text x="123" y="219" class="if">R</text><text x="157" y="165" text-anchor="end" class="mid">1G</text><text x="273" y="111" class="if">D</text><text x="373" y="219" class="if">R</text><text x="307" y="165" text-anchor="end" class="mid">1G</text><text x="138" y="232" text-anchor="middle" class="if">D</text><text x="342" y="232" text-anchor="middle" class="if">X</text><text x="240" y="260" text-anchor="middle" class="mid">1G</text></svg><figcaption>R הוא root port, ‏D הוא designated, ו-X הוא הפורט החסום. לכולם עדיפות זהה, ולכן ה-MAC הנמוך ניצח.</figcaption></figure>
+<h2>BPDU ו-Bridge ID</h2>
+<p>המתגים מדברים ב-<strong>BPDU</strong> (Bridge Protocol Data Unit), כל <strong>2 שניות</strong>. בכל BPDU יש <strong>Bridge ID</strong>:</p>
+<figure class="bits" role="group" aria-label="מבנה Bridge ID"><div><div class="r"><div style="flex:1 1 0" class=hot><b>Priority</b><span>4 bits, x4096</span></div><div style="flex:1.5 1 0" class=hot><b>Extended system ID</b><span>12 bits, VLAN</span></div><div style="flex:3 1 0"><b>MAC address</b><span>48 bits</span></div></div></div></figure>
+<p>ברירת המחדל של העדיפות היא <strong>32768</strong>, ואליה מתווסף מספר ה-VLAN. לכן ב-VLAN 1 רואים <strong>32769</strong>. אפשר לשנות רק בקפיצות של <strong>4096</strong>: ‏0, 4096, 8192 ועד 61440.</p>
+<p>‏Cisco מריצה <strong>PVST+‎</strong>: עץ נפרד לכל VLAN. לכן אפשר ש-SW1 יהיה root ב-VLAN 10, ו-SW2 ב-VLAN 20.</p>
+<h2>שלושה שלבים</h2>
+<h3>1. בוחרים root bridge</h3>
+<p>ה-<strong>Bridge ID הנמוך ביותר</strong> מנצח: קודם עדיפות, ובתיקו ה-MAC הנמוך. <strong>כל הפורטים</strong> של ה-root הם designated, ומעבירים.</p>
+<h3>2. כל מתג אחר בוחר root port אחד</h3>
+<p>הפורט הכי קרוב ל-root. סדר ההכרעה: 1. ה-<strong>root cost</strong> הנמוך ביותר. 2. ה-<strong>bridge ID</strong> הנמוך של השכן. 3. ה-<strong>port ID</strong> הנמוך <strong>של השכן</strong> (לא שלי).</p>
+<table><thead><tr><th>מהירות</th><th>עלות STP</th></tr></thead><tbody><tr><td>10 Mbps</td><td>100</td></tr><tr><td>100 Mbps</td><td>19</td></tr><tr><td>1 Gbps</td><td>4</td></tr><tr><td>10 Gbps</td><td>2</td></tr></tbody></table>
+<p>העלות נספרת בפורטים ה<strong>יוצאים</strong> לכיוון ה-root. ה-root עצמו מפרסם 0.</p>
+<h3>3. בכל קישור, designated אחד</h3>
+<p>על כל קישור צריך להיות designated port אחד בדיוק. הצד שמול root port הוא תמיד designated. בקישור שנשאר: 1. המתג עם ה-root cost הנמוך. 2. בתיקו, המתג עם ה-bridge ID הנמוך.</p>
+<p>הצד השני הוא <strong>non-designated</strong>, וחסום.</p>
+<h3>דוגמה פתורה</h3>
+<p>במשולש שלמעלה: העלות של SW2 היא 4 וכך גם של SW3. בקישור ביניהם יש תיקו בעלות, ולכן מכריע ה-bridge ID. ‏BBBB נמוך מ-CCCC, ולכן ל-SW2 יש designated ו-<strong>SW3 חוסם</strong>.</p>
+<div class="note trap"><strong>מלכודת</strong><p>שני כבלים בין אותם שני מתגים: עלות זהה, שכן זהה. מכריע ה-port ID <strong>של השכן</strong>. אם F0/1 של ה-root מחובר ל-F0/5 שלי, ו-F0/2 שלו ל-F0/3 שלי, ה-root port שלי הוא <strong>F0/5</strong>.</p></div>
+<h2>מצבים וזמנים</h2>
+<table><thead><tr><th>מצב</th><th>מעביר נתונים</th><th>לומד MAC</th><th>משך</th></tr></thead><tbody><tr><td>Blocking</td><td>לא</td><td>לא</td><td>יציב</td></tr><tr><td>Listening</td><td>לא</td><td>לא</td><td>15 שניות</td></tr><tr><td>Learning</td><td>לא</td><td><strong>כן</strong></td><td>15 שניות</td></tr><tr><td>Forwarding</td><td>כן</td><td>כן</td><td>יציב</td></tr><tr><td>Disabled</td><td>לא</td><td>לא</td><td>פורט כבוי</td></tr></tbody></table>
+<table><thead><tr><th>טיימר</th><th>ברירת מחדל</th><th>תפקיד</th></tr></thead><tbody><tr><td>Hello</td><td>2</td><td>קצב ה-BPDU של ה-root</td></tr><tr><td>Forward delay</td><td>15</td><td>משך כל אחד מהמצבים listening ו-learning</td></tr><tr><td>Max age</td><td>20</td><td>כמה לחכות בלי BPDU לפני שמחשבים מחדש</td></tr></tbody></table>
+<p>לכן מעבר מ-blocking ל-forwarding יכול לקחת <strong>עד 50 שניות</strong>: ‏20 + 15 + 15. הזמנים שקובעים הם אלה של ה-<strong>root</strong>.</p>
+<p>כתובת היעד של BPDU: ‏<code>0180.C200.0000</code> ב-STP רגיל, ו-<code>0100.0CCC.CCCD</code> ב-PVST+‎.</p>
+<h2>לקבוע מי ה-root</h2>
+<p>בלי הגדרה, ה-root הוא המתג עם ה-MAC הנמוך, ולרוב זה <strong>המתג הישן ביותר</strong>. קובעים ידנית מתג distribution חזק:</p>
+<pre class="cli">SW1(config)# <b>spanning-tree vlan 10 root primary</b>
+SW2(config)# <b>spanning-tree vlan 10 root secondary</b>
+SW1(config)# <b>spanning-tree vlan 10 priority 4096</b></pre>
+<ul><li><code>root primary</code> קובעת <strong>24576</strong>. אם כבר יש root עם עדיפות נמוכה מזה, היא קובעת 4096 פחות ממנו.</li><li><code>root secondary</code> קובעת <strong>28672</strong>.</li></ul>
+<p>שינוי ידני של בחירת פורט:</p>
+<pre class="cli">SW3(config-if)# <b>spanning-tree vlan 10 cost 2</b>
+SW1(config-if)# <b>spanning-tree vlan 10 port-priority 64</b></pre>
+<p>עדיפות פורט היא 128 כברירת מחדל, ומשתנה בקפיצות של 32.</p>
+<h2>קריאת הפלט</h2>
+<pre class="cli">SW3# <b>show spanning-tree vlan 1</b>
+VLAN0001
+  Spanning tree enabled protocol ieee
+<mark>  Root ID    Priority    32769</mark>
+<mark>             Address     aaaa.aaaa.aaaa</mark>
+             Cost        4
+             Port        1 (GigabitEthernet0/1)
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+  Bridge ID  Priority    32769  (priority 32768 sys-id-ext 1)
+             Address     cccc.cccc.cccc
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+<mark>Gi0/1               Root FWD 4         128.1    P2p</mark>
+<mark>Gi0/2               Altn BLK 4         128.2    P2p</mark></pre>
+<p>סדר קריאה: 1. <strong>Root ID שונה מ-Bridge ID?</strong> אז המתג הזה אינו root. אם זהים, מופיעה השורה <code>This bridge is the root</code>. 2. <strong>Cost ו-Port</strong>: כמה רחוק ה-root ודרך איזה פורט. 3. <strong>Role ו-Sts</strong> לכל פורט. גם ב-STP רגיל Cisco כותבת <code>Altn</code> לפורט חסום.</p>
+<h2>איפה נופלים</h2>
+<ul><li><strong>עדיפות גבוהה מנצחת?</strong> לא. ב-STP <strong>הנמוך</strong> מנצח בכול.</li><li><strong>עדיפות 1000</strong> לא חוקית. רק כפולות של 4096.</li><li><strong>root port ב-root bridge?</strong> אין. כולם designated.</li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>משולש של שלושה מתגים 2960. מצא מי ה-root ואיזה פורט חסום, בלי לנחש לפי צבע. אחר כך הפוך את SW2 ל-root ב-VLAN 1, ונתק את הקישור הפעיל של SW3. מדוד כמה זמן עבר עד שהפורט החסום נפתח.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">spanning-tree vlan 1 root primary
+end
+show spanning-tree vlan 1</pre>
+<p>ב-SW2 תופיע השורה <code>This bridge is the root</code>, והעדיפות תהיה 24577. אחרי ניתוק ה-root port של SW3, הפורט החסום עובר ל-listening ול-learning, כ-30 שניות. כשהכשל הוא במקום אחר ו-SW3 רק מפסיק לקבל BPDU, מתווספות עד 20 שניות של max age.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>root: ‏bridge ID נמוך. root port: עלות, שכן, פורט של השכן.</li><li>עלויות: 100, 19, 4, 2.</li><li>2, 15, 20 שניות.</li><li><code>root primary</code> היא 24576.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/stp.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

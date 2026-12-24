@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>ACL מורחב: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="acl-extended">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>ACL מורחב</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: לחסום שירות אחד, לא את כולם</h2>
+<p class="lead">ACL סטנדרטי יודע רק מי שלח. הוא יכול לחסום את האורחים מהשרתים, אבל לא לומר "מותר לכם רק את האתר". ACL מורחב בודק גם <strong>יעד, פרוטוקול ופורט</strong>.</p>
+<p>נמשיך עם הרשת מ<a href="acl-standard.html">פרק 49, ACL סטנדרטי</a>. הדרישה החדשה: 1. אורחים מגיעים לאתר בשרת <code>172.16.50.80</code>, ב-HTTPS בלבד. 2. אורחים משתמשים בשרת ה-DNS ‏<code>172.16.50.53</code>. 3. לשאר רשת השרתים אין להם גישה. 4. לכל מקום אחר, כן.</p>
+<figure><svg viewBox="0 0 480 250" role="img" aria-label="אורחים ועובדים מאחורי R1, שרתים ומדפסות מאחורי R2. הרשימה מוחלת על R1 בממשק G0/2 בכיוון in."><defs><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol></defs><path class="wire" d="M72 60L210 125"/><path class="wire hot" d="M72 190L210 125"/><path class="wire" d="M210 125L300 125"/><path class="wire" d="M300 125L402 60"/><path class="wire" d="M300 125L402 190"/><rect class="net" x="0" y="34" width="144" height="52" rx="5"/><text x="72" y="56" text-anchor="middle" class="b">Staff</text><text x="72" y="76" text-anchor="middle" class="if">172.16.10.0/24</text><rect class="net" x="0" y="164" width="144" height="52" rx="5"/><text x="72" y="186" text-anchor="middle" class="b">Guests</text><text x="72" y="206" text-anchor="middle" class="if">172.16.20.0/24</text><use href="#rt" x="180" y="104" width="60" height="42"/><text x="210" y="162" text-anchor="middle" class="b">R1</text><use href="#rt" x="270" y="104" width="60" height="42"/><text x="300" y="162" text-anchor="middle" class="b">R2</text><rect class="net" x="330" y="34" width="144" height="52" rx="5"/><text x="402" y="56" text-anchor="middle" class="b">Servers</text><text x="402" y="76" text-anchor="middle" class="if">172.16.50.0/24</text><rect class="net" x="330" y="164" width="144" height="52" rx="5"/><text x="402" y="186" text-anchor="middle" class="b">Printers</text><text x="402" y="206" text-anchor="middle" class="if">172.16.60.0/24</text><rect x="145" y="202" width="119" height="26" rx="4" class="tg"/><text x="205" y="220" text-anchor="middle" class="tgt">G0/2, ACL in</text></svg></figure>
+<h2>מבנה השורה</h2>
+<p><code>פעולה פרוטוקול מקור [פורט] יעד [פורט]</code></p>
+<pre class="cli">R1(config)# <b>ip access-list extended GUESTS_IN</b>
+R1(config-ext-nacl)# <b>permit tcp 172.16.20.0 0.0.0.255 host 172.16.50.80 eq 443</b></pre>
+<table><thead><tr><th>חלק</th><th>בדוגמה</th><th>אפשרויות</th></tr></thead><tbody><tr><td>פעולה</td><td><code>permit</code></td><td><code>permit</code>, <code>deny</code></td></tr><tr><td>פרוטוקול</td><td><code>tcp</code></td><td><code>ip</code> (הכול), <code>tcp</code>, <code>udp</code>, <code>icmp</code>, <code>ospf</code>, <code>eigrp</code></td></tr><tr><td>מקור</td><td><code>172.16.20.0 0.0.0.255</code></td><td>רשת ו-wildcard, ‏<code>host X</code>, ‏<code>any</code></td></tr><tr><td>יעד</td><td><code>host 172.16.50.80</code></td><td>אותו דבר</td></tr><tr><td>פורט היעד</td><td><code>eq 443</code></td><td>רק ב-<code>tcp</code> וב-<code>udp</code></td></tr></tbody></table>
+<p>ברשימה מורחבת <strong>חייבים</strong> לכתוב <code>host</code> או wildcard. כתובת לבד לא מתקבלת.</p>
+<h3>פורטים</h3>
+<table><thead><tr><th>מילה</th><th>משמעות</th></tr></thead><tbody><tr><td><code>eq 80</code></td><td>בדיוק</td></tr><tr><td><code>neq 80</code></td><td>הכול חוץ מ-</td></tr><tr><td><code>gt 1023</code></td><td>גדול מ-, לא כולל</td></tr><tr><td><code>lt 1024</code></td><td>קטן מ-, לא כולל</td></tr><tr><td><code>range 20 21</code></td><td>מ- עד, כולל</td></tr></tbody></table>
+<div class="note trap"><strong>מלכודת</strong><p><strong>מיקום הפורט קובע.</strong> ‏<code>eq 443</code> אחרי היעד הוא פורט <strong>היעד</strong>: תעבורה <strong>אל</strong> שרת. ‏<code>eq 443</code> אחרי המקור הוא פורט המקור: תשובות <strong>משרת</strong>. בקשה של לקוח יוצאת מפורט מקור אקראי, ולכן כמעט תמיד מסננים לפי היעד.</p></div>
+<p>הפורטים שכדאי לזכור: ‏20 ו-21 ‏FTP, ‏22 ‏SSH, ‏23 ‏Telnet, ‏25 ‏SMTP, ‏53 ‏DNS, ‏67 ו-68 ‏DHCP, ‏69 ‏TFTP, ‏80 ‏HTTP, ‏110 ‏POP3, ‏161 ו-162 ‏SNMP, ‏443 ‏HTTPS, ‏514 ‏Syslog.</p>
+<h2>הפתרון המלא</h2>
+<pre class="cli">R1(config)# <b>ip access-list extended GUESTS_IN</b>
+R1(config-ext-nacl)# <b>permit tcp 172.16.20.0 0.0.0.255 host 172.16.50.80 eq 443</b>
+R1(config-ext-nacl)# <b>permit udp 172.16.20.0 0.0.0.255 host 172.16.50.53 eq 53</b>
+R1(config-ext-nacl)# <b>deny ip 172.16.20.0 0.0.0.255 172.16.50.0 0.0.0.255</b>
+R1(config-ext-nacl)# <b>permit ip any any</b>
+R1(config-ext-nacl)# <b>interface g0/2</b>
+R1(config-if)# <b>ip access-group GUESTS_IN in</b></pre>
+<p>בחר חבילה וראה איפה הנתב עוצר:</p>
+<div class="sim" data-acl='{"entries":[{"act":"permit","proto":"tcp","net":"172.16.20.0","wild":"0.0.0.255","dnet":"172.16.50.80","dwild":"0.0.0.0","port":443,"text":"permit tcp 172.16.20.0 0.0.0.255 host 172.16.50.80 eq 443"},{"act":"permit","proto":"udp","net":"172.16.20.0","wild":"0.0.0.255","dnet":"172.16.50.53","dwild":"0.0.0.0","port":53,"text":"permit udp 172.16.20.0 0.0.0.255 host 172.16.50.53 eq 53"},{"act":"deny","proto":"ip","net":"172.16.20.0","wild":"0.0.0.255","dnet":"172.16.50.0","dwild":"0.0.0.255","text":"deny ip 172.16.20.0 0.0.0.255 172.16.50.0 0.0.0.255"},{"act":"permit","proto":"ip","net":"0.0.0.0","wild":"255.255.255.255","text":"permit ip any any"}],"packets":[{"ip":"172.16.20.22","dst":"172.16.50.80","proto":"tcp","port":443,"show":"172.16.50.80 tcp 443","label":"אתר, HTTPS"},{"ip":"172.16.20.22","dst":"172.16.50.80","proto":"tcp","port":80,"show":"172.16.50.80 tcp 80","label":"אתר, HTTP"},{"ip":"172.16.20.22","dst":"172.16.50.53","proto":"udp","port":53,"show":"172.16.50.53 udp 53","label":"DNS"},{"ip":"172.16.20.22","dst":"172.16.50.10","proto":"icmp","show":"172.16.50.10 icmp","label":"ping לשרת אחר"},{"ip":"172.16.20.22","dst":"172.16.60.5","proto":"tcp","port":9100,"show":"172.16.60.5 tcp 9100","label":"מדפסת"}]}'></div>
+<p>הכללים לא השתנו: מלמעלה למטה, ההתאמה הראשונה קובעת, ובסוף <strong>deny ip any any</strong> סמוי.</p>
+<h2>איפה ממקמים</h2>
+<p><strong>ACL מורחב: קרוב למקור.</strong> הוא מדויק, ולכן אפשר לזרוק מיד, בלי לבזבז רוחב פס על חבילה שתיזרק בסוף.</p>
+<table><thead><tr><th></th><th>סטנדרטי</th><th>מורחב</th></tr></thead><tbody><tr><td>בודק</td><td>מקור</td><td>מקור, יעד, פרוטוקול, פורט</td></tr><tr><td>מספרים</td><td>1-99, ‏1300-1999</td><td>100-199, ‏2000-2699</td></tr><tr><td>מיקום</td><td>קרוב ל<strong>יעד</strong></td><td>קרוב ל<strong>מקור</strong></td></tr></tbody></table>
+<h2>צורה ממוספרת</h2>
+<pre class="cli">R1(config)# <b>access-list 110 deny tcp any host 172.16.50.10 eq 23</b>
+R1(config)# <b>access-list 110 permit ip any any</b>
+R1(config)# <b>interface g0/2</b>
+R1(config-if)# <b>ip access-group 110 in</b></pre>
+<h2>עריכה</h2>
+<pre class="cli">R1(config)# <b>ip access-list extended GUESTS_IN</b>
+R1(config-ext-nacl)# <b>no 20</b>
+R1(config-ext-nacl)# <b>25 permit tcp 172.16.20.0 0.0.0.255 host 172.16.50.53 eq 53</b>
+R1(config)# <b>ip access-list resequence GUESTS_IN 10 10</b></pre>
+<p><code>resequence</code> ממספרת מחדש: מתחילים ב-10, בקפיצות של 10. אפשר לערוך כך גם רשימה ממוספרת: ‏<code>ip access-list extended 110</code>.</p>
+<h2>אימות</h2>
+<pre class="cli">R1# <b>show access-lists GUESTS_IN</b>
+Extended IP access list GUESTS_IN
+    10 permit tcp 172.16.20.0 0.0.0.255 host 172.16.50.80 eq 443 (31 matches)
+    20 permit udp 172.16.20.0 0.0.0.255 host 172.16.50.53 eq domain (12 matches)
+<mark>    30 deny ip 172.16.20.0 0.0.0.255 172.16.50.0 0.0.0.255 (8 matches)</mark>
+    40 permit ip any any (204 matches)
+R1# <b>show ip interface g0/2 | include access list</b>
+  Outgoing access list is not set
+<mark>  Inbound  access list is GUESTS_IN</mark></pre>
+<p>שים לב: ‏IOS מחליפה מספרים בשמות, ‏<code>domain</code> הוא 53 ו-<code>www</code> הוא 80.</p>
+<h2>דוגמאות לקריאה מהירה</h2>
+<table><thead><tr><th>שורה</th><th>משמעות</th></tr></thead><tbody><tr><td><code>deny tcp any any eq 23</code></td><td>לחסום Telnet מכל מקום</td></tr><tr><td><code>permit tcp 10.1.0.0 0.0.255.255 any eq www</code></td><td>גלישת HTTP מ-10.1.0.0/16</td></tr><tr><td><code>deny icmp any host 10.2.2.2</code></td><td>לחסום ping לשרת אחד</td></tr><tr><td><code>permit tcp any host 10.2.2.2 range 20 21</code></td><td>FTP לשרת אחד</td></tr><tr><td><code>permit tcp host 10.1.1.5 gt 1023 any eq 22</code></td><td>‏SSH ממחשב אחד, מפורט מקור גבוה</td></tr></tbody></table>
+<h2>תקלות</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה</th></tr></thead><tbody><tr><td>הכול נחסם</td><td>אין <code>permit ip any any</code> בסוף</td></tr><tr><td>הכלל לא תופס, 0 matches</td><td>פורט בצד הלא נכון, או כיוון <code>in</code>/<code>out</code> הפוך</td></tr><tr><td>אתר לא נפתח לפי שם, ולפי כתובת כן</td><td>‏DNS נחסם</td></tr><tr><td>חסימה לא עובדת</td><td>שורה כללית יותר מעליה</td></tr></tbody></table>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>בנה את הרשת והחל את הרשימה. ודא: ‏HTTPS עובד, ‏HTTP נחסם, ‏ping לשרת נחסם, ו-ping למדפסת עובד.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">ip access-list extended GUESTS_IN
+permit tcp 172.16.20.0 0.0.0.255 host 172.16.50.80 eq 443
+permit udp 172.16.20.0 0.0.0.255 host 172.16.50.53 eq 53
+deny ip 172.16.20.0 0.0.0.255 172.16.50.0 0.0.0.255
+permit ip any any
+interface g0/2
+ip access-group GUESTS_IN in
+end
+show access-lists</pre>
+<p>אחרי כל בדיקה, הרץ <code>show access-lists</code> וראה איזה מונה עלה. ping שנחסם מחזיר למחשב <code>Destination host unreachable</code> מהנתב.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li><code>פעולה פרוטוקול מקור יעד eq פורט</code>.</li><li><code>ip</code> כולל הכול. פורטים רק עם <code>tcp</code> ו-<code>udp</code>.</li><li>קרוב למקור.</li><li>100-199, ‏2000-2699.</li><li><code>host</code> חובה למחשב יחיד.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/acl-extended.js"></script>
+<script src="../assets/acl.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

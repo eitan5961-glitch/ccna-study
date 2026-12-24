@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Ansible ו-Terraform: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="ansible-terraform">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>Ansible ו-Terraform</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: 200 מתגים שהתחילו זהים</h2>
+<p class="lead">אחרי שנה של תיקונים ידניים, כל מתג קצת אחר, ואיש לא יודע מה "נכון". זה <strong>configuration drift</strong>. הכלים בפרק מחזיקים קובץ אחד שמתאר את המצב הרצוי, ודואגים שהרשת תתאים לו.</p>
+<p><strong>Infrastructure as Code (IaC)</strong>: מתארים את התשתית בקבצי טקסט, שומרים אותם ב-Git, ומריצים. כל שינוי מתועד, ואפשר לחזור אחורה.</p>
+<h2>שני תפקידים</h2>
+<table><thead><tr><th></th><th><strong>Configuration management</strong></th><th><strong>Provisioning</strong></th></tr></thead><tbody><tr><td>השאלה</td><td>איך להגדיר את מה ש<strong>קיים</strong></td><td>איך <strong>ליצור</strong> את מה שחסר</td></tr><tr><td>דוגמה</td><td>להוסיף VLAN ל-200 מתגים</td><td>להקים 10 שרתים ורשת בענן</td></tr><tr><td>כלי מייצג</td><td><strong>Ansible</strong></td><td><strong>Terraform</strong></td></tr></tbody></table>
+<p>כל אחד יכול לעשות גם קצת מתפקיד השני, אבל זו המומחיות שלו.</p>
+<h3>שתי גישות</h3>
+<ul><li><strong>Declarative</strong>: מתארים את <strong>התוצאה</strong>. הכלי מוצא את הדרך. ‏Terraform.</li><li><strong>Procedural</strong> (imperative): מתארים את <strong>הצעדים</strong> לפי הסדר. ‏Ansible, ברובו.</li></ul>
+<p><strong>Idempotent</strong>: הרצה שנייה לא משנה דבר אם המצב כבר נכון.</p>
+<h2>Ansible</h2>
+<table><thead><tr><th>מאפיין</th><th></th></tr></thead><tbody><tr><td>סוכן בהתקן</td><td><strong>אין, agentless</strong></td></tr><tr><td>חיבור</td><td><strong>SSH</strong> (וגם NETCONF או API)</td></tr><tr><td>מודל</td><td><strong>Push</strong>: שרת הבקרה דוחף להתקנים</td></tr><tr><td>כתוב ב</td><td>Python</td></tr><tr><td>קבצים</td><td><strong>YAML</strong></td></tr></tbody></table>
+<figure><svg viewBox="0 0 480 260" role="img" aria-label="שרת Ansible דוחף ב-SSH לשלושה התקנים, מתוך inventory ו-playbook."><defs><symbol id="srv" viewBox="0 0 64 44"><rect x="18" y="1" width="28" height="42" rx="3" fill="#0a3a45"/><path d="M23 9h18M23 16h18M23 23h18" stroke="#94d3ec" stroke-width="3"/><circle cx="40" cy="35" r="2.5" fill="#35d782"/></symbol><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol></defs><path class="wire" d="M97 130L245 130"/><path class="wire hot" d="M245 130L395 50"/><path class="wire hot" d="M245 130L395 130"/><path class="wire hot" d="M245 130L395 210"/><rect class="net" x="2" y="104" width="189" height="52" rx="5"/><text x="97" y="126" text-anchor="middle" class="b">Files</text><text x="97" y="146" text-anchor="middle" class="if">inventory, playbook</text><use href="#srv" x="215" y="109" width="60" height="42"/><text x="245" y="167" text-anchor="middle" class="b">Control node</text><use href="#rt" x="365" y="29" width="60" height="42"/><text x="430" y="55" class="b">R1</text><use href="#sw" x="365" y="109" width="60" height="42"/><text x="430" y="135" class="b">SW1</text><use href="#sw" x="365" y="189" width="60" height="42"/><text x="430" y="215" class="b">SW2</text><text x="320" y="150" text-anchor="middle" class="mid">SSH</text></svg></figure>
+<table><thead><tr><th>קובץ</th><th>תוכן</th></tr></thead><tbody><tr><td><strong>Inventory</strong></td><td><strong>אילו</strong> התקנים, ומה הכתובות שלהם. ‏INI או YAML</td></tr><tr><td><strong>Playbook</strong></td><td><strong>מה</strong> לעשות, צעד אחר צעד. YAML</td></tr><tr><td><strong>Template</strong></td><td>תבנית הגדרה עם משתנים. Jinja2</td></tr><tr><td><strong>Variables</strong></td><td>הערכים לכל התקן</td></tr></tbody></table>
+<pre class="cli">- name: Set NTP server on all switches
+  hosts: access_switches
+  gather_facts: false
+  tasks:
+    - name: Configure NTP
+      cisco.ios.ios_config:
+        lines:
+          - ntp server 10.1.1.1</pre>
+<p>קריאה: ‏<code>hosts</code> היא קבוצה מתוך ה-inventory. ‏<code>tasks</code> הם הצעדים. לכל צעד <strong>module</strong>, כאן <code>ios_config</code>.</p>
+<p>‏Agentless חשוב ברשתות, כי ברוב הנתבים והמתגים אי אפשר להתקין תוכנה.</p>
+<h2>Terraform</h2>
+<table><thead><tr><th>מאפיין</th><th></th></tr></thead><tbody><tr><td>סוכן בהתקן</td><td>אין</td></tr><tr><td>גישה</td><td><strong>Declarative</strong></td></tr><tr><td>קבצים</td><td><strong>HCL</strong> (HashiCorp Configuration Language)</td></tr><tr><td>כתוב ב</td><td>Go</td></tr><tr><td>חיבור</td><td>API, דרך <strong>provider</strong></td></tr></tbody></table>
+<pre class="cli">terraform {
+  required_providers {
+    aci = { source = "CiscoDevNet/aci" }
+  }
+}
+resource "aci_tenant" "lab" {
+  name = "LAB"
+}</pre>
+<h3>ארבעה רכיבים</h3>
+<table><thead><tr><th>רכיב</th><th>תפקיד</th></tr></thead><tbody><tr><td><strong>Terraform Core</strong></td><td>התוכנה עצמה</td></tr><tr><td><strong>Configuration files</strong></td><td>המצב הרצוי</td></tr><tr><td><strong>State file</strong></td><td>המצב הנוכחי, כפי ש-Terraform מכיר אותו</td></tr><tr><td><strong>Provider</strong></td><td>תוסף שמדבר עם פלטפורמה: ‏AWS, ‏Azure, ‏Cisco ACI</td></tr></tbody></table>
+<h3>שלושה שלבים</h3>
+<ol><li><strong>Write</strong>: כותבים את המצב הרצוי.</li><li><strong>Plan</strong>: ‏Terraform משווה ומראה <strong>מה ישתנה</strong>, בלי לשנות.</li><li><strong>Apply</strong>: מבצע.</li></ol>
+<pre class="cli">$ <b>terraform init</b>
+$ <b>terraform plan</b>
+$ <b>terraform apply</b></pre>
+<div class="note exam"><strong>לבחינה</strong><p>Ansible: ‏agentless, ‏push, ‏<strong>YAML</strong>, ‏SSH, הגדרת התקנים. ‏Terraform: ‏declarative, ‏<strong>HCL</strong>, ‏state file, ‏write-plan-apply, הקמת תשתית.</p></div>
+<h2>Puppet ו-Chef, לזיהוי</h2>
+<p>הוסרו מהנושאים הרשמיים ב-v1.1, ועשויים להופיע כתשובות שגויות.</p>
+<table><thead><tr><th></th><th>Ansible</th><th>Puppet</th><th>Chef</th></tr></thead><tbody><tr><td>סוכן</td><td>אין</td><td><strong>יש</strong></td><td><strong>יש</strong></td></tr><tr><td>מודל</td><td><strong>Push</strong></td><td><strong>Pull</strong></td><td><strong>Pull</strong></td></tr><tr><td>שפה</td><td>YAML</td><td>DSL של Puppet</td><td>Ruby</td></tr><tr><td>קבצים</td><td>playbook</td><td>manifest</td><td>recipe, cookbook</td></tr><tr><td>פורט</td><td>TCP 22</td><td>TCP 8140</td><td>TCP 10002</td></tr></tbody></table>
+<p><strong>Pull</strong>: ההתקן פונה לשרת מדי פעם ומבקש את ההגדרות שלו.</p>
+<h2>תרגיל</h2>
+<p>איזה כלי? (א) להקים רשת, שלושה שרתים ו-firewall בענן. (ב) להחליף סיסמת SNMP ב-300 מתגים. (ג) מנהל רוצה לראות בדיוק מה ישתנה לפני שמשהו קורה. ומה חסר: כתבת playbook, אבל Ansible לא יודע לאן להתחבר.</p>
+<details class="sol"><summary>פתרון</summary><p>(א) Terraform. (ב) Ansible. (ג) ‏<code>terraform plan</code>. ב-Ansible יש מצב דומה, ‏check mode. חסר <strong>inventory</strong>.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>Ansible: ‏agentless, ‏push, ‏YAML, ‏playbook, ‏inventory.</li><li>Terraform: ‏HCL, ‏declarative, ‏state, ‏write-plan-apply.</li><li>configuration management מול provisioning.</li><li>IaC מונע drift.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/ansible-terraform.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

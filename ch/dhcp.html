@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>DHCP: שרת, לקוח ו-Relay: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="dhcp">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>DHCP: שרת, לקוח ו-Relay</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: 500 מחשבים, ארבעה שדות בכל אחד</h2>
+<p class="lead">כתובת, מסכה, gateway ו-DNS. ביד זה איטי, וטעות אחת יוצרת כתובת כפולה. DHCP מחלק את הכול לבד, ולוקח בחזרה כתובת של מי שהלך.</p>
+<p><strong>DHCP</strong> (Dynamic Host Configuration Protocol) עובד ב-UDP. השרת מאזין ב-<strong>67</strong>, הלקוח ב-<strong>68</strong>.</p>
+<h2>DORA</h2>
+<figure><svg viewBox="0 0 480 296" role="img" aria-label="ארבע ההודעות של DHCP: Discover, Offer, Request, Ack."><path class="life" d="M70 40V288"/><rect class="net" x="4" y="8" width="132" height="32" rx="5"/><text x="70" y="29" text-anchor="middle" class="b">Client (UDP 68)</text><path class="life" d="M410 40V288"/><rect class="net" x="344" y="8" width="132" height="32" rx="5"/><text x="410" y="29" text-anchor="middle" class="b">Server (UDP 67)</text><text x="240" y="62" text-anchor="middle" class="if">Discover, broadcast</text><path class="wire arr" d="M70 71H410m-9 -5l9 5l-9 5"/><text x="240.0" y="110" text-anchor="middle" class="mid">anyone here?</text><text x="240" y="138" text-anchor="middle" class="if">Offer 192.168.1.11</text><path class="wire arr" d="M410 147H70m9 -5l-9 5l9 5"/><text x="240" y="182" text-anchor="middle" class="if">Request 192.168.1.11, broadcast</text><path class="wire arr" d="M70 191H410m-9 -5l9 5l-9 5"/><text x="240.0" y="230" text-anchor="middle" class="mid">I choose this server</text><text x="240" y="258" text-anchor="middle" class="if">Ack, lease starts</text><path class="wire arr" d="M410 267H70m9 -5l-9 5l9 5"/></svg></figure>
+<table><thead><tr><th>הודעה</th><th>מי שולח</th><th>איך</th></tr></thead><tbody><tr><td><strong>Discover</strong></td><td>לקוח</td><td>broadcast</td></tr><tr><td><strong>Offer</strong></td><td>שרת</td><td>broadcast או unicast</td></tr><tr><td><strong>Request</strong></td><td>לקוח</td><td><strong>broadcast</strong></td></tr><tr><td><strong>Ack</strong></td><td>שרת</td><td>broadcast או unicast</td></tr></tbody></table>
+<p>למה Request הוא broadcast? אולי כמה שרתים הציעו. כך כולם שומעים במי בחר הלקוח, והאחרים מחזירים את ההצעה.</p>
+<p>הודעות נוספות: ‏<strong>Release</strong> (הלקוח מוותר, unicast), ‏<strong>Nak</strong> (השרת מסרב), ‏<strong>Decline</strong> (הלקוח גילה שהכתובת תפוסה).</p>
+<p><strong>Lease</strong> הוא זמן החכירה. ב-Cisco IOS ברירת המחדל היא <strong>יום אחד</strong>. הלקוח מנסה לחדש כשעבר <strong>חצי</strong> מהזמן.</p>
+<h3>שדות נפוצים (options)</h3>
+<table><thead><tr><th>Option</th><th>תוכן</th></tr></thead><tbody><tr><td>3</td><td>Default gateway</td></tr><tr><td>6</td><td>DNS servers</td></tr><tr><td>15</td><td>Domain name</td></tr><tr><td>43</td><td>כתובת WLC</td></tr><tr><td>51</td><td>Lease time</td></tr></tbody></table>
+<h2>נתב כשרת DHCP</h2>
+<pre class="cli">R1(config)# <b>ip dhcp excluded-address 192.168.1.1 192.168.1.10</b>
+R1(config)# <b>ip dhcp pool LAN1</b>
+R1(dhcp-config)# <b>network 192.168.1.0 255.255.255.0</b>
+R1(dhcp-config)# <b>default-router 192.168.1.1</b>
+R1(dhcp-config)# <b>dns-server 8.8.8.8</b>
+R1(dhcp-config)# <b>domain-name example.com</b>
+R1(dhcp-config)# <b>lease 0 8 0</b></pre>
+<ul><li><strong>excluded</strong> מוגדר ב-global config, לא בתוך ה-pool. כאן שומרים מקום לנתב ולשרתים.</li><li>pool אחד לכל רשת. הנתב מתאים pool לממשק לפי הרשת.</li><li><code>lease</code> היא ימים, שעות, דקות. ‏<code>lease infinite</code> לתמיד.</li></ul>
+<pre class="cli">R1# <b>show ip dhcp binding</b>
+IP address       Client-ID/              Lease expiration        Type
+                 Hardware address
+192.168.1.11     0100.5079.6668.00       Dec 25 2026 02:10 AM    Automatic
+R1# <b>show ip dhcp pool</b>
+R1# <b>show ip dhcp conflict</b>
+R1# <b>clear ip dhcp binding *</b></pre>
+<h2>Relay: כשהשרת ברשת אחרת</h2>
+<p>בארגון יש שרת DHCP אחד מרכזי. אבל Discover הוא broadcast, ו<strong>נתב לא מעביר broadcast</strong>. הפתרון: הנתב תופס את ההודעה ושולח אותה הלאה כ-<strong>unicast</strong>.</p>
+<figure><svg viewBox="0 0 480 210" role="img" aria-label="PC ברשת 192.168.1.0/24 שולח broadcast ל-R1. R1 מעביר unicast לשרת 10.0.0.50."><defs><symbol id="pc" viewBox="0 0 64 44"><rect x="12" y="3" width="40" height="27" rx="3" fill="#0a3a45"/><rect x="16" y="7" width="32" height="19" fill="#94d3ec"/><path d="M28 30h8v6h8v4H20v-4h8z" fill="#0a3a45"/></symbol><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol><symbol id="srv" viewBox="0 0 64 44"><rect x="18" y="1" width="28" height="42" rx="3" fill="#0a3a45"/><path d="M23 9h18M23 16h18M23 23h18" stroke="#94d3ec" stroke-width="3"/><circle cx="40" cy="35" r="2.5" fill="#35d782"/></symbol></defs><path class="wire" d="M60 90L230 90"/><path class="wire hot" d="M230 90L410 90"/><use href="#pc" x="30" y="69" width="60" height="42"/><text x="60" y="127" text-anchor="middle" class="b">PC1</text><use href="#rt" x="200" y="69" width="60" height="42"/><text x="230" y="127" text-anchor="middle" class="b">R1, relay</text><use href="#srv" x="380" y="69" width="60" height="42"/><text x="410" y="127" text-anchor="middle" class="b">DHCP</text><text x="410" y="144" text-anchor="middle" class="if">10.0.0.50</text><text x="182" y="82" text-anchor="middle" class="if">g0/1</text><text x="145" y="110" text-anchor="middle" class="mid">broadcast</text><text x="320" y="110" text-anchor="middle" class="mid">unicast</text><text x="240" y="180" text-anchor="middle" class="mid">g0/1: ip helper-address 10.0.0.50</text></svg></figure>
+<pre class="cli">R1(config)# <b>interface g0/1</b>
+R1(config-if)# <b>ip helper-address 10.0.0.50</b></pre>
+<div class="note exam"><strong>לבחינה</strong><p><code>ip helper-address</code> מוגדרת על הממשק <strong>שפונה ללקוחות</strong>, והכתובת היא של <strong>השרת</strong>. עם ROAS או SVI, מגדירים על ה-subinterface או על ה-SVI של כל VLAN.</p></div>
+<p>הנתב כותב בהודעה את כתובת הממשק שלו בשדה <strong>giaddr</strong>. לפיו השרת יודע מאיזה pool לתת. לנתב ולשרת צריך route זה לזה, כולל route חזרה לרשת הלקוחות.</p>
+<p>הפקודה מעבירה עוד שירותי UDP: ‏TFTP ‏(69), ‏DNS ‏(53), ‏Time ‏(37), ‏TACACS ‏(49), ‏NetBIOS ‏(137, 138).</p>
+<pre class="cli">R1# <b>show ip interface g0/1</b>
+GigabitEthernet0/1 is up, line protocol is up
+  Internet address is 192.168.1.1/24
+  Broadcast address is 255.255.255.255
+<mark>  Helper address is 10.0.0.50</mark></pre>
+<h2>נתב כלקוח DHCP</h2>
+<p>לרוב בממשק שפונה לספק האינטרנט:</p>
+<pre class="cli">R1(config)# <b>interface g0/0</b>
+R1(config-if)# <b>ip address dhcp</b>
+R1(config-if)# <b>no shutdown</b>
+R1# <b>show ip interface brief</b>
+Interface              IP-Address      OK? Method Status                Protocol
+<mark>GigabitEthernet0/0     203.0.113.27    YES DHCP   up                    up</mark></pre>
+<p>אם השרת שלח gateway, הנתב מוסיף default route עם AD ‏<strong>254</strong>: ‏<code>S* 0.0.0.0/0 [254/0]</code>.</p>
+<h2>לקוח Windows</h2>
+<pre class="cli">C:\&gt; <b>ipconfig /all</b>
+C:\&gt; <b>ipconfig /release</b>
+C:\&gt; <b>ipconfig /renew</b></pre>
+<h2>תקלות</h2>
+<table><thead><tr><th>תסמין</th><th>סיבה</th></tr></thead><tbody><tr><td>כתובת <code>169.254.x.x</code></td><td>אין תשובה מ-DHCP. ‏<strong>APIPA</strong></td></tr><tr><td>עובד ברשת של השרת ולא באחרות</td><td>חסר <code>ip helper-address</code>, או route חזרה</td></tr><tr><td>כתובת כפולה עם שרת</td><td>לא הוגדר <code>excluded-address</code></td></tr><tr><td>חלק מהמחשבים בלי כתובת</td><td>ה-pool נגמר. <code>show ip dhcp pool</code></td></tr><tr><td>מקבל כתובת ולא יוצא לאינטרנט</td><td>‏<code>default-router</code> חסר או שגוי</td></tr></tbody></table>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>שני נתבים. R2 הוא שרת DHCP לשתי רשתות: שלו, ושל R1. מחשב מאחורי R1 צריך לקבל כתובת.</p>
+<details class="sol"><summary>פתרון</summary><p>R2 (‏g0/0 ‏<code>10.0.0.2</code> לכיוון R1):</p>
+<pre class="copy">ip dhcp excluded-address 192.168.1.1 192.168.1.10
+ip dhcp pool LAN1
+network 192.168.1.0 255.255.255.0
+default-router 192.168.1.1
+dns-server 8.8.8.8
+exit
+ip route 192.168.1.0 255.255.255.0 10.0.0.1</pre>
+<p>R1:</p>
+<pre class="copy">interface g0/1
+ip address 192.168.1.1 255.255.255.0
+ip helper-address 10.0.0.2
+no shutdown</pre>
+<p>במחשב בחר DHCP. אמורה להתקבל <code>192.168.1.11</code>. ב-R2: ‏<code>show ip dhcp binding</code>.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>DORA. שרת 67, לקוח 68.</li><li><code>excluded-address</code> בגלובלי, ‏<code>default-router</code> ב-pool.</li><li><code>ip helper-address</code> בממשק של הלקוחות, עם כתובת השרת.</li><li><code>ip address dhcp</code> הופכת ממשק ללקוח.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/dhcp.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

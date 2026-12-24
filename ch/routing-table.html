@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>טבלת הניתוב והחלטת ההעברה: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="routing-table">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>טבלת הניתוב והחלטת ההעברה</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: חבילה הגיעה, לאן עכשיו?</h2>
+<p class="lead">לנתב יש שתי משימות: לבנות מפה של הרשתות, ולבחור בה את השורה הנכונה לכל חבילה. הפרק הזה מלמד לקרוא את המפה ולחזות את הבחירה.</p>
+<p>הנתב מקבל חבילה, מסתכל על כתובת ה-<strong>יעד</strong> בלבד, ומחפש שורה מתאימה. אם אין שורה, הוא <strong>זורק</strong> את החבילה. הוא לא עושה flood כמו מתג.</p>
+<figure><svg viewBox="0 0 480 270" role="img" aria-label="R1 מחובר לרשת מקומית ולשני נתבים. דרך R2 ודרך R3 מגיעים ל-192.168.4.0/24, ודרך R3 יוצאים לאינטרנט."><defs><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol></defs><path class="wire" d="M76 135L210 135"/><path class="wire" d="M210 135L330 50"/><path class="wire" d="M210 135L330 220"/><path class="wire" d="M330 50L402 135"/><path class="wire" d="M330 220L402 135"/><rect class="net" x="4" y="109" width="144" height="52" rx="5"/><text x="76" y="131" text-anchor="middle" class="b">LAN</text><text x="76" y="151" text-anchor="middle" class="if">192.168.1.0/24</text><use href="#rt" x="180" y="114" width="60" height="42"/><text x="210" y="172" text-anchor="middle" class="b">R1</text><use href="#rt" x="300" y="29" width="60" height="42"/><text x="330" y="23" text-anchor="middle" class="b">R2</text><use href="#rt" x="300" y="199" width="60" height="42"/><text x="330" y="257" text-anchor="middle" class="b">R3</text><rect class="net" x="330" y="109" width="144" height="52" rx="5"/><text x="402" y="140" text-anchor="middle" class="b">192.168.4.0/24</text><text x="162" y="127" text-anchor="middle" class="if">g0/2</text><text x="215" y="70" text-anchor="middle" class="mid">g0/0, .12.0/30</text><text x="215" y="205" text-anchor="middle" class="mid">g0/1, .13.0/30</text></svg></figure>
+<h2>לקרוא את הטבלה</h2>
+<pre class="cli">R1# <b>show ip route</b>
+Codes: L - local, C - connected, S - static, R - RIP, D - EIGRP, EX - EIGRP external
+       O - OSPF, IA - OSPF inter area, E1 - OSPF external type 1, E2 - OSPF external type 2
+       * - candidate default
+Gateway of last resort is 192.168.13.3 to network 0.0.0.0
+
+S*    0.0.0.0/0 [1/0] via 192.168.13.3
+      192.168.1.0/24 is variably subnetted, 2 subnets, 2 masks
+C        192.168.1.0/24 is directly connected, GigabitEthernet0/2
+L        192.168.1.1/32 is directly connected, GigabitEthernet0/2
+<mark>O     192.168.4.0/24 [110/3] via 192.168.12.2, 00:04:11, GigabitEthernet0/0</mark></pre>
+<p>השורה האחרונה, חלק אחר חלק:</p>
+<table><thead><tr><th>חלק</th><th>שם</th><th>משמעות</th></tr></thead><tbody><tr><td><code>O</code></td><td>Routing protocol code</td><td>איך נלמד: ‏OSPF</td></tr><tr><td><code>192.168.4.0</code></td><td>Prefix</td><td>רשת היעד</td></tr><tr><td><code>/24</code></td><td>Network mask</td><td>כמה סיביות משוות</td></tr><tr><td><code>via 192.168.12.2</code></td><td><strong>Next hop</strong></td><td>למי להעביר</td></tr><tr><td><code>110</code></td><td><strong>Administrative distance</strong></td><td>כמה סומכים על המקור</td></tr><tr><td><code>3</code></td><td><strong>Metric</strong></td><td>כמה "רחוק", לפי הפרוטוקול</td></tr><tr><td><code>00:04:11</code></td><td>Age</td><td>לפני כמה זמן נלמד</td></tr><tr><td><code>GigabitEthernet0/0</code></td><td>Exit interface</td><td>מאיזה ממשק יוצאים</td></tr></tbody></table>
+<p><strong>Gateway of last resort</strong> הוא ה-default route. אם כתוב <code>is not set</code>, חבילות ליעד לא מוכר נזרקות.</p>
+<h3>C ו-L</h3>
+<p>כשנותנים כתובת לממשק והוא up/up, נוצרות <strong>שתי</strong> שורות לבד:</p>
+<ul><li><strong>C, connected</strong>: ה<strong>רשת</strong> של הממשק, למשל <code>192.168.1.0/24</code>.</li><li><strong>L, local</strong>: ה<strong>כתובת עצמה</strong>, תמיד <code>/32</code>. חבילה אליה נועדה לנתב עצמו.</li></ul>
+<p>ממשק שנופל: שתי השורות נעלמות.</p>
+<p>השורה <code>is variably subnetted, 2 subnets, 2 masks</code> היא <strong>כותרת</strong> בלבד, לא route. היא אומרת שתחת הרשת הזו יש כמה שורות.</p>
+<h2>החלטת ההעברה: שלושה שלבים בסדר קבוע</h2>
+<h3>שלב 1: ‏Longest prefix match</h3>
+<p>מכל השורות שהיעד נמצא בטווח שלהן, בוחרים את זו עם ה-<strong>prefix הארוך ביותר</strong>.</p>
+<table><thead><tr><th>שורה</th><th>טווח</th><th>מתאים ל-10.1.1.77?</th></tr></thead><tbody><tr><td><code>0.0.0.0/0</code></td><td>הכול</td><td>כן, 0 סיביות</td></tr><tr><td><code>10.0.0.0/8</code></td><td>10.x.x.x</td><td>כן, 8</td></tr><tr><td><code>10.1.1.0/24</code></td><td>10.1.1.0 עד 255</td><td>כן, 24</td></tr><tr><td><strong><code>10.1.1.64/27</code></strong></td><td>64 עד 95</td><td><strong>כן, 27. נבחר</strong></td></tr><tr><td><code>10.1.1.96/28</code></td><td>96 עד 111</td><td>לא</td></tr></tbody></table>
+<div class="note exam"><strong>לבחינה</strong><p>בהעברת חבילה, ‏longest match מנצח <strong>תמיד</strong>. ‏static ב-⁦/24⁩ עם AD ‏1 מפסיד ל-OSPF ב-⁦/27⁩ עם AD ‏110. ‏AD ו-metric נבדקים רק כשה-prefix <strong>זהה לחלוטין</strong>.</p></div>
+<h3>שלב 2: ‏Administrative distance</h3>
+<p>אותו prefix, אותו אורך, ממקורות שונים: רק בעל ה-<strong>AD הנמוך</strong> נכנס לטבלה.</p>
+<table><thead><tr><th>מקור</th><th>AD</th></tr></thead><tbody><tr><td>Connected</td><td>0</td></tr><tr><td>Static</td><td>1</td></tr><tr><td>External BGP</td><td>20</td></tr><tr><td>EIGRP</td><td>90</td></tr><tr><td>IGRP</td><td>100</td></tr><tr><td>OSPF</td><td>110</td></tr><tr><td>IS-IS</td><td>115</td></tr><tr><td>RIP</td><td>120</td></tr><tr><td>EIGRP external</td><td>170</td></tr><tr><td>Internal BGP</td><td>200</td></tr><tr><td>לא שמיש</td><td>255</td></tr></tbody></table>
+<h3>שלב 3: ‏Metric</h3>
+<p>אותו prefix מאותו פרוטוקול: ה-<strong>metric הנמוך</strong> נכנס. ב-OSPF זו העלות, ב-RIP מספר הקפיצות.</p>
+<p>תיקו גם ב-metric: <strong>ECMP</strong> (Equal-Cost Multi-Path). שני המסלולים בטבלה, והתעבורה מתחלקת:</p>
+<pre class="cli">O     192.168.4.0/24 [110/3] via 192.168.13.3, 00:00:12, GigabitEthernet0/1
+                     [110/3] via 192.168.12.2, 00:00:12, GigabitEthernet0/0</pre>
+<h3>לחבר את שלושתם</h3>
+<p>שלבים 2 ו-3 קובעים מה <strong>נכנס</strong> לטבלה. שלב 1 קובע מה <strong>נבחר</strong> לכל חבילה. לכן שני routes עם אורך שונה, <code>/24</code> ו-<code>/27</code>, נמצאים בטבלה יחד תמיד, בלי קשר ל-AD.</p>
+<h2>דוגמה פתורה</h2>
+<pre class="cli">S        10.0.0.0/8 [1/0] via 192.168.1.1
+O        10.10.0.0/16 [110/20] via 192.168.2.1
+D        10.10.10.0/24 [90/3072] via 192.168.3.1
+R        10.10.10.128/25 [120/2] via 192.168.4.1
+S*       0.0.0.0/0 [1/0] via 192.168.5.1</pre>
+<table><thead><tr><th>יעד</th><th>שורה</th><th>next hop</th></tr></thead><tbody><tr><td><code>10.10.10.200</code></td><td>⁦/25⁩, טווח 128 עד 255</td><td><code>192.168.4.1</code></td></tr><tr><td><code>10.10.10.50</code></td><td>⁦/24⁩. ‏ה-⁦/25⁩ לא כוללת 50</td><td><code>192.168.3.1</code></td></tr><tr><td><code>10.10.99.1</code></td><td>⁦/16⁩</td><td><code>192.168.2.1</code></td></tr><tr><td><code>10.200.0.1</code></td><td>⁦/8⁩</td><td><code>192.168.1.1</code></td></tr><tr><td><code>8.8.8.8</code></td><td>default</td><td><code>192.168.5.1</code></td></tr></tbody></table>
+<p>שים לב לשורה הראשונה: RIP, הפרוטוקול הכי פחות אמין, ניצח את כולם כי ה-prefix שלו ארוך יותר.</p>
+<h2>פקודות מועילות</h2>
+<pre class="cli">R1# <b>show ip route 192.168.4.10</b>
+R1# <b>show ip route connected</b>
+R1# <b>show ip route ospf</b>
+R1# <b>show ip route | include 0.0.0.0</b></pre>
+<p>הראשונה עונה ישירות: באיזו שורה ישתמש הנתב ליעד הזה.</p>
+<h2>איפה נופלים</h2>
+<ul><li><strong>לבדוק AD לפני longest match.</strong> הטעות מספר אחת.</li><li><strong>לקרוא <code>[110/3]</code> הפוך.</strong> ‏<strong>AD קודם, metric אחריו.</strong></li><li><strong>לחשוב שהנתב בודק את המקור.</strong> ניתוב רגיל הוא לפי יעד בלבד.</li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>בנה נתב עם שלושה ממשקים והסתכל על הטבלה. כבה ממשק וראה אילו שורות נעלמו. הוסף route ל-<code>10.0.0.0/8</code> ו-route ל-<code>10.1.1.0/24</code> דרך שכנים שונים, ובדוק ב-<code>show ip route 10.1.1.5</code>.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">ip route 10.0.0.0 255.0.0.0 192.168.12.2
+ip route 10.1.1.0 255.255.255.0 192.168.13.3
+end
+show ip route 10.1.1.5
+show ip route 10.2.2.2</pre>
+<p>הראשונה מציגה <code>Routing entry for 10.1.1.0/24</code> דרך <code>192.168.13.3</code>, והשנייה <code>10.0.0.0/8</code> דרך <code>192.168.12.2</code>.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>סדר: ‏longest prefix, ואז AD, ואז metric.</li><li><code>[AD/metric]</code>.</li><li>AD: ‏0, 1, 20, 90, 110, 120.</li><li>L הוא ⁦/32⁩, ‏C היא הרשת.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/routing-table.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

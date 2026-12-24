@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Subnetting: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="subnetting">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>Subnetting</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: רשת אחת גדולה מדי</h2>
+<p class="lead">קיבלת ⁦/24⁩ עם 254 כתובות, ויש לך ארבע מחלקות של 45 מחשבים. subnetting חותך רשת אחת לכמה רשתות קטנות. זה הנושא שהכי משתלם לתרגל לפני הבחינה, כי הוא חוזר בכל תחום.</p>
+<p>למה לחתוך: פחות broadcast בכל רשת, הפרדה לצורכי אבטחה, ופחות כתובות מבוזבזות. בקישור בין שני נתבים צריך שתי כתובות, ו-⁦/24⁩ מבזבז שם 252.</p>
+<h2>הרעיון: לשאול סיביות</h2>
+<p>מזיזים את הגבול ימינה. סיביות שהיו של המחשב הופכות לסיביות של הרשת. כל סיבית ששואלים:</p>
+<ul><li><strong>מכפילה</strong> את מספר הרשתות.</li><li><strong>חותכת בחצי</strong> את מספר הכתובות בכל רשת.</li></ul>
+<figure class="bits" role="group" aria-label="השאלת שתי סיביות מ-/24 ל-/26"><div><div class="r"><div style="flex:3 1 0"><b>Network, 24 bits</b><span>192.168.1</span></div><div style="flex:.8 1 0" class=hot><b>2 bits</b><span>subnet</span></div><div style="flex:1.4 1 0"><b>6 bits</b><span>host</span></div></div></div></figure>
+<ul><li>מספר רשתות = 2 בחזקת מספר הסיביות ששאלנו. כאן 4.</li><li>כתובות שמישות = 2 בחזקת סיביות המחשב, פחות 2. כאן 64 פחות 2, כלומר 62.</li></ul>
+<h2>הטבלה שצריך לדעת בעל פה</h2>
+<table><thead><tr><th>Prefix</th><th>מסכה באוקטט</th><th>גודל קפיצה</th><th>כתובות</th><th>שמישות</th></tr></thead><tbody><tr><td>⁦/25⁩</td><td>128</td><td>128</td><td>128</td><td>126</td></tr><tr><td>⁦/26⁩</td><td>192</td><td>64</td><td>64</td><td>62</td></tr><tr><td>⁦/27⁩</td><td>224</td><td>32</td><td>32</td><td>30</td></tr><tr><td>⁦/28⁩</td><td>240</td><td>16</td><td>16</td><td>14</td></tr><tr><td>⁦/29⁩</td><td>248</td><td>8</td><td>8</td><td>6</td></tr><tr><td>⁦/30⁩</td><td>252</td><td>4</td><td>4</td><td>2</td></tr><tr><td>⁦/31⁩</td><td>254</td><td>2</td><td>2</td><td>2 (רק נקודה לנקודה)</td></tr><tr><td>⁦/32⁩</td><td>255</td><td>1</td><td>1</td><td>כתובת יחידה</td></tr></tbody></table>
+<p>אותם מספרים חוזרים בכל אוקטט: <code>/17</code> עד <code>/24</code> באוקטט השלישי, <code>/9</code> עד <code>/16</code> בשני. לכן <code>/18</code> היא <code>255.255.192.0</code>, והקפיצה היא 64 <strong>באוקטט השלישי</strong>.</p>
+<div class="note exam"><strong>לבחינה</strong><p>בתחילת הבחינה כתוב על הלוח שמקבלים את השורה <code>128 64 32 16 8 4 2 1</code> ומתחתיה <code>128 192 224 240 248 252 254 255</code>. זה עונה על רוב השאלות.</p></div>
+<h2>השיטה המהירה: גודל קפיצה</h2>
+<p>שאלה: מה הרשת, ה-broadcast והטווח של <code>192.168.5.57/27</code>? 1. <strong>מצא את האוקטט המעניין</strong>, זה שבו המסכה אינה 255 או 0. ב-⁦/27⁩ זה הרביעי. 2. <strong>קפיצה</strong> = 256 פחות ערך המסכה. 256 פחות 224 הוא <strong>32</strong>. 3. <strong>כפולות של הקפיצה</strong>: 0, 32, 64, 96. הכתובת 57 נמצאת בין 32 ל-64. 4. <strong>הרשת</strong> היא הכפולה שמתחת: <code>192.168.5.32</code>. 5. <strong>Broadcast</strong> הוא הרשת הבאה פחות 1: <code>192.168.5.63</code>. 6. <strong>הטווח השמיש</strong>: <code>192.168.5.33</code> עד <code>192.168.5.62</code>.</p>
+<h3>אותו דבר באוקטט השלישי</h3>
+<p><code>172.25.217.192/21</code>: 1. האוקטט המעניין הוא השלישי. ⁦/21⁩ היא <code>255.255.248.0</code>. 2. הקפיצה: 256 פחות 248, כלומר <strong>8</strong>. 3. הכפולה של 8 שמתחת ל-217: ‏8 כפול 27 הוא <strong>216</strong>. 4. הרשת: <code>172.25.216.0</code>. הרשת הבאה: <code>172.25.224.0</code>. 5. Broadcast: <code>172.25.223.255</code>. טווח: <code>172.25.216.1</code> עד <code>172.25.223.254</code>.</p>
+<div class="note trap"><strong>מלכודת</strong><p>באוקטט השלישי, ה-broadcast נגמר תמיד ב-<code>.255</code> והרשת מתחילה ב-<code>.0</code>. כתובת כמו <code>172.25.218.0/21</code> או <code>172.25.218.255/21</code> היא כתובת מחשב <strong>רגילה</strong>, כי היא באמצע הטווח.</p></div>
+<h2>שלושה סוגי שאלות</h2>
+<h3>1. צריך X מחשבים בכל רשת</h3>
+<p>"45 מחשבים בכל רשת." מחפשים את החזקה הקטנה ביותר ש<strong>פחות 2</strong> עדיין מספיקה: 2 בחזקת 5 פחות 2 הוא 30, לא מספיק. 2 בחזקת 6 פחות 2 הוא <strong>62</strong>, מספיק. שש סיביות מחשב הן <strong>⁦/26⁩</strong>.</p>
+<p>לא לשכוח את כתובת הנתב. "30 מחשבים ונתב" הם 31 כתובות, ולכן ⁦/27⁩ לא מספיקה.</p>
+<h3>2. צריך X רשתות</h3>
+<p>"צריך 5 רשתות מתוך 192.168.255.0/24." ‏2 בחזקת 2 הוא 4, לא מספיק. 2 בחזקת 3 הוא 8. שואלים שלוש סיביות: <strong>⁦/27⁩</strong>.</p>
+<p>ומה הרשתות? קפיצה של 32: ‏<code>.0</code>, ‏<code>.32</code>, ‏<code>.64</code>, ‏<code>.96</code>, ‏<code>.128</code>, ‏<code>.160</code>, ‏<code>.192</code>, ‏<code>.224</code>.</p>
+<h3>3. האם שני מחשבים באותה רשת</h3>
+<p><code>10.1.1.14/28</code> ו-<code>10.1.1.17/28</code>: הקפיצה 16. הראשון ברשת <code>.0</code>, השני ברשת <code>.16</code>. <strong>לא</strong> באותה רשת, ולכן צריך נתב ביניהם.</p>
+<h2>רשתות מחלקה B ו-A</h2>
+<p>אין הבדל בשיטה. צריך 80 רשתות מתוך <code>172.16.0.0/16</code>: ‏2 בחזקת 7 הוא 128, שואלים 7 סיביות, <strong>⁦/23⁩</strong>. מסכה <code>255.255.254.0</code>, קפיצה 2 באוקטט השלישי: <code>172.16.0.0</code>, ‏<code>172.16.2.0</code>, ‏<code>172.16.4.0</code> וכן הלאה. בכל רשת 510 כתובות שמישות.</p>
+<h2>⁦/31⁩ ו-⁦/32⁩</h2>
+<ul><li><strong>⁦/31⁩</strong> מיועדת לקישור בין שני נתבים. אין בה רשת ו-broadcast, ושתי הכתובות שמישות (RFC 3021). בבחינה, אם שואלים מה ה-prefix הקטן ביותר ל-2 מחשבים, בוחרים <strong>⁦/30⁩</strong>, אלא אם התשובות מדברות במפורש על קישור נקודה לנקודה עם ⁦/31⁩.</li><li><strong>⁦/32⁩</strong> היא כתובת אחת: loopback של נתב, או route למחשב יחיד.</li></ul>
+<h2>איפה נופלים</h2>
+<ul><li><strong>לשכוח את מינוס 2.</strong> ‏⁦/28⁩ נותנת 14, לא 16.</li><li><strong>לחשב באוקטט הלא נכון.</strong> ‏⁦/20⁩ משחקת באוקטט השלישי.</li><li><strong>להפוך מסכה לא חוקית.</strong> <code>255.255.255.225</code> לא קיימת. יש רק תשעה ערכים.</li></ul>
+<h2>תרגול</h2>
+<p>פתור על דף, בלי מחשבון, ואז פתח. 1. הרשת וה-broadcast של <code>10.10.10.200/29</code>. 2. כמה מחשבים ב-⁦/22⁩? 3. חלק את <code>192.168.10.0/24</code> ל-6 רשתות. מה הרשת השלישית? 4. הכתובת השמישה האחרונה ברשת של <code>172.20.77.5/19</code>.</p>
+<details class="sol"><summary>פתרונות</summary><ol><li>קפיצה 8. ‏200 היא כפולה של 8 (25 כפול 8), ולכן <code>10.10.10.200</code> היא עצמה כתובת הרשת. Broadcast: <code>10.10.10.207</code>.</li><li>עשר סיביות מחשב: 1024 פחות 2, כלומר <strong>1022</strong>.</li><li>שלוש סיביות נותנות 8 רשתות, ⁦/27⁩. השלישית היא <code>192.168.10.64/27</code>.</li><li>‏⁦/19⁩ היא קפיצה של 32 באוקטט השלישי. ‏77 נמצא בין 64 ל-96. ה-broadcast הוא <code>172.20.95.255</code>, והשמישה האחרונה <code>172.20.95.254</code>.</li></ol></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>קפיצה = 256 פחות המסכה באוקטט המעניין.</li><li>רשת: הכפולה שמתחת. Broadcast: הרשת הבאה פחות 1.</li><li>מחשבים: 2 בחזקת סיביות המחשב, פחות 2. רשתות: 2 בחזקת הסיביות ששאלת.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/subnetting.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

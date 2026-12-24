@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>כתובות IPv4, מחלקות וכתובות פרטיות: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="ipv4-addressing">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>כתובות IPv4, מחלקות וכתובות פרטיות</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: MAC לא מספיקה</h2>
+<p class="lead">כתובת MAC אומרת מי אתה, אבל לא איפה אתה. כדי לנתב בין רשתות צריך כתובת שיש בה גם "באיזו רשת". זו כתובת ה-IP.</p>
+<h2>מבנה הכתובת</h2>
+<p>כתובת IPv4 היא 32 סיביות, מחולקות ל-4 <strong>אוקטטים</strong> של 8, ונכתבת בעשרוני: <code>192.168.1.254</code>. כל אוקטט הוא בין 0 ל-255.</p>
+<p>יש בה שני חלקים: <strong>network</strong> (איזו רשת) ו-<strong>host</strong> (איזה מחשב בה). ה-<strong>prefix length</strong> אומר איפה הגבול: <code>/24</code> פירושו 24 סיביות לרשת, ו-8 למחשב.</p>
+<figure class="bits" role="group" aria-label="הכתובת 192.168.1.254 בחלוקה לרשת ולמחשב"><div><div class="r"><div style="flex:1 1 0" class=hot><b>192</b><span>11000000</span></div><div style="flex:1 1 0" class=hot><b>168</b><span>10101000</span></div><div style="flex:1 1 0" class=hot><b>1</b><span>00000001</span></div><div style="flex:1 1 0"><b>254</b><span>11111110</span></div></div><div class="r"><div style="flex:3 1 0" class=hot><b>Network, /24</b><span></span></div><div style="flex:1 1 0"><b>Host</b><span></span></div></div></div></figure>
+<h3>בינארי בשתי דקות</h3>
+<p>ערכי הסיביות באוקטט, משמאל לימין: <strong>128, 64, 32, 16, 8, 4, 2, 1</strong>.</p>
+<p><strong>מבינארי לעשרוני</strong>: מחברים את הערכים שיש מתחתם 1. ‏<code>10101000</code> הוא 128 + 32 + 8 = 168.</p>
+<p><strong>מעשרוני לבינארי</strong>: הולכים משמאל ומחסירים כשאפשר. 221: 1. 221 פחות 128 הוא 93, רושמים 1. 2. 93 פחות 64 הוא 29, רושמים 1. 3. 32 לא נכנס ב-29, רושמים 0. 4. 29 פחות 16 הוא 13, רושמים 1. ‏13 פחות 8 הוא 5, רושמים 1. ‏5 פחות 4 הוא 1, רושמים 1. 5. 2 לא נכנס, 0. ‏1 נכנס, 1. התוצאה <code>11011101</code>.</p>
+<h2>מסכת רשת</h2>
+<p><strong>Subnet mask</strong> היא אותו מידע כמו ה-prefix, בכתיב אחר: 1 לכל סיבית רשת, 0 לכל סיבית מחשב. <code>/24</code> היא <code>255.255.255.0</code>. ב-IOS מקלידים את המסכה המלאה, לא את הלוכסן.</p>
+<p>הערכים האפשריים באוקטט של מסכה: <strong>0, 128, 192, 224, 240, 248, 252, 254, 255</strong>. שום ערך אחר לא חוקי.</p>
+<h2>כתובות מיוחדות בכל רשת</h2>
+<table><thead><tr><th>כתובת</th><th>איך מזהים</th><th>לדוגמה ב-192.168.1.0/24</th></tr></thead><tbody><tr><td>Network address</td><td>כל סיביות המחשב 0</td><td><code>192.168.1.0</code></td></tr><tr><td>First usable</td><td>הרשת ועוד 1</td><td><code>192.168.1.1</code></td></tr><tr><td>Last usable</td><td>ה-broadcast פחות 1</td><td><code>192.168.1.254</code></td></tr><tr><td>Broadcast address</td><td>כל סיביות המחשב 1</td><td><code>192.168.1.255</code></td></tr></tbody></table>
+<p>כתובת הרשת וכתובת ה-broadcast <strong>לא ניתנות למחשב</strong>. לכן מספר המחשבים הוא 2 בחזקת n, פחות 2, כש-n הוא מספר סיביות המחשב. ב-⁦/24⁩: ‏256 פחות 2, כלומר 254.</p>
+<h2>מחלקות</h2>
+<p>פעם הגבול נקבע לפי הכתובת עצמה, בלי מסכה. היום משתמשים ב-<strong>CIDR</strong> וכל prefix אפשרי, אבל המחלקות עדיין בבחינה:</p>
+<table><thead><tr><th>מחלקה</th><th>אוקטט ראשון</th><th>סיביות פתיחה</th><th>Prefix</th><th>שימוש</th></tr></thead><tbody><tr><td>A</td><td>0 עד 127</td><td>0</td><td>⁦/8⁩</td><td>רשתות ענק</td></tr><tr><td>B</td><td>128 עד 191</td><td>10</td><td>⁦/16⁩</td><td>בינוניות</td></tr><tr><td>C</td><td>192 עד 223</td><td>110</td><td>⁦/24⁩</td><td>קטנות</td></tr><tr><td>D</td><td>224 עד 239</td><td>1110</td><td></td><td><strong>multicast</strong></td></tr><tr><td>E</td><td>240 עד 255</td><td>1111</td><td></td><td>ניסיוני</td></tr></tbody></table>
+<p>הטווח <code>127.0.0.0/8</code> שמור ל-<strong>loopback</strong>: בדיקת מחסנית הרשת של המחשב עצמו. <code>ping 127.0.0.1</code> לא יוצא לכבל. גם <code>0.0.0.0/8</code> שמור, ולכן מחלקה A שמישה היא 1 עד 126.</p>
+<h2>כתובות פרטיות</h2>
+<p>אין מספיק כתובות IPv4 לכולם. <strong>RFC 1918</strong> שמר שלושה טווחים לשימוש פנימי. כל ארגון משתמש בהם מחדש, והם <strong>לא מנותבים באינטרנט</strong>. ביציאה לאינטרנט הנתב מתרגם אותם לכתובת ציבורית עם NAT.</p>
+<table><thead><tr><th>טווח</th><th>Prefix</th><th>ממחלקה</th></tr></thead><tbody><tr><td><code>10.0.0.0</code> עד <code>10.255.255.255</code></td><td><code>10.0.0.0/8</code></td><td>A</td></tr><tr><td><code>172.16.0.0</code> עד <code>172.31.255.255</code></td><td><code>172.16.0.0/12</code></td><td>B</td></tr><tr><td><code>192.168.0.0</code> עד <code>192.168.255.255</code></td><td><code>192.168.0.0/16</code></td><td>C</td></tr></tbody></table>
+<div class="note trap"><strong>מלכודת</strong><p><code>172.32.0.1</code> היא כתובת <strong>ציבורית</strong>. הטווח הפרטי נגמר ב-<code>172.31.255.255</code>. גם <code>192.169.1.1</code> ו-<code>11.0.0.1</code> ציבוריות.</p></div>
+<p><code>169.254.0.0/16</code> הוא <strong>APIPA</strong> (link-local): מחשב שלא קיבל כתובת מ-DHCP נותן לעצמו כתובת מהטווח הזה. אם ראית אותה, חפש תקלת DHCP.</p>
+<h2>סוגי שליחה</h2>
+<ul><li><strong>Unicast</strong>: אחד לאחד.</li><li><strong>Broadcast</strong>: אחד לכולם ברשת. <code>255.255.255.255</code>, או כתובת ה-broadcast של הרשת.</li><li><strong>Multicast</strong>: אחד לקבוצה שנרשמה. מחלקה D, למשל <code>224.0.0.5</code> של OSPF.</li></ul>
+<h2>הגדרה ואימות</h2>
+<pre class="cli">R1(config)# <b>interface g0/0</b>
+R1(config-if)# <b>ip address 10.255.255.254 255.0.0.0</b>
+R1(config-if)# <b>no shutdown</b>
+R1(config-if)# <b>interface g0/1</b>
+R1(config-if)# <b>ip address 172.16.255.254 255.255.0.0</b>
+R1(config-if)# <b>no shutdown</b>
+R1(config-if)# <b>end</b>
+R1# <b>show ip interface brief</b>
+Interface              IP-Address      OK? Method Status                Protocol
+GigabitEthernet0/0     10.255.255.254  YES manual up                    up
+GigabitEthernet0/1     172.16.255.254  YES manual up                    up
+<mark>GigabitEthernet0/2     unassigned      YES unset  administratively down down</mark></pre>
+<ul><li><strong>Method</strong>: ‏<code>manual</code> הוגדר ידנית, <code>DHCP</code> התקבל, <code>NVRAM</code> נטען מהקובץ השמור.</li><li><strong>Status</strong> הוא שכבה 1. <strong>Protocol</strong> הוא שכבה 2.</li></ul>
+<p><code>show interfaces g0/0</code> מציג את הכתובת עם prefix, ו-<code>show interfaces description</code> מציג את התיאורים.</p>
+<p>לכל ממשק של נתב חייבת להיות כתובת מ<strong>רשת אחרת</strong>. אם תנסה לתת כתובת מרשת שכבר מוגדרת בממשק אחר, תקבל <code>% 10.0.0.0 overlaps with GigabitEthernet0/0</code>.</p>
+<h2>איפה נופלים</h2>
+<ul><li><strong>לתת למחשב את כתובת הרשת או ה-broadcast.</strong> IOS יענה <code>Bad mask /24 for address 192.168.1.0</code>.</li><li><strong>שני מחשבים עם מסכות שונות.</strong> אחד מהם חושב שהשני ברשת אחרת, ושולח ל-gateway.</li><li><strong>לשכוח <code>no shutdown</code>.</strong></li></ul>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>נתב עם שלוש רשתות: <code>10.0.0.0/8</code>, ‏<code>172.16.0.0/16</code>, ‏<code>192.168.0.0/24</code>. תן לכל ממשק את הכתובת השמישה האחרונה, ולמחשב בכל רשת את הראשונה.</p>
+<details class="sol"><summary>פתרון</summary><pre class="copy">interface g0/0
+ip address 10.255.255.254 255.0.0.0
+no shutdown
+interface g0/1
+ip address 172.16.255.254 255.255.0.0
+no shutdown
+interface g0/2
+ip address 192.168.0.254 255.255.255.0
+no shutdown</pre>
+<p>המחשבים: <code>10.0.0.1</code>, ‏<code>172.16.0.1</code>, ‏<code>192.168.0.1</code>. אצל כל אחד ה-default gateway הוא הכתובת של ממשק הנתב <strong>באותה רשת</strong>.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>שלושת הטווחים הפרטיים, ובמיוחד ⁦/12⁩ של 172.16.</li><li>טווחי המחלקות לפי האוקטט הראשון. D היא multicast.</li><li>מחשבים ברשת: 2 בחזקת n פחות 2.</li><li>127 הוא loopback, ‏169.254 הוא APIPA.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/ipv4-addressing.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

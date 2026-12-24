@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>OSPF 3: סוגי רשת, DR/BDR ותקלות: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="ospf-networks">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>OSPF 3: סוגי רשת, DR/BDR ותקלות</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: 10 נתבים על מתג אחד</h2>
+<p class="lead">אם כל נתב יחליף LSAs עם כל האחרים, ‏10 נתבים הם 45 שכנויות מלאות, וכל שינוי יישלח עשרות פעמים. OSPF בוחר נציג אחד, וכולם מסתנכרנים רק איתו.</p>
+<h2>שני סוגי רשת</h2>
+<table><thead><tr><th></th><th>Broadcast</th><th>Point-to-point</th></tr></thead><tbody><tr><td>ברירת מחדל על</td><td><strong>Ethernet</strong></td><td><strong>Serial</strong> (HDLC, PPP)</td></tr><tr><td>DR ו-BDR</td><td><strong>כן</strong></td><td><strong>לא</strong></td></tr><tr><td>Hello / Dead</td><td>10 / 40</td><td>10 / 40</td></tr><tr><td>גילוי שכנים</td><td>אוטומטי</td><td>אוטומטי</td></tr></tbody></table>
+<p>סוג שלישי, <strong>non-broadcast</strong>, הוא ברירת המחדל על Frame Relay ו-X.25, עם 30 ו-120. מספיק לזהות.</p>
+<h2>DR ו-BDR</h2>
+<ul><li><strong>DR</strong> (Designated Router): מרכז את ה-LSAs של הקישור ומפיץ לכולם.</li><li><strong>BDR</strong>: ממתין להחליף אותו.</li><li><strong>DROther</strong>: כל השאר. מגיעים ל-<strong>Full</strong> רק עם ה-DR וה-BDR, ונשארים ב-<strong>2-Way</strong> זה מול זה. <strong>זה תקין.</strong></li></ul>
+<figure><svg viewBox="0 0 480 300" role="img" aria-label="מתג במרכז וארבעה נתבים. R4 הוא DR, R3 הוא BDR, R1 ו-R2 הם DROther."><defs><symbol id="sw" viewBox="0 0 64 44"><rect x="2" y="8" width="60" height="30" rx="3" fill="#1f7488"/><path d="M12 18h26m-6-5 6 5-6 5M52 29H26m6-5-6 5 6 5" stroke="#fff" stroke-width="2.4" fill="none"/></symbol><symbol id="rt" viewBox="0 0 64 44"><path d="M2 13v17c0 7 13 12 30 12s30-5 30-12V13z" fill="#0a3a45"/><ellipse cx="32" cy="13" rx="30" ry="12" fill="#1f7488"/><path d="M29 11 17 6m0 0h6m-6 0 2 4M35 15l12 5m0 0h-6m6 0-2-4M45 6l-9 5m0 0h5m-5 0 1-4M19 20l9-5m0 0h-5m5 0-1 4" stroke="#fff" stroke-width="1.8" fill="none"/></symbol></defs><path class="wire" d="M90 60L240 150"/><path class="wire" d="M390 60L240 150"/><path class="wire" d="M90 240L240 150"/><path class="wire hot" d="M390 240L240 150"/><use href="#sw" x="210" y="129" width="60" height="42"/><text x="240" y="187" text-anchor="middle" class="b">SW1</text><use href="#rt" x="60" y="39" width="60" height="42"/><text x="90" y="16" text-anchor="middle" class="b">R1</text><text x="90" y="33" text-anchor="middle" class="if">DROther</text><use href="#rt" x="360" y="39" width="60" height="42"/><text x="390" y="16" text-anchor="middle" class="b">R2</text><text x="390" y="33" text-anchor="middle" class="if">DROther</text><use href="#rt" x="60" y="219" width="60" height="42"/><text x="90" y="277" text-anchor="middle" class="b">R3</text><text x="90" y="294" text-anchor="middle" class="if">BDR</text><use href="#rt" x="360" y="219" width="60" height="42"/><text x="390" y="277" text-anchor="middle" class="b">R4</text><text x="390" y="294" text-anchor="middle" class="if">DR</text></svg><figcaption>R1 ו-R2 נשארים ביניהם ב-2-Way.</figcaption></figure>
+<p>כתובות: ‏<code>224.0.0.5</code> לכל נתבי OSPF, ‏<code>224.0.0.6</code> ל-<strong>DR ול-BDR</strong> בלבד.</p>
+<h3>איך בוחרים</h3>
+<ol><li>ה-<strong>priority הגבוהה</strong> בממשק. ברירת מחדל <strong>1</strong>, טווח 0 עד 255.</li><li>בתיקו, ה-<strong>Router ID הגבוה</strong>.</li></ol>
+<p>ראשון הוא DR, שני הוא BDR. ‏Priority ‏<strong>0</strong> אומרת: לעולם לא.</p>
+<pre class="cli">R4(config-if)# <b>ip ospf priority 255</b>
+R1(config-if)# <b>ip ospf priority 0</b></pre>
+<div class="note exam"><strong>לבחינה</strong><p>הבחירה היא <strong>non-preemptive</strong>. נתב עם priority גבוהה שמצטרף מאוחר <strong>לא</strong> מחליף את ה-DR. כשה-DR נופל, ה-<strong>BDR</strong> עולה ל-DR, ואז בוחרים BDR חדש. כדי לכפות בחירה: <code>clear ip ospf process</code>.</p></div>
+<p>שים לב: ב-STP הנמוך מנצח. ב-DR <strong>הגבוה</strong> מנצח.</p>
+<p>הבחירה היא לכל <strong>קישור</strong> בנפרד, לא לכל הרשת ולא לכל אזור.</p>
+<h2>Point-to-point</h2>
+<p>בקישור עם שני נתבים בלבד אין צורך בנציג. גם ב-Ethernet כדאי לבטל את הבחירה:</p>
+<pre class="cli">R1(config-if)# <b>ip ospf network point-to-point</b></pre>
+<p>צריך להגדיר <strong>בשני הצדדים</strong>.</p>
+<pre class="cli">R1# <b>show ip ospf neighbor</b>
+Neighbor ID     Pri   State           Dead Time   Address         Interface
+2.2.2.2           0   FULL/  -        00:00:33    10.0.12.2       GigabitEthernet0/0</pre>
+<h3>קישורי serial בקצרה</h3>
+<pre class="cli">R1(config)# <b>interface s0/0/0</b>
+R1(config-if)# <b>encapsulation ppp</b>
+R1(config-if)# <b>clock rate 64000</b></pre>
+<p>ברירת המחדל של Cisco היא <strong>HDLC</strong>. צד אחד הוא <strong>DCE</strong> וקובע clock rate. ה-encapsulation חייב להיות זהה בשני הצדדים. ‏<code>show controllers s0/0/0</code> מראה מי ה-DCE.</p>
+<h2>מה חייב להתאים בין שכנים</h2>
+<table><thead><tr><th>פרמטר</th><th>אם לא תואם</th></tr></thead><tbody><tr><td><strong>Area number</strong></td><td>אין שכנות</td></tr><tr><td><strong>Subnet ומסכה</strong></td><td>אין שכנות</td></tr><tr><td><strong>Hello ו-Dead</strong></td><td>אין שכנות</td></tr><tr><td><strong>Router ID ייחודי</strong></td><td>אין שכנות</td></tr><tr><td><strong>Authentication</strong></td><td>אין שכנות</td></tr><tr><td><strong>OSPF לא ב-shutdown</strong></td><td>אין שכנות</td></tr><tr><td><strong>IP MTU</strong></td><td>נתקעים ב-<strong>ExStart/Exchange</strong></td></tr><tr><td><strong>Network type</strong></td><td>נראה <strong>Full</strong>, אבל <strong>ה-routes לא בטבלה</strong></td></tr></tbody></table>
+<p><strong>לא חייב להתאים</strong>: ‏process ID, ‏priority, ‏cost, ‏reference bandwidth.</p>
+<div class="note trap"><strong>מלכודת</strong><p>שני האחרונים בטבלה מטעים. ב-MTU השכן מופיע אבל לא מתקדם. ב-network type השכן מופיע כ-FULL, ובכל זאת חסרים routes.</p></div>
+<h2>לאתר תקלה לפי המצב</h2>
+<table><thead><tr><th>מה רואים ב-<code>show ip ospf neighbor</code></th><th>לאן להסתכל</th></tr></thead><tbody><tr><td><strong>השכן לא מופיע</strong></td><td>area, subnet, timers, ‏RID כפול, ‏passive-interface, ‏ACL</td></tr><tr><td><strong>INIT</strong></td><td>ה-Hello מגיע רק בכיוון אחד. לרוב ACL</td></tr><tr><td><strong>2WAY/DROTHER</strong></td><td>תקין בין שני DROther</td></tr><tr><td><strong>EXSTART / EXCHANGE</strong></td><td>‏<strong>MTU</strong> שונה</td></tr><tr><td><strong>FULL ואין routes</strong></td><td>network type שונה, או שהרשת לא פורסמה</td></tr></tbody></table>
+<pre class="cli">R1# <b>show ip ospf interface g0/0</b>
+R1# <b>show ip protocols</b>
+R1# <b>show running-config | section ospf</b>
+R1# <b>debug ip ospf hello</b></pre>
+<p>הראשונה מציגה בבת אחת area, מסכה, timers, סוג רשת ו-RID. מריצים אותה בשני הצדדים ומשווים.</p>
+<pre class="cli">R1(config-if)# <b>ip ospf hello-interval 5</b>
+R1(config-if)# <b>ip ospf dead-interval 20</b>
+R1(config-if)# <b>no ip ospf hello-interval</b>
+R1(config-if)# <b>ip mtu 1500</b>
+R1(config-router)# <b>no shutdown</b></pre>
+<h2>דוגמה פתורה</h2>
+<pre class="cli">R1# <b>show ip ospf interface g0/0 | include Internet|Timer</b>
+  Internet Address 10.0.12.1/30, Area 0
+  Timer intervals configured, Hello 10, Dead 40, Wait 40, Retransmit 5
+R2# <b>show ip ospf interface g0/0 | include Internet|Timer</b>
+  Internet Address 10.0.12.2/30, Area 0
+  Timer intervals configured, Hello 5, Dead 20, Wait 20, Retransmit 5</pre>
+<p>Area ורשת זהים, ה-<strong>timers</strong> לא. הפתרון: ‏<code>no ip ospf hello-interval</code> ב-R2. ה-dead חוזר יחד איתו, אלא אם הוגדר בנפרד.</p>
+<h2>תרגיל ב-Packet Tracer</h2>
+<p>חבר ארבעה נתבים למתג אחד, OSPF באזור 0. מצא מי DR ומי BDR ולמה. הפוך את R1 ל-DR. אחר כך שבור את השכנות עם hello-interval, אתר ותקן.</p>
+<details class="sol"><summary>פתרון</summary><p>בלי הגדרה, ה-Router ID הגבוה הוא DR, בתנאי שכולם עלו יחד. בפועל מי שעלה ראשון עשוי להיות DR.</p>
+<pre class="copy">interface g0/0
+ip ospf priority 255
+end
+clear ip ospf process</pre>
+<p>את ה-clear מריצים קודם ב-DR הנוכחי ואז ב-BDR, כי R1 לא מחליף DR פעיל. לשבירה: ‏<code>ip ospf hello-interval 5</code> בנתב אחד, והשכן נעלם אחרי עד 40 שניות.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>Ethernet: ‏broadcast עם DR. ‏Serial: ‏point-to-point בלי.</li><li>DR: ‏priority גבוהה, ואז RID גבוה. ‏non-preemptive. ‏0 לא משתתף.</li><li>DROther מול DROther: ‏2-Way, תקין.</li><li>MTU: ‏ExStart. ‏Network type: ‏Full בלי routes.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/ospf-networks.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

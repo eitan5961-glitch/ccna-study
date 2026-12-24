@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>מושגי אבטחה, מדיניות סיסמאות ו-MFA: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body data-ch="security-concepts">
+<div class="bar"><div class="wrap"><a href="../index.html">CCNA 200-301</a><a href="../index.html#todo">הפרקים</a><a href="../exam.html">סימולציות</a><a href="../subnet.html">Subnetting</a><a href="../commands.html">פקודות</a><a href="../review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>מושגי אבטחה, מדיניות סיסמאות ו-MFA</h1><p id="meta"></p></div></header>
+<main class="wrap page">
+<aside class="toc" id="toc"></aside>
+<div class="col">
+<article>
+
+<h2>הבעיה: לדבר באותה שפה</h2>
+<p class="lead">איום, חולשה וניצול נשמעים כמעט אותו דבר, והבחינה בודקת בדיוק את ההבדל ביניהם. הפרק הזה הוא מושגים, בלי הגדרות, והוא מכסה שלושה סעיפים בנושאי הבחינה.</p>
+<h2>שלוש המטרות: CIA</h2>
+<table><thead><tr><th></th><th>משמעות</th><th>דוגמה להתקפה</th></tr></thead><tbody><tr><td><strong>Confidentiality</strong></td><td>רק מורשים קוראים</td><td>האזנה לתעבורה</td></tr><tr><td><strong>Integrity</strong></td><td>המידע לא שונה</td><td>שינוי סכום בהעברה</td></tr><tr><td><strong>Availability</strong></td><td>המערכת זמינה</td><td>הצפת שרת בבקשות</td></tr></tbody></table>
+<h2>ארבעת המושגים</h2>
+<table><thead><tr><th>מושג</th><th>משמעות</th><th>משל הבית</th></tr></thead><tbody><tr><td><strong>Vulnerability</strong></td><td>חולשה במערכת</td><td>חלון לא נעול</td></tr><tr><td><strong>Exploit</strong></td><td>הכלי שמנצל את החולשה</td><td>המוט שפותח את החלון</td></tr><tr><td><strong>Threat</strong></td><td>הסכנה הממשית שמישהו ישתמש בו</td><td>פורץ בשכונה</td></tr><tr><td><strong>Mitigation</strong></td><td>מה שמקטין את הסיכון</td><td>סורגים</td></tr></tbody></table>
+<div class="note exam"><strong>לבחינה</strong><p><strong>Vulnerability</strong> היא חולשה שקיימת גם אם איש לא מנצל אותה. <strong>Exploit</strong> הוא הדבר שמנצל. <strong>Threat</strong> הוא האפשרות שזה יקרה.</p></div>
+<h2>התקפות נפוצות</h2>
+<table><thead><tr><th>התקפה</th><th>איך</th><th>נפגע</th></tr></thead><tbody><tr><td><strong>DoS</strong></td><td>הצפה, למשל <strong>TCP SYN flood</strong>: הרבה SYN בלי ACK, עד שטבלת החיבורים מלאה</td><td>A</td></tr><tr><td><strong>DDoS</strong></td><td>אותו דבר ממחשבים רבים נגועים, <strong>botnet</strong></td><td>A</td></tr><tr><td><strong>Spoofing</strong></td><td>כתובת מקור מזויפת, IP או MAC</td><td>לפי השימוש</td></tr><tr><td><strong>DHCP starvation</strong></td><td>בקשות עם MAC מזויפים עד שה-pool נגמר</td><td>A</td></tr><tr><td><strong>Reflection</strong></td><td>שולחים לשרת בקשה בשם הקורבן, והתשובה מגיעה אליו</td><td>A</td></tr><tr><td><strong>Amplification</strong></td><td>reflection שבו התשובה גדולה בהרבה מהבקשה</td><td>A</td></tr><tr><td><strong>Man-in-the-middle</strong></td><td>התוקף באמצע. למשל <strong>ARP poisoning</strong></td><td>C, ‏I</td></tr><tr><td><strong>Reconnaissance</strong></td><td>איסוף מידע לפני התקפה, גם ממקורות פתוחים</td><td>הכנה</td></tr></tbody></table>
+<h3>תוכנה זדונית</h3>
+<table><thead><tr><th>סוג</th><th>איך מתפשט</th></tr></thead><tbody><tr><td><strong>Virus</strong></td><td>נצמד לתוכנה אחרת, וצריך שמשתמש יפעיל אותה</td></tr><tr><td><strong>Worm</strong></td><td>מתפשט <strong>לבד</strong> ברשת</td></tr><tr><td><strong>Trojan</strong></td><td>מתחזה לתוכנה לגיטימית</td></tr><tr><td><strong>Ransomware</strong></td><td>מצפין קבצים ודורש תשלום</td></tr></tbody></table>
+<h3>Social engineering</h3>
+<p>תוקפים אנשים במקום מחשבים:</p>
+<table><thead><tr><th>סוג</th><th>מה זה</th></tr></thead><tbody><tr><td><strong>Phishing</strong></td><td>מייל שנראה אמיתי ומוביל לאתר מזויף</td></tr><tr><td><strong>Spear phishing</strong></td><td>ממוקד באדם או בארגון מסוים</td></tr><tr><td><strong>Whaling</strong></td><td>ממוקד בהנהלה</td></tr><tr><td><strong>Vishing</strong></td><td>בטלפון</td></tr><tr><td><strong>Smishing</strong></td><td>ב-SMS</td></tr><tr><td><strong>Pretexting</strong></td><td>סיפור מומצא כדי לקבל מידע</td></tr><tr><td><strong>Watering hole</strong></td><td>פריצה לאתר שהקורבן מבקר בו</td></tr><tr><td><strong>Tailgating</strong></td><td>להיכנס בדלת אחרי עובד</td></tr></tbody></table>
+<h3>התקפות על סיסמאות</h3>
+<p><strong>Dictionary</strong>: רשימת מילים נפוצות. <strong>Brute force</strong>: כל הצירופים האפשריים. לכן <strong>אורך</strong> חשוב יותר מכול.</p>
+<h2>מדיניות סיסמאות</h2>
+<ul><li><strong>אורך</strong>: לפחות 8, ועדיף 12 ומעלה.</li><li><strong>מורכבות</strong>: אותיות גדולות וקטנות, ספרות וסימנים.</li><li><strong>ניהול</strong>: לא לחזור על סיסמה, להחליף כשיש חשד, לנעול אחרי ניסיונות כושלים.</li><li><strong>אחסון</strong>: אף פעם לא בטקסט גלוי. מנהל סיסמאות.</li></ul>
+<h2>חלופות ותוספות לסיסמה</h2>
+<h3>MFA</h3>
+<p><strong>Multifactor authentication</strong>: שני גורמים לפחות, מ<strong>סוגים שונים</strong>:</p>
+<table><thead><tr><th>סוג</th><th>דוגמאות</th></tr></thead><tbody><tr><td><strong>Something you know</strong></td><td>סיסמה, PIN</td></tr><tr><td><strong>Something you have</strong></td><td>טלפון, כרטיס, token</td></tr><tr><td><strong>Something you are</strong></td><td>טביעת אצבע, פנים, קשתית (<strong>biometrics</strong>)</td></tr></tbody></table>
+<div class="note trap"><strong>מלכודת</strong><p>סיסמה ועוד PIN הם <strong>לא</strong> MFA. שניהם "something you know".</p></div>
+<h3>Certificates</h3>
+<p><strong>תעודה דיגיטלית</strong> מוכיחה זהות של אתר, משתמש או התקן. האתר שולח <strong>CSR</strong> ל-<strong>CA</strong> (Certificate Authority), וה-CA חותם. הדפדפן סומך על ה-CA, ולכן על האתר.</p>
+<h3>Biometrics</h3>
+<p>אי אפשר לשכוח, אבל גם אי אפשר להחליף אם דלפה.</p>
+<h2>תוכנית אבטחה בארגון</h2>
+<p>שלושה מרכיבים, והבחינה מבדילה ביניהם:</p>
+<table><thead><tr><th>מרכיב</th><th>מה זה</th><th>דוגמה</th></tr></thead><tbody><tr><td><strong>User awareness</strong></td><td>להזכיר לכולם שהאיום קיים</td><td>מייל phishing מדומה לכל העובדים</td></tr><tr><td><strong>User training</strong></td><td>לימוד מסודר</td><td>קורס חובה בקליטה ופעם בשנה</td></tr><tr><td><strong>Physical access control</strong></td><td>הגנה על הציוד</td><td>דלת עם תג, מצלמות, ארון נעול</td></tr></tbody></table>
+<p>‏Badge עדיף על מפתח: אפשר לבטל אותו מיד כשעובד עוזב, ונשאר רישום של הכניסות.</p>
+<h2>איפה נופלים</h2>
+<ul><li><strong>Virus מול worm</strong>: ‏worm לא צריך משתמש.</li><li><strong>Awareness מול training</strong>: תזכורת כללית מול הדרכה מובנית.</li><li><strong>Phishing מול spear phishing</strong>: המוני מול ממוקד.</li></ul>
+<h2>תרגיל</h2>
+<p>סווג כל מקרה: (א) גרסת IOS ישנה עם פרצה ידועה. (ב) סקריפט שמפיל נתב בגרסה הזו. (ג) קבוצה שתוקפת חברות מהענף. (ד) שדרוג IOS. (ה) כניסה עם סיסמה וקוד מהטלפון.</p>
+<details class="sol"><summary>פתרון</summary><p>(א) vulnerability. (ב) exploit. (ג) threat. (ד) mitigation. (ה) MFA: משהו שאתה יודע ומשהו שיש לך.</p></details>
+<h2>מה לזכור לבחינה</h2>
+<ul><li>CIA.</li><li>vulnerability, ‏exploit, ‏threat, ‏mitigation.</li><li>MFA דורש סוגים שונים.</li><li>worm מתפשט לבד. ‏trojan מתחזה.</li><li>awareness, ‏training, ‏physical access.</li></ul>
+</article>
+<section id="video"></section>
+<section id="quiz"></section>
+<section id="done"></section>
+</div>
+</main>
+<script src="../data/chapters.js"></script>
+<script src="../assets/store.js"></script>
+<script src="../assets/quiz.js"></script>
+<script src="../data/q/security-concepts.js"></script>
+<script src="../assets/page.js"></script>
+</body>
+</html>

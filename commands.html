@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>פקודות IOS: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="bar"><div class="wrap"><a href="index.html">CCNA 200-301</a><a href="index.html#todo">הפרקים</a><a href="exam.html">סימולציות</a><a href="subnet.html">Subnetting</a><a href="commands.html" aria-current="page">פקודות</a><a href="review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band"><div class="wrap"><h1>פקודות IOS</h1><p>כל הפקודות מהפרקים במקום אחד, עם המצב שבו כותבים אותן.</p></div></header>
+<main class="wrap"><div class="col exam cmds"><label class="find">חיפוש פקודה או נושא <input id="q" type="search" autocomplete="off" spellcheck="false"></label><p id="none" role="status"></p>
+<!--commands-->
+<section><h2>ניווט ושמירה</h2><p><a href="ch/ios-cli.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>R1&gt;</span><b> enable</b></code></td><td>מ-user EXEC ל-privileged EXEC</td></tr>
+<tr><td><code><span>R1#</span><b> configure terminal</b></code></td><td>כניסה ל-global configuration</td></tr>
+<tr><td><code><span>R1(config)#</span><b> do show ip interface brief</b></code></td><td>פקודת show מתוך מצב הגדרה</td></tr>
+<tr><td><code><span>R1#</span><b> copy running-config startup-config</b></code></td><td>שמירה. גם <code>write memory</code></td></tr>
+<tr><td><code><span>R1#</span><b> show running-config</b></code></td><td>ההגדרה הפעילה</td></tr>
+<tr><td><code><span>R1#</span><b> show startup-config</b></code></td><td>ההגדרה השמורה</td></tr>
+<tr><td><code><span>R1#</span><b> show version</b></code></td><td>גרסת IOS, דגם, uptime</td></tr>
+<tr><td><code><span>R1#</span><b> erase startup-config</b></code></td><td>מחיקת ההגדרה השמורה. ייכנס לתוקף אחרי <code>reload</code></td></tr>
+<tr><td><code><span>R1(config)#</span><b> no ip domain-lookup</b></code></td><td>לא לחפש ב-DNS פקודות עם שגיאת הקלדה</td></tr>
+</tbody></table></section>
+<section><h2>ממשקים</h2><p><a href="ch/cables-interfaces.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>R1(config-if)#</span><b> ip address 10.0.0.1 255.255.255.0</b></code></td><td>כתובת IPv4</td></tr>
+<tr><td><code><span>R1(config-if)#</span><b> no shutdown</b></code></td><td>הפעלת הממשק. בנתב הוא כבוי כברירת מחדל</td></tr>
+<tr><td><code><span>SW1(config)#</span><b> interface range g0/1 - 12</b></code></td><td>כמה ממשקים יחד</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> speed 1000</b></code></td><td>קביעת מהירות</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> duplex full</b></code></td><td>קביעת duplex</td></tr>
+<tr><td><code><span>R1#</span><b> show ip interface brief</b></code></td><td>כתובת ומצב של כל ממשק</td></tr>
+<tr><td><code><span>R1#</span><b> show interfaces g0/1</b></code></td><td>מונים ושגיאות: CRC, runts, late collisions</td></tr>
+<tr><td><code><span>SW1#</span><b> show interfaces status</b></code></td><td>VLAN, ‏duplex ומהירות לכל פורט</td></tr>
+<tr><td><code><span>SW1#</span><b> show mac address-table</b></code></td><td>איזו כתובת MAC נלמדה באיזה פורט</td></tr>
+<tr><td><code><span>R1#</span><b> show ip arp</b></code></td><td>טבלת ARP</td></tr>
+</tbody></table></section>
+<section><h2>VLAN ו-trunk</h2><p><a href="ch/vlan.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>SW1(config)#</span><b> vlan 10</b></code></td><td>יצירת VLAN. אחריה <code>name SALES</code></td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> switchport mode access</b></code></td><td>פורט למחשב</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> switchport access vlan 10</b></code></td><td>שיוך ל-VLAN</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> switchport voice vlan 110</b></code></td><td>VLAN לטלפון</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> switchport mode trunk</b></code></td><td>פורט trunk</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> switchport trunk allowed vlan add 30</b></code></td><td>הוספה לרשימה. בלי <code>add</code> הרשימה מוחלפת</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> switchport trunk native vlan 999</b></code></td><td>ה-VLAN שעובר בלי תג</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> switchport nonegotiate</b></code></td><td>הפסקת DTP</td></tr>
+<tr><td><code><span>SW1#</span><b> show vlan brief</b></code></td><td>ה-VLANs ופורטי ה-access</td></tr>
+<tr><td><code><span>SW1#</span><b> show interfaces trunk</b></code></td><td>פורטי trunk, ‏native ורשימת VLANs</td></tr>
+<tr><td><code><span>SW1#</span><b> show interfaces g0/1 switchport</b></code></td><td>המצב המוגדר והמצב בפועל</td></tr>
+</tbody></table></section>
+<section><h2>ניתוב בין VLANs</h2><p><a href="ch/inter-vlan.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>R1(config)#</span><b> interface g0/0.10</b></code></td><td>subinterface</td></tr>
+<tr><td><code><span>R1(config-subif)#</span><b> encapsulation dot1q 10</b></code></td><td>שיוך ל-VLAN ‏10. ל-native מוסיפים <code>native</code></td></tr>
+<tr><td><code><span>SW1(config)#</span><b> ip routing</b></code></td><td>הפעלת ניתוב במתג שכבה 3</td></tr>
+<tr><td><code><span>SW1(config)#</span><b> interface vlan 10</b></code></td><td>SVI</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> no switchport</b></code></td><td>הפיכת הפורט לממשק מנותב</td></tr>
+</tbody></table></section>
+<section><h2>STP</h2><p><a href="ch/stp-toolkit.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>SW1(config)#</span><b> spanning-tree mode rapid-pvst</b></code></td><td>מעבר ל-Rapid PVST+‎</td></tr>
+<tr><td><code><span>SW1(config)#</span><b> spanning-tree vlan 10 root primary</b></code></td><td>הפיכה ל-root. ‏<code>secondary</code> לגיבוי</td></tr>
+<tr><td><code><span>SW1(config)#</span><b> spanning-tree vlan 10 priority 4096</b></code></td><td>עדיפות, כפולות של 4096</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> spanning-tree portfast</b></code></td><td>ישר ל-forwarding, רק למחשבים</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> spanning-tree bpduguard enable</b></code></td><td>err-disabled אם מגיע BPDU</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> spanning-tree guard root</b></code></td><td>הפורט לא יהפוך ל-root port</td></tr>
+<tr><td><code><span>SW1#</span><b> show spanning-tree vlan 10</b></code></td><td>מי ה-root, תפקיד ומצב כל פורט</td></tr>
+</tbody></table></section>
+<section><h2>EtherChannel</h2><p><a href="ch/etherchannel.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>SW1(config-if-range)#</span><b> channel-group 1 mode active</b></code></td><td>LACP. ‏<code>desirable</code> ל-PAgP, ‏<code>on</code> סטטי</td></tr>
+<tr><td><code><span>SW1(config)#</span><b> interface port-channel 1</b></code></td><td>ההגדרות נכתבות כאן</td></tr>
+<tr><td><code><span>SW1#</span><b> show etherchannel summary</b></code></td><td>‏SU עובד, P חבר בקבוצה, s מושעה</td></tr>
+</tbody></table></section>
+<section><h2>גילוי שכנים</h2><p><a href="ch/cdp-lldp.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>R1#</span><b> show cdp neighbors detail</b></code></td><td>שכנים עם כתובת IP וגרסה</td></tr>
+<tr><td><code><span>R1(config)#</span><b> no cdp run</b></code></td><td>כיבוי בכל ההתקן</td></tr>
+<tr><td><code><span>R1(config-if)#</span><b> no cdp enable</b></code></td><td>כיבוי בממשק אחד</td></tr>
+<tr><td><code><span>R1(config)#</span><b> lldp run</b></code></td><td>הפעלת LLDP. כבוי כברירת מחדל</td></tr>
+<tr><td><code><span>R1#</span><b> show lldp neighbors</b></code></td><td>שכני LLDP</td></tr>
+</tbody></table></section>
+<section><h2>ניתוב סטטי</h2><p><a href="ch/static-routing-ipv4.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>R1(config)#</span><b> ip route 10.2.0.0 255.255.0.0 10.0.0.2</b></code></td><td>route סטטי</td></tr>
+<tr><td><code><span>R1(config)#</span><b> ip route 0.0.0.0 0.0.0.0 203.0.113.1</b></code></td><td>default route</td></tr>
+<tr><td><code><span>R1(config)#</span><b> ip route 10.2.0.0 255.255.0.0 10.0.9.2 130</b></code></td><td>floating, גיבוי ל-OSPF</td></tr>
+<tr><td><code><span>R1#</span><b> show ip route</b></code></td><td>טבלת הניתוב</td></tr>
+<tr><td><code><span>R1#</span><b> show ip route 10.2.5.5</b></code></td><td>איזו שורה תיבחר לכתובת הזו</td></tr>
+</tbody></table></section>
+<section><h2>IPv6</h2><p><a href="ch/static-routing-ipv6.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>R1(config)#</span><b> ipv6 unicast-routing</b></code></td><td>הפעלת ניתוב IPv6</td></tr>
+<tr><td><code><span>R1(config-if)#</span><b> ipv6 address 2001:db8:1::1/64</b></code></td><td>כתובת. ‏<code>eui-64</code> בסוף ליצירה מה-MAC</td></tr>
+<tr><td><code><span>R1(config-if)#</span><b> ipv6 enable</b></code></td><td>link-local בלבד</td></tr>
+<tr><td><code><span>R1(config)#</span><b> ipv6 route ::/0 2001:db8:f::1</b></code></td><td>default route</td></tr>
+<tr><td><code><span>R1(config)#</span><b> ipv6 route 2001:db8:2::/64 g0/1 fe80::2</b></code></td><td>ל-next hop מסוג link-local חייבים ממשק</td></tr>
+<tr><td><code><span>R1#</span><b> show ipv6 interface brief</b></code></td><td>כתובות IPv6</td></tr>
+<tr><td><code><span>R1#</span><b> show ipv6 route</b></code></td><td>טבלת הניתוב</td></tr>
+<tr><td><code><span>R1#</span><b> show ipv6 neighbors</b></code></td><td>המקבילה ל-ARP</td></tr>
+</tbody></table></section>
+<section><h2>OSPF</h2><p><a href="ch/ospf-basics.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>R1(config)#</span><b> router ospf 1</b></code></td><td>הפעלה. מספר התהליך מקומי</td></tr>
+<tr><td><code><span>R1(config-router)#</span><b> router-id 1.1.1.1</b></code></td><td>Router ID ידני</td></tr>
+<tr><td><code><span>R1(config-router)#</span><b> network 10.0.0.0 0.0.0.255 area 0</b></code></td><td>הפעלה לפי wildcard</td></tr>
+<tr><td><code><span>R1(config-if)#</span><b> ip ospf 1 area 0</b></code></td><td>הפעלה ישירות בממשק</td></tr>
+<tr><td><code><span>R1(config-router)#</span><b> passive-interface g0/0</b></code></td><td>לפרסם את הרשת, בלי Hello</td></tr>
+<tr><td><code><span>R1(config-router)#</span><b> default-information originate</b></code></td><td>פרסום ה-default route</td></tr>
+<tr><td><code><span>R1(config-router)#</span><b> auto-cost reference-bandwidth 100000</b></code></td><td>עלות נכונה למהירויות גבוהות. אותו ערך בכולם</td></tr>
+<tr><td><code><span>R1(config-if)#</span><b> ip ospf cost 50</b></code></td><td>עלות ידנית</td></tr>
+<tr><td><code><span>R1(config-if)#</span><b> ip ospf priority 0</b></code></td><td>לעולם לא DR או BDR</td></tr>
+<tr><td><code><span>R1(config-if)#</span><b> ip ospf network point-to-point</b></code></td><td>בלי בחירת DR</td></tr>
+<tr><td><code><span>R1#</span><b> clear ip ospf process</b></code></td><td>הפעלה מחדש, למשל אחרי שינוי Router ID</td></tr>
+<tr><td><code><span>R1#</span><b> show ip ospf neighbor</b></code></td><td>שכנים, מצב ותפקיד</td></tr>
+<tr><td><code><span>R1#</span><b> show ip ospf interface brief</b></code></td><td>אזור, עלות ומצב לכל ממשק</td></tr>
+<tr><td><code><span>R1#</span><b> show ip protocols</b></code></td><td>Router ID, רשתות ו-passive</td></tr>
+</tbody></table></section>
+<section><h2>HSRP</h2><p><a href="ch/fhrp.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>R1(config-if)#</span><b> standby 1 ip 10.0.0.254</b></code></td><td>הכתובת הווירטואלית</td></tr>
+<tr><td><code><span>R1(config-if)#</span><b> standby 1 priority 110</b></code></td><td>הגבוה הוא active. ברירת מחדל 100</td></tr>
+<tr><td><code><span>R1(config-if)#</span><b> standby 1 preempt</b></code></td><td>לחזור להיות active אחרי תקלה</td></tr>
+<tr><td><code><span>R1#</span><b> show standby brief</b></code></td><td>מי active ומי standby</td></tr>
+</tbody></table></section>
+<section><h2>NAT</h2><p><a href="ch/nat.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>R1(config-if)#</span><b> ip nat inside</b></code></td><td>צד הרשת הפנימית. בצד השני <code>ip nat outside</code></td></tr>
+<tr><td><code><span>R1(config)#</span><b> ip nat inside source static 10.0.0.5 203.0.113.5</b></code></td><td>static, אחד לאחד</td></tr>
+<tr><td><code><span>R1(config)#</span><b> ip nat pool P1 203.0.113.10 203.0.113.20 netmask 255.255.255.0</b></code></td><td>טווח כתובות</td></tr>
+<tr><td><code><span>R1(config)#</span><b> ip nat inside source list 1 pool P1</b></code></td><td>dynamic</td></tr>
+<tr><td><code><span>R1(config)#</span><b> ip nat inside source list 1 interface g0/1 overload</b></code></td><td>PAT</td></tr>
+<tr><td><code><span>R1#</span><b> show ip nat translations</b></code></td><td>התרגומים הפעילים</td></tr>
+<tr><td><code><span>R1#</span><b> clear ip nat translation *</b></code></td><td>ניקוי התרגומים הדינמיים</td></tr>
+</tbody></table></section>
+<section><h2>DHCP</h2><p><a href="ch/dhcp.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>R1(config)#</span><b> ip dhcp excluded-address 10.0.0.1 10.0.0.10</b></code></td><td>כתובות שלא יחולקו</td></tr>
+<tr><td><code><span>R1(config)#</span><b> ip dhcp pool LAN</b></code></td><td>יצירת pool</td></tr>
+<tr><td><code><span>R1(dhcp-config)#</span><b> network 10.0.0.0 255.255.255.0</b></code></td><td>הרשת</td></tr>
+<tr><td><code><span>R1(dhcp-config)#</span><b> default-router 10.0.0.1</b></code></td><td>gateway ללקוחות</td></tr>
+<tr><td><code><span>R1(dhcp-config)#</span><b> dns-server 10.0.0.5</b></code></td><td>שרת DNS ללקוחות</td></tr>
+<tr><td><code><span>R1(config-if)#</span><b> ip helper-address 10.9.9.9</b></code></td><td>relay, על הממשק של הלקוחות</td></tr>
+<tr><td><code><span>R1(config-if)#</span><b> ip address dhcp</b></code></td><td>הנתב עצמו כלקוח</td></tr>
+<tr><td><code><span>R1#</span><b> show ip dhcp binding</b></code></td><td>הכתובות שחולקו</td></tr>
+</tbody></table></section>
+<section><h2>NTP, ‏Syslog, ‏SNMP</h2><p><a href="ch/ntp.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>R1(config)#</span><b> ntp server 10.0.0.1</b></code></td><td>סנכרון מול שרת</td></tr>
+<tr><td><code><span>R1(config)#</span><b> ntp master</b></code></td><td>הנתב כמקור שעה</td></tr>
+<tr><td><code><span>R1#</span><b> show ntp status</b></code></td><td>האם מסונכרן, ומה ה-stratum</td></tr>
+<tr><td><code><span>R1#</span><b> show ntp associations</b></code></td><td>השרתים המוגדרים. כוכבית ליד הפעיל</td></tr>
+<tr><td><code><span>R1(config)#</span><b> logging host 10.0.0.5</b></code></td><td>שרת Syslog</td></tr>
+<tr><td><code><span>R1(config)#</span><b> logging trap warnings</b></code></td><td>רמות 0 עד 4 לשרת</td></tr>
+<tr><td><code><span>R1(config)#</span><b> logging buffered 16384</b></code></td><td>שמירה בזיכרון הנתב</td></tr>
+<tr><td><code><span>R1#</span><b> show logging</b></code></td><td>ההודעות השמורות</td></tr>
+<tr><td><code><span>R1(config)#</span><b> service timestamps log datetime msec</b></code></td><td>זמן מדויק בכל הודעה</td></tr>
+<tr><td><code><span>R1(config)#</span><b> snmp-server community C1 ro</b></code></td><td>SNMPv2c לקריאה בלבד</td></tr>
+</tbody></table></section>
+<section><h2>SSH וסיסמאות</h2><p><a href="ch/ssh.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>R1(config)#</span><b> hostname R1</b></code></td><td>שלב 1. נדרש למפתח</td></tr>
+<tr><td><code><span>R1(config)#</span><b> ip domain-name lab.local</b></code></td><td>שלב 2</td></tr>
+<tr><td><code><span>R1(config)#</span><b> crypto key generate rsa modulus 2048</b></code></td><td>שלב 3</td></tr>
+<tr><td><code><span>R1(config)#</span><b> ip ssh version 2</b></code></td><td>גרסה 2 בלבד</td></tr>
+<tr><td><code><span>R1(config)#</span><b> username admin secret PASS</b></code></td><td>משתמש מקומי</td></tr>
+<tr><td><code><span>R1(config-line)#</span><b> login local</b></code></td><td>כניסה עם משתמש מקומי</td></tr>
+<tr><td><code><span>R1(config-line)#</span><b> transport input ssh</b></code></td><td>SSH בלבד</td></tr>
+<tr><td><code><span>R1(config-line)#</span><b> exec-timeout 5 0</b></code></td><td>ניתוק אחרי חמש דקות</td></tr>
+<tr><td><code><span>R1(config)#</span><b> enable secret PASS</b></code></td><td>סיסמת privileged EXEC, מוצפנת ב-hash</td></tr>
+<tr><td><code><span>R1(config)#</span><b> service password-encryption</b></code></td><td>הסתרה חלשה, type ‏7</td></tr>
+<tr><td><code><span>R1#</span><b> show ip ssh</b></code></td><td>גרסה ומצב</td></tr>
+</tbody></table></section>
+<section><h2>ACL</h2><p><a href="ch/acl-standard.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>R1(config)#</span><b> access-list 10 permit 10.0.0.0 0.0.0.255</b></code></td><td>סטנדרטית, לפי מקור</td></tr>
+<tr><td><code><span>R1(config)#</span><b> ip access-list extended WEB</b></code></td><td>מורחבת עם שם</td></tr>
+<tr><td><code><span>R1(config-ext-nacl)#</span><b> permit tcp 10.0.0.0 0.0.0.255 any eq 443</b></code></td><td>פרוטוקול, מקור, יעד, פורט</td></tr>
+<tr><td><code><span>R1(config-if)#</span><b> ip access-group WEB in</b></code></td><td>החלה על ממשק</td></tr>
+<tr><td><code><span>R1(config-line)#</span><b> access-class 10 in</b></code></td><td>החלה על VTY</td></tr>
+<tr><td><code><span>R1#</span><b> show access-lists</b></code></td><td>השורות ומספר ההתאמות</td></tr>
+<tr><td><code><span>R1#</span><b> show ip interface g0/0</b></code></td><td>איזו ACL פעילה ובאיזה כיוון</td></tr>
+</tbody></table></section>
+<section><h2>אבטחת שכבה 2</h2><p><a href="ch/port-security.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>SW1(config-if)#</span><b> switchport port-security</b></code></td><td>הפעלה. דורשת access או trunk קבוע</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> switchport port-security maximum 2</b></code></td><td>מספר כתובות מותר</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> switchport port-security mac-address sticky</b></code></td><td>למידה ושמירה בהגדרה</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> switchport port-security violation restrict</b></code></td><td>זריקה עם רישום. ברירת מחדל <code>shutdown</code></td></tr>
+<tr><td><code><span>SW1#</span><b> show port-security interface g0/1</b></code></td><td>מצב ומונה חריגות</td></tr>
+<tr><td><code><span>SW1(config)#</span><b> ip dhcp snooping</b></code></td><td>הפעלה כללית</td></tr>
+<tr><td><code><span>SW1(config)#</span><b> ip dhcp snooping vlan 10</b></code></td><td>הפעלה ל-VLAN</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> ip dhcp snooping trust</b></code></td><td>הפורט לכיוון השרת</td></tr>
+<tr><td><code><span>SW1#</span><b> show ip dhcp snooping binding</b></code></td><td>טבלת ההתאמות</td></tr>
+<tr><td><code><span>SW1(config)#</span><b> ip arp inspection vlan 10</b></code></td><td>DAI</td></tr>
+<tr><td><code><span>SW1(config-if)#</span><b> ip arp inspection trust</b></code></td><td>הפורט בין מתגים</td></tr>
+</tbody></table></section>
+<section><h2>מחשבים</h2><p><a href="ch/client-ip.html">לפרק המלא</a></p><table><thead><tr><th>פקודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code><span>C:\&gt;</span><b> ipconfig /all</b></code></td><td>Windows: כתובת, MAC, ‏DHCP ו-DNS</td></tr>
+<tr><td><code><span>C:\&gt;</span><b> ipconfig /release</b></code></td><td>החזרת הכתובת. אחריה <code>ipconfig /renew</code></td></tr>
+<tr><td><code><span>C:\&gt;</span><b> arp -a</b></code></td><td>טבלת ARP</td></tr>
+<tr><td><code><span>C:\&gt;</span><b> tracert 8.8.8.8</b></code></td><td>הנתיב ליעד. ב-IOS: ‏<code>traceroute</code></td></tr>
+<tr><td><code><span>C:\&gt;</span><b> nslookup example.com</b></code></td><td>בדיקת DNS</td></tr>
+<tr><td><code><span>$</span><b> ip addr</b></code></td><td>Linux: כתובות</td></tr>
+<tr><td><code><span>$</span><b> ip route</b></code></td><td>Linux: טבלת ניתוב ו-gateway</td></tr>
+<tr><td><code><span>$</span><b> ifconfig</b></code></td><td>macOS ו-Linux ישן</td></tr>
+</tbody></table></section>
+<!--/commands-->
+</div></main>
+<script src="assets/commands.js"></script>
+</body>
+</html>
