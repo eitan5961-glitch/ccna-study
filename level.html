@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>מבחן רמה: CCNA 200-301</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<div class="bar"><div class="wrap"><a href="index.html">CCNA 200-301</a><a href="index.html#todo">הפרקים</a><a href="exam.html">סימולציות</a><a href="subnet.html">Subnetting</a><a href="commands.html">פקודות</a><a href="review.html">טעויות</a></div></div>
+<div class="warnbar" id="nosave" hidden><div class="wrap"><p>הדפדפן חוסם שמירה באתר הזה, ולכן ההתקדמות לא תישמר. בדוק שאינך בגלישה פרטית.</p></div></div>
+<header class="band" id="top"><div class="wrap"><h1>מבחן רמה</h1><p>50 שאלות קצרות, אחת לפרק, על כמעט כל החומר. בסוף מקבלים רשימה של הנושאים שחסרים לך.</p></div></header>
+<main class="wrap">
+<div class="col exam" id="start"></div>
+<div class="col exam" id="run" hidden><div class="clock"><div><span>מבחן רמה</span></div><progress id="prog" max="50" value="0" aria-label="התקדמות במבחן"></progress></div><div id="slot"></div><p class="res" id="hint" role="status"></p><div class="row"><button type="button" id="next">לשאלה הבאה</button><button type="button" id="pause" class="quiet">המשך אחר כך</button></div></div>
+<div class="col exam" id="done" hidden></div>
+</main>
+<script src="data/chapters.js"></script>
+<script src="assets/quiz.js"></script>
+<script src="data/exam/level.js"></script>
+<script src="assets/level.js"></script>
+</body>
+</html>

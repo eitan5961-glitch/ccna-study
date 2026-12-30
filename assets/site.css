@@ -44,7 +44,7 @@ button:hover{background:light-dark(#0a3a45,#13505f)}
 a.port i{border-color:var(--cable)}a.port i::after{background:var(--cable)}a.port:hover i{background:#1d6172}a.port{font-weight:700;color:#fff}
 span.port i{opacity:.55}
 .key{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px}.key span::before{content:"";display:inline-block;width:12px;height:7px;border-radius:1px;margin-inline-end:7px;background:var(--c)}
-.go{display:inline-block;margin-top:20px;background:var(--cable);color:#062a33;font-weight:700;padding:11px 24px;border-radius:4px;text-decoration:none}.go:hover{background:#fff}
+.go{display:inline-block;margin-top:20px;background:var(--cable);color:#062a33;font-weight:700;padding:11px 24px;border-radius:4px;text-decoration:none}.go:hover{background:#fff}.go.alt{background:none;color:#fff;box-shadow:inset 0 0 0 2px var(--cable);margin-inline-start:10px}.go.alt:hover{background:#1d6172}
 
 .dom{margin-top:44px}.dom h2{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:0 0 6px}.dom h2 small{font-size:16px;font-weight:400;color:var(--mute)}
 .todo{list-style:none;padding:0;margin:0;border-top:2px solid var(--chassis)}
@@ -125,3 +125,8 @@ progress{display:block;width:100%;height:8px;appearance:none;border:0;border-rad
 .find{display:grid;gap:6px;margin-block:32px 0;font-weight:500}.cmds td:first-child{width:52%;direction:ltr;text-align:left}.cmds td:first-child code{background:none;padding:0;white-space:normal;overflow-wrap:anywhere}
 @media(max-width:760px){.bar{position:static}.bar .wrap{flex-wrap:wrap;gap:0 13px;padding-block:4px}.bar a:first-child{flex-basis:100%;margin:0;padding-bottom:2px}html{scroll-padding-top:12px}.clock{top:0}.cmds td{display:block;width:auto!important;border:0;padding:2px 0}.cmds tr{display:block;border-bottom:1px solid var(--line);padding-block:8px}.cmds thead{display:none}}
 .cmds code span{color:var(--mute)}.cmds h2+p{margin-bottom:8px;font-size:15px}
+
+/* placement test */
+.opt.fresh{border-style:dashed;border-color:var(--mute);margin-top:14px}.opt.fresh:has(:checked){border-style:solid;border-color:var(--link)}#done h1{margin-top:36px;margin-bottom:10px}
+.gaps{list-style:none;padding:0;border-top:2px solid var(--chassis)}.gaps li{display:flex;gap:14px;margin:0;padding:9px 4px;border-bottom:1px solid var(--line)}.gaps .n{color:var(--mute);min-width:24px;font-variant-numeric:tabular-nums}
+@media(max-width:640px){.go.alt{margin-inline-start:0;margin-top:10px}}
